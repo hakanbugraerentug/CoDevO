@@ -1,0 +1,38 @@
+/*
+ * Tüm sayfalar için geçerli temel stiller.
+ * Değerler tokens.css'teki değişkenlerden gelir.
+ */
+
+/* Genişlik ve yükseklik hesabına padding ve border da dahil olsun. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 400 14px/22px var(--font);
+  color: var(--text-primary);
+  background: var(--surface);
+}
+
+/* Form elemanları tarayıcının kendi yazı tipini değil, sayfanınkini kullansın. */
+button,
+input {
+  font: inherit;
+}
+
+a {
+  color: var(--brand-primary);
+}
+
+a:hover {
+  color: var(--brand-primary-hover);
+}
+
+/* Klavyeyle gezinirken odaktaki elemanın etrafında halka görünsün. */
+:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}

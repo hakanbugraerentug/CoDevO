@@ -1,0 +1,55 @@
+/*
+ * Tasarım değişkenleri (design tokens).
+ * Renkler design/DESIGN.md'deki açık tema tablosundan alındı.
+ * Gölge, köşe ve yazı tipi değerleri DESIGN.md'de olmadığı için
+ * giriş ekranı tasarımındaki (Login.dc.html) değerlerden alındı.
+ * Bileşenlerde renkleri doğrudan yazmak yerine bu değişkenleri kullanın.
+ */
+:root {
+  /* Marka */
+  --brand-primary: #003087;
+  --brand-primary-hover: #002569;
+  --brand-primary-pressed: #001d52;
+  --brand-primary-subtle: #e5eaf3;
+  --brand-primary-60: #6680b5;
+  --brand-primary-40: #99a9cb;
+  --brand-primary-20: #ccd2e1;
+  --brand-accent: #ff5620;
+  --brand-accent-subtle: #ffe5dc;
+  --support-teal: #077780;
+
+  /* Yüzeyler */
+  --canvas: #ffffff;
+  --surface: #f7f8fa;
+  --surface-raised: #ffffff;
+  --surface-sunken: #ebebee;
+
+  /* Kenarlıklar */
+  --border: #dde1e8;
+  --border-strong: #c5cbd6;
+
+  /* Metin */
+  --text-primary: #001a4a;
+  --text-secondary: #4b5468;
+  --text-tertiary: #8a92a3;
+  --text-on-brand: #ffffff;
+
+  /* Durum renkleri */
+  --success: #0e8052;
+  --warning: #b86e00;
+  --danger: #c8102e;
+  --info: #0066b3;
+
+  /* Gölgeler (küçükten büyüğe) */
+  --shadow-xs: 0 1px 2px rgba(0, 26, 74, 0.06); /* kart */
+  --shadow-sm: 0 1px 2px rgba(0, 26, 74, 0.08); /* birincil buton */
+  --shadow-md: 0 1px 3px rgba(0, 26, 74, 0.12); /* birincil buton, üzerine gelince */
+
+  /* Köşe yuvarlaklığı */
+  --radius-md: 8px; /* input, buton */
+  --radius-lg: 12px; /* kart */
+  --radius-full: 9999px; /* hap şekli */
+
+  /* Yazı tipi */
+  --font: 'Nexa', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
