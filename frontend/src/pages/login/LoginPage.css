@@ -1,0 +1,21 @@
+/* Giriş sayfasının genel düzeni. */
+
+/*
+ * İki sütun yan yana durur. Her sütunun başlangıç genişliği 480px (flex-basis).
+ * Ekran 960px'ten darsa flex-wrap sayesinde ikinci sütun alt satıra iner.
+ */
+.cv-login-page {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 100vh;
+  background: var(--surface);
+}
+
+/* Sol sütun: formu yatayda ve dikeyde ortalar. */
+.cv-login-main {
+  flex: 1 1 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
