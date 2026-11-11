@@ -1,0 +1,119 @@
+/* Giriş formu kartı. Değerler giriş tasarımından (Login.dc.html). */
+
+.cv-login-card {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 28px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  /* Sayfa açılınca kart 12px aşağıdan yükselerek belirir. */
+  animation: cv-login-card-in 0.5s ease-out both;
+}
+
+/* ---- Başlık bölümü ---- */
+
+.cv-login-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cv-login-overline {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.cv-login-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 38px;
+}
+
+.cv-login-subtitle {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+
+/* ---- Alanlar ---- */
+
+.cv-login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cv-login-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.cv-login-input {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  color: var(--text-primary);
+}
+
+/* Odaktaki alanın kenarı laciverte döner ve etrafında açık mavi bir halka çıkar. */
+.cv-login-input:focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--brand-primary-subtle);
+  outline: none;
+}
+
+.cv-login-error {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--danger);
+}
+
+/* ---- Buton ---- */
+
+.cv-login-button {
+  height: 40px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+.cv-login-button:hover {
+  background: var(--brand-primary-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.cv-login-button:active {
+  background: var(--brand-primary-pressed);
+}
+
+/* ---- Animasyon ---- */
+
+@keyframes cv-login-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-login-card {
+    animation: none;
+  }
+}

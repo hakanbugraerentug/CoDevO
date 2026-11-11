@@ -1,0 +1,89 @@
+import { useState, type FormEvent } from 'react'
+import './LoginForm.css'
+
+type LoginFormProps = {
+  /** Form geçerli şekilde gönderilince, baştaki ve sondaki boşlukları silinmiş kullanıcı adıyla çağrılır. */
+  onSubmit: (username: string) => void
+}
+
+/**
+ * Active Directory giriş formu.
+ * Şimdilik sadece boş alan kontrolü yapar. Gerçek doğrulama backend gelince eklenecek.
+ */
+export default function LoginForm({ onSubmit }: LoginFormProps) {
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    // Tarayıcının formu gönderip sayfayı yeniden yüklemesini engelle.
+    event.preventDefault()
+
+    if (!username.trim() || !password) {
+      setError('Kullanıcı adı ve şifre gerekli.')
+      return
+    }
+
+    onSubmit(username.trim())
+  }
+
+  return (
+    // noValidate: tarayıcının kendi uyarı balonlarını kapatır, kontrolü biz yapıyoruz.
+    <form className="cv-login-card" onSubmit={handleSubmit} noValidate>
+      <div className="cv-login-header">
+        {/* lang="en": Türkçe büyük harf kuralı "ACTİVE" yazmasın diye. */}
+        <span className="cv-login-overline" lang="en">
+          Active Directory
+        </span>
+        <h1 className="cv-login-title">Giriş yap</h1>
+        <p className="cv-login-subtitle">Kurumsal kullanıcı adınız ve şifrenizle devam edin.</p>
+      </div>
+
+      <div className="cv-login-field">
+        <label className="cv-login-label" htmlFor="cv-user">
+          Kullanıcı adı
+        </label>
+        <input
+          id="cv-user"
+          className="cv-login-input"
+          type="text"
+          autoComplete="username"
+          placeholder="ad.soyad"
+          value={username}
+          onChange={(event) => {
+            setUsername(event.target.value)
+            setError('')
+          }}
+        />
+      </div>
+
+      <div className="cv-login-field">
+        <label className="cv-login-label" htmlFor="cv-pass">
+          Şifre
+        </label>
+        <input
+          id="cv-pass"
+          className="cv-login-input"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => {
+            setPassword(event.target.value)
+            setError('')
+          }}
+        />
+      </div>
+
+      {/* role="alert": hata çıkınca ekran okuyucu bunu hemen okur. */}
+      {error && (
+        <div className="cv-login-error" role="alert">
+          {error}
+        </div>
+      )}
+
+      <button className="cv-login-button" type="submit">
+        Giriş yap
+      </button>
+    </form>
+  )
+}
