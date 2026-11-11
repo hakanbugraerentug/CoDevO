@@ -1,0 +1,29 @@
+/* Küçük CoDevO logosu. Şekiller Logo.tsx'te, renkler burada. */
+
+.cv-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cv-logo-arc {
+  stroke: currentColor;
+}
+
+.cv-logo-dot {
+  fill: var(--brand-accent);
+}
+
+.cv-logo-ring {
+  stroke: var(--brand-accent);
+}
+
+.cv-logo-text {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.cv-logo-text-accent {
+  color: var(--brand-accent);
+}

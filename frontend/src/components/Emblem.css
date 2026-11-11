@@ -1,0 +1,110 @@
+/* Büyük CoDevO amblemi. Şekiller Emblem.tsx'te, renkler ve animasyonlar burada. */
+
+/* ---- Renkler ---- */
+
+.cv-emblem-sweep-stop {
+  stop-color: var(--brand-accent);
+}
+
+.cv-emblem-orbit {
+  stroke: var(--brand-primary-60);
+}
+
+.cv-emblem-outer {
+  stroke: currentColor;
+}
+
+.cv-emblem-inner {
+  stroke: var(--brand-primary-40);
+}
+
+.cv-emblem-accent-stroke {
+  stroke: var(--brand-accent);
+}
+
+.cv-emblem-accent-fill {
+  fill: var(--brand-accent);
+}
+
+/* ---- Animasyonlar ---- */
+
+/*
+ * SVG içindeki parçalar varsayılan olarak sol üst köşe etrafında döner.
+ * Bu iki satır, dönüşü 120x120'lik çizimin merkezine (60, 60) taşır.
+ */
+.cv-emblem-spin-slow,
+.cv-emblem-sweep-idle,
+.cv-emblem-spin,
+.cv-emblem-spin-rev,
+.cv-emblem-pulse {
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+}
+
+.cv-emblem-spin-slow {
+  animation: cv-emblem-rotate 14s linear infinite;
+}
+
+.cv-emblem-sweep-idle {
+  animation: cv-emblem-rotate 5s linear infinite;
+}
+
+.cv-emblem-spin {
+  animation: cv-emblem-rotate 2.4s linear infinite;
+}
+
+.cv-emblem-spin-rev {
+  animation: cv-emblem-rotate 1.6s linear infinite reverse;
+}
+
+.cv-emblem-pulse {
+  animation: cv-emblem-pulse 1.2s ease-in-out infinite;
+}
+
+/* Dalga, sağdaki halkanın merkezi (102, 60) etrafında büyür. */
+.cv-emblem-ping {
+  transform-box: view-box;
+  transform-origin: 102px 60px;
+  animation: cv-emblem-ping 1.8s ease-out infinite;
+}
+
+@keyframes cv-emblem-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cv-emblem-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.6);
+    opacity: 0.55;
+  }
+}
+
+@keyframes cv-emblem-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+/* İşletim sisteminde "hareketi azalt" açıksa animasyonları kapat. */
+@media (prefers-reduced-motion: reduce) {
+  .cv-emblem-spin-slow,
+  .cv-emblem-sweep-idle,
+  .cv-emblem-spin,
+  .cv-emblem-spin-rev,
+  .cv-emblem-pulse,
+  .cv-emblem-ping {
+    animation: none;
+  }
+}
