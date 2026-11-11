@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>CoDevO Yükleniyor</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#003087}a:hover{color:#002569}
+.cv-spin{transform-box:view-box;transform-origin:60px 60px;animation:cv-rot 2.4s linear infinite}
+.cv-spin-rev{transform-box:view-box;transform-origin:60px 60px;animation:cv-rot 1.6s linear infinite reverse}
+.cv-spin-slow{transform-box:view-box;transform-origin:60px 60px;animation:cv-rot 14s linear infinite}
+.cv-core{transform-box:view-box;transform-origin:60px 60px;animation:cv-pulse 1.2s ease-in-out infinite}
+.cv-ping{transform-box:view-box;transform-origin:102px 60px;animation:cv-ping 1.8s ease-out infinite}
+.cv-bar{animation:cv-slide 1.6s cubic-bezier(.6,0,.4,1) infinite}
+.cv-dot{animation:cv-blink 1.2s steps(1) infinite}
+.cv-dot2{animation-delay:.2s}
+.cv-dot3{animation-delay:.4s}
+@keyframes cv-rot{to{transform:rotate(360deg)}}
+@keyframes cv-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:.55}}
+@keyframes cv-ping{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+@keyframes cv-slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+@keyframes cv-blink{0%{opacity:.2}50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.cv-spin,.cv-spin-rev,.cv-spin-slow,.cv-core,.cv-ping,.cv-bar,.cv-dot{animation:none}}
+</style>
+</helmet>
+<div style="width: 880px; height: 820px; box-sizing: border-box; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font: 400 14px/22px 'Nexa', 'Segoe UI', system-ui, -apple-system, sans-serif">
+
+  <div role="status" aria-live="polite" style="background: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; position: relative">
+    <div style="position: absolute; top: 24px; left: 24px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #8a92a3">Açık tema</div>
+    <svg width="160" height="160" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="cvSweepL" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ff5620" stop-opacity="0"></stop>
+          <stop offset="1" stop-color="#ff5620" stop-opacity="0.35"></stop>
+        </linearGradient>
+      </defs>
+      <g class="cv-spin-slow"><circle cx="60" cy="60" r="52" fill="none" stroke="#99a9cb" stroke-width="1" stroke-dasharray="2 5"></circle></g>
+      <g class="cv-spin"><path d="M 60 60 L 60 14 A 46 46 0 0 1 99.84 37 Z" fill="url(#cvSweepL)"></path></g>
+      <path d="M 90.64 34.29 A 40 40 0 1 0 90.64 85.71" fill="none" stroke="#003087" stroke-width="9" stroke-linecap="square"></path>
+      <g class="cv-spin-rev"><path d="M 79.92 43.29 A 26 26 0 1 0 79.92 76.71" fill="none" stroke="#6680b5" stroke-width="4" stroke-linecap="square"></path></g>
+      <line x1="60" y1="60" x2="96" y2="60" stroke="#ff5620" stroke-width="2"></line>
+      <g class="cv-core"><circle cx="60" cy="60" r="5" fill="#ff5620"></circle></g>
+      <g class="cv-ping"><circle cx="102" cy="60" r="8" fill="none" stroke="#ff5620" stroke-width="1.5"></circle></g>
+      <circle cx="102" cy="60" r="8" fill="none" stroke="#ff5620" stroke-width="3"></circle>
+      <line x1="60" y1="2" x2="60" y2="12" stroke="#99a9cb" stroke-width="2"></line>
+      <line x1="60" y1="108" x2="60" y2="118" stroke="#99a9cb" stroke-width="2"></line>
+    </svg>
+    <div style="font-size: 30px; font-weight: 700; line-height: 38px; color: #003087">Co<span style="color: #ff5620">Dev</span>O</div>
+    <div style="width: 200px; height: 4px; border-radius: 9999px; background: #ccd2e1; overflow: hidden">
+      <div class="cv-bar" style="width: 30%; height: 4px; border-radius: 9999px; background: #003087"></div>
+    </div>
+    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #8a92a3">Yükleniyor<span class="cv-dot">.</span><span class="cv-dot cv-dot2">.</span><span class="cv-dot cv-dot3">.</span></div>
+  </div>
+
+  <div role="status" aria-live="polite" style="background: #0c0f16; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; position: relative">
+    <div style="position: absolute; top: 24px; left: 24px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #7a8494">Koyu tema</div>
+    <svg width="160" height="160" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="cvSweepD" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ff7849" stop-opacity="0"></stop>
+          <stop offset="1" stop-color="#ff7849" stop-opacity="0.4"></stop>
+        </linearGradient>
+      </defs>
+      <g class="cv-spin-slow"><circle cx="60" cy="60" r="52" fill="none" stroke="#34486f" stroke-width="1" stroke-dasharray="2 5"></circle></g>
+      <g class="cv-spin"><path d="M 60 60 L 60 14 A 46 46 0 0 1 99.84 37 Z" fill="url(#cvSweepD)"></path></g>
+      <path d="M 90.64 34.29 A 40 40 0 1 0 90.64 85.71" fill="none" stroke="#7396ee" stroke-width="9" stroke-linecap="square"></path>
+      <g class="cv-spin-rev"><path d="M 79.92 43.29 A 26 26 0 1 0 79.92 76.71" fill="none" stroke="#48619e" stroke-width="4" stroke-linecap="square"></path></g>
+      <line x1="60" y1="60" x2="96" y2="60" stroke="#ff7849" stroke-width="2"></line>
+      <g class="cv-core"><circle cx="60" cy="60" r="5" fill="#ff7849"></circle></g>
+      <g class="cv-ping"><circle cx="102" cy="60" r="8" fill="none" stroke="#ff7849" stroke-width="1.5"></circle></g>
+      <circle cx="102" cy="60" r="8" fill="none" stroke="#ff7849" stroke-width="3"></circle>
+      <line x1="60" y1="2" x2="60" y2="12" stroke="#34486f" stroke-width="2"></line>
+      <line x1="60" y1="108" x2="60" y2="118" stroke="#34486f" stroke-width="2"></line>
+    </svg>
+    <div style="font-size: 30px; font-weight: 700; line-height: 38px; color: #7396ee">Co<span style="color: #ff7849">Dev</span>O</div>
+    <div style="width: 200px; height: 4px; border-radius: 9999px; background: #232f49; overflow: hidden">
+      <div class="cv-bar" style="width: 30%; height: 4px; border-radius: 9999px; background: #7396ee"></div>
+    </div>
+    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #7a8494">Yükleniyor<span class="cv-dot">.</span><span class="cv-dot cv-dot2">.</span><span class="cv-dot cv-dot3">.</span></div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
