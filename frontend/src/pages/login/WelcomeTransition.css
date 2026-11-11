@@ -1,0 +1,97 @@
+/* Giriş sonrası lacivert geçiş ekranı. Değerler giriş tasarımından (Login.dc.html). */
+
+/*
+ * position: fixed → sayfa kaydırılmış olsa bile her zaman görünen ekranı kaplar.
+ * Açılış: 0.15 sn bekler, sonra 0.85 sn boyunca (72%, 55%) noktasından
+ * büyüyen bir daire şeklinde ekranı kaplar.
+ */
+.cv-welcome {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+  animation: cv-welcome-wipe 0.85s cubic-bezier(0.7, 0, 0.3, 1) 0.15s both;
+}
+
+/* İçerik, daire ekranı kaplarken (0.75 sn sonra) yükselerek belirir. */
+.cv-welcome-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+  text-align: center;
+  animation: cv-welcome-rise 0.5s ease-out 0.75s both;
+}
+
+.cv-welcome-title {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 38px;
+}
+
+/* ---- Yükleme çubuğu ---- */
+
+.cv-welcome-progress {
+  width: 200px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  /* DESIGN.md'nin açık temasında karşılığı yok (koyu temanın --brand-primary-40 değeri). */
+  background: #34486f;
+}
+
+/* Turuncu parça soldan sağa kayar ve tekrar başlar. */
+.cv-welcome-progress-bar {
+  width: 30%;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--brand-accent);
+  animation: cv-welcome-slide 1.4s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+}
+
+.cv-welcome-caption {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--brand-primary-40);
+}
+
+/* ---- Animasyonlar ---- */
+
+@keyframes cv-welcome-wipe {
+  from {
+    clip-path: circle(0% at 72% 55%);
+  }
+  to {
+    clip-path: circle(150% at 72% 55%);
+  }
+}
+
+@keyframes cv-welcome-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes cv-welcome-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-welcome,
+  .cv-welcome-content,
+  .cv-welcome-progress-bar {
+    animation: none;
+  }
+}

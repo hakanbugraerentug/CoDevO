@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react'
 import './LoginForm.css'
 
 type LoginFormProps = {
+  /** true olunca kart yukarı kayarak kaybolur ve buton devre dışı kalır. */
+  leaving: boolean
   /** Form geçerli şekilde gönderilince, baştaki ve sondaki boşlukları silinmiş kullanıcı adıyla çağrılır. */
   onSubmit: (username: string) => void
 }
@@ -10,7 +12,7 @@ type LoginFormProps = {
  * Active Directory giriş formu.
  * Şimdilik sadece boş alan kontrolü yapar. Gerçek doğrulama backend gelince eklenecek.
  */
-export default function LoginForm({ onSubmit }: LoginFormProps) {
+export default function LoginForm({ leaving, onSubmit }: LoginFormProps) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -29,7 +31,11 @@ export default function LoginForm({ onSubmit }: LoginFormProps) {
 
   return (
     // noValidate: tarayıcının kendi uyarı balonlarını kapatır, kontrolü biz yapıyoruz.
-    <form className="cv-login-card" onSubmit={handleSubmit} noValidate>
+    <form
+      className={leaving ? 'cv-login-card cv-login-card-out' : 'cv-login-card'}
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <div className="cv-login-header">
         {/* lang="en": Türkçe büyük harf kuralı "ACTİVE" yazmasın diye. */}
         <span className="cv-login-overline" lang="en">
@@ -81,7 +87,8 @@ export default function LoginForm({ onSubmit }: LoginFormProps) {
         </div>
       )}
 
-      <button className="cv-login-button" type="submit">
+      {/* Devre dışı buton, Enter tuşuyla tekrar gönderimi de engeller. */}
+      <button className="cv-login-button" type="submit" disabled={leaving}>
         Giriş yap
       </button>
     </form>

@@ -103,7 +103,20 @@
   background: var(--brand-primary-pressed);
 }
 
+.cv-login-button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
 /* ---- Animasyon ---- */
+
+/*
+ * Giriş başarılı olunca kart yukarı kayıp küçülerek kaybolur.
+ * Bu kural .cv-login-card'dan sonra geldiği için onun animasyonunu ezer.
+ */
+.cv-login-card-out {
+  animation: cv-login-card-out 0.35s ease-in forwards;
+}
 
 @keyframes cv-login-card-in {
   from {
@@ -112,8 +125,16 @@
   }
 }
 
+@keyframes cv-login-card-out {
+  to {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.97);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .cv-login-card {
+  .cv-login-card,
+  .cv-login-card-out {
     animation: none;
   }
 }
