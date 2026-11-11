@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>CoDevO Giriş</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#003087}a:hover{color:#002569}
+.cv-input:focus{border-color:#003087;box-shadow:0 0 0 3px #e5eaf3;outline:none}
+.cv-btn:hover{background:#002569;box-shadow:0 1px 3px rgba(0,26,74,.12)}
+.cv-btn:active{background:#001d52}
+.cv-btn:disabled{opacity:.7;cursor:default}
+.cv-btn:focus-visible,.cv-btn2:focus-visible{outline:2px solid #003087;outline-offset:2px}
+.cv-btn2:hover{background:#ebebee;border-color:#c5cbd6}
+.cv-card{animation:cv-in .5s ease-out both}
+.cv-card-out{animation:cv-out .35s ease-in forwards}
+.cv-wipe{animation:cv-wipe .85s cubic-bezier(.7,0,.3,1) .15s both}
+.cv-wipe-content{animation:cv-rise .5s ease-out .75s both}
+.cv-page-in{animation:cv-rise .6s ease-out both}
+.cv-spin{transform-box:view-box;transform-origin:60px 60px;animation:cv-rot 2.4s linear infinite}
+.cv-spin-rev{transform-box:view-box;transform-origin:60px 60px;animation:cv-rot 1.6s linear infinite reverse}
+.cv-spin-slow{transform-box:view-box;transform-origin:60px 60px;animation:cv-rot 14s linear infinite}
+.cv-sweep-idle{transform-box:view-box;transform-origin:60px 60px;animation:cv-rot 5s linear infinite}
+.cv-core{transform-box:view-box;transform-origin:60px 60px;animation:cv-pulse 1.2s ease-in-out infinite}
+.cv-ping{transform-box:view-box;transform-origin:102px 60px;animation:cv-ping 1.8s ease-out infinite}
+.cv-bar{animation:cv-slide 1.4s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes cv-in{from{opacity:0;transform:translateY(12px)}}
+@keyframes cv-out{to{opacity:0;transform:translateY(-16px) scale(.97)}}
+@keyframes cv-wipe{from{clip-path:circle(0% at 72% 55%)}to{clip-path:circle(150% at 72% 55%)}}
+@keyframes cv-rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes cv-rot{to{transform:rotate(360deg)}}
+@keyframes cv-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:.55}}
+@keyframes cv-ping{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+@keyframes cv-slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+@media (prefers-reduced-motion: reduce){.cv-card,.cv-card-out,.cv-wipe,.cv-wipe-content,.cv-page-in,.cv-spin,.cv-spin-rev,.cv-spin-slow,.cv-sweep-idle,.cv-core,.cv-ping,.cv-bar{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; min-height: 100vh; overflow: hidden; display: flex; flex-wrap: wrap; font: 400 14px/22px 'Nexa', 'Segoe UI', system-ui, -apple-system, sans-serif; color: #001a4a; background: #f7f8fa">
+
+  <sc-if value="{{showLogin}}" hint-placeholder-val="{{ true }}">
+
+    
+
+    
+
+  </sc-if>
+
+  <sc-if value="{{isLeaving}}" hint-placeholder-val="{{ false }}">
+    <div class="cv-wipe" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #003087; display: flex; align-items: center; justify-content: center">
+      <div class="cv-wipe-content" style="display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px; text-align: center">
+        <svg width="140" height="140" viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="cvSweepGo" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ff5620" stop-opacity="0"></stop>
+              <stop offset="1" stop-color="#ff5620" stop-opacity="0.45"></stop>
+            </linearGradient>
+          </defs>
+          <g class="cv-spin-slow"><circle cx="60" cy="60" r="52" fill="none" stroke="#6680b5" stroke-width="1" stroke-dasharray="2 5"></circle></g>
+          <g class="cv-spin"><path d="M 60 60 L 60 14 A 46 46 0 0 1 99.84 37 Z" fill="url(#cvSweepGo)"></path></g>
+          <path d="M 90.64 34.29 A 40 40 0 1 0 90.64 85.71" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="square"></path>
+          <g class="cv-spin-rev"><path d="M 79.92 43.29 A 26 26 0 1 0 79.92 76.71" fill="none" stroke="#99a9cb" stroke-width="4" stroke-linecap="square"></path></g>
+          <line x1="60" y1="60" x2="96" y2="60" stroke="#ff5620" stroke-width="2"></line>
+          <g class="cv-core"><circle cx="60" cy="60" r="5" fill="#ff5620"></circle></g>
+          <g class="cv-ping"><circle cx="102" cy="60" r="8" fill="none" stroke="#ff5620" stroke-width="1.5"></circle></g>
+          <circle cx="102" cy="60" r="8" fill="none" stroke="#ff5620" stroke-width="3"></circle>
+        </svg>
+        <div role="status" style="font-size: 30px; font-weight: 700; line-height: 38px; color: #ffffff">Hoş geldiniz, {{name}}</div>
+        <div style="width: 200px; height: 4px; border-radius: 9999px; background: #34486f; overflow: hidden">
+          <div class="cv-bar" style="width: 30%; height: 4px; border-radius: 9999px; background: #ff5620"></div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #99a9cb">Anasayfa hazırlanıyor</div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+    <div class="cv-page-in" style="flex: 1 1 100%; min-height: 100vh; display: flex; flex-direction: column; background: #f7f8fa">
+      <div style="height: 64px; flex-shrink: 0; box-sizing: border-box; background: #ffffff; border-bottom: 1px solid #dde1e8; display: flex; align-items: center; gap: 10px; padding: 0 24px">
+        <svg width="28" height="28" viewBox="0 0 120 120" aria-hidden="true">
+          <path d="M 90.64 34.29 A 40 40 0 1 0 90.64 85.71" fill="none" stroke="#003087" stroke-width="12" stroke-linecap="square"></path>
+          <circle cx="60" cy="60" r="9" fill="#ff5620"></circle>
+          <circle cx="102" cy="60" r="10" fill="none" stroke="#ff5620" stroke-width="6"></circle>
+        </svg>
+        <div style="font-size: 20px; font-weight: 700; line-height: 28px; color: #003087">Co<span style="color: #ff5620">Dev</span>O</div>
+        <div style="flex-grow: 1"></div>
+        <button class="cv-btn2" type="button" onClick="{{reset}}" style="height: 32px; padding: 0 12px; border: 1px solid #dde1e8; border-radius: 8px; background: #ffffff; color: #001a4a; font: 600 13px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer">Çıkış yap</button>
+      </div>
+      <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 48px 24px; text-align: center">
+        <div style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #8a92a3">Anasayfa</div>
+        <div style="font-size: 24px; font-weight: 700; line-height: 32px; color: #001a4a">Hoş geldiniz, {{name}}</div>
+        <div style="font-size: 14px; line-height: 22px; color: #4b5468">[Anasayfa tasarımı buraya gelecek]</div>
+      </div>
+    </div>
+  </sc-if>
+
+<div style="flex: 1 1 480px; box-sizing: border-box; padding: 48px 24px; display: flex; align-items: center; justify-content: center; background: #f7f8fa">
+      <form class="cv-card" onSubmit="{{submit}}" novalidate="" style="width: 100%; max-width: 400px; box-sizing: border-box; background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px; box-shadow: 0 1px 2px rgba(0, 26, 74, 0.06); padding: 28px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <div style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #8a92a3">Active Directory</div>
+          <h1 style="margin: 0; font-size: 30px; font-weight: 700; line-height: 38px; color: #001a4a">Giriş yap</h1>
+          <p style="margin: 0; font-size: 13px; line-height: 20px; color: #4b5468">Kurumsal kullanıcı adınız ve şifrenizle devam edin.</p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="cv-user" style="font-size: 13px; font-weight: 600; line-height: 20px; color: #001a4a">Kullanıcı adı</label>
+          <input id="cv-user" class="cv-input" type="text" autocomplete="username" placeholder="ad.soyad" value="" onChange="{{onUser}}" style="height: 40px; box-sizing: border-box; border: 1px solid #dde1e8; border-radius: 8px; background: #ffffff; color: #001a4a; font: 400 14px 'Nexa', 'Segoe UI', system-ui, sans-serif; padding: 0 12px">
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="cv-pass" style="font-size: 13px; font-weight: 600; line-height: 20px; color: #001a4a">Şifre</label>
+          <input id="cv-pass" class="cv-input" type="password" autocomplete="current-password" value="" onChange="{{onPass}}" style="height: 40px; box-sizing: border-box; border: 1px solid #dde1e8; border-radius: 8px; background: #ffffff; color: #001a4a; font: 400 14px 'Nexa', 'Segoe UI', system-ui, sans-serif; padding: 0 12px">
+        </div>
+
+        <sc-if value="{{false}}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="font-size: 13px; line-height: 20px; color: #c8102e"></div>
+        </sc-if>
+
+        <button class="cv-btn" type="submit" disabled="{{false}}" style="height: 40px; border: none; border-radius: 8px; background: #003087; color: #ffffff; font: 600 14px 'Nexa', 'Segoe UI', system-ui, sans-serif; box-shadow: 0 1px 2px rgba(0, 26, 74, 0.08); cursor: pointer">Giriş yap</button>
+      </form><div style="flex: 1 1 480px; min-height: 360px; box-sizing: border-box; background: #003087; color: #ffffff; padding: 40px 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <svg width="28" height="28" viewBox="0 0 120 120" aria-hidden="true">
+          <path d="M 90.64 34.29 A 40 40 0 1 0 90.64 85.71" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="square"></path>
+          <circle cx="60" cy="60" r="9" fill="#ff5620"></circle>
+          <circle cx="102" cy="60" r="10" fill="none" stroke="#ff5620" stroke-width="6"></circle>
+        </svg>
+        <div style="font-size: 20px; font-weight: 700; line-height: 28px">Co<span style="color: #ff5620">Dev</span>O</div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 24px">
+        <svg width="180" height="180" viewBox="0 0 120 120" role="img" aria-label="CoDevO amblemi">
+          <defs>
+            <linearGradient id="cvSweepIdle" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ff5620" stop-opacity="0"></stop>
+              <stop offset="1" stop-color="#ff5620" stop-opacity="0.3"></stop>
+            </linearGradient>
+          </defs>
+          <g class="cv-spin-slow"><circle cx="60" cy="60" r="52" fill="none" stroke="#6680b5" stroke-width="1" stroke-dasharray="2 5"></circle></g>
+          <g class="cv-sweep-idle"><path d="M 60 60 L 60 14 A 46 46 0 0 1 99.84 37 Z" fill="url(#cvSweepIdle)"></path></g>
+          <path d="M 90.64 34.29 A 40 40 0 1 0 90.64 85.71" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="square"></path>
+          <path d="M 79.92 43.29 A 26 26 0 1 0 79.92 76.71" fill="none" stroke="#99a9cb" stroke-width="4" stroke-linecap="square"></path>
+          <line x1="60" y1="60" x2="96" y2="60" stroke="#ff5620" stroke-width="2"></line>
+          <circle cx="60" cy="60" r="5" fill="#ff5620"></circle>
+          <circle cx="102" cy="60" r="8" fill="none" stroke="#ff5620" stroke-width="3"></circle>
+        </svg>
+        <div style="font-size: 30px; font-weight: 700; line-height: 38px; max-width: 420px">Projenizi bir kez anlatın, ajanlar gerisini halletsin.</div>
+        <div style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #99a9cb">İlk AI çalışanınız · [HBT]</div>
+      </div>
+
+      <div style="font-size: 13px; line-height: 20px; color: #ccd2e1">Intranet · Active Directory ile korunur</div>
+    </div>
+    </div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { phase: 'idle', username: '', password: '', error: '' };
+    this.timers = [];
+  }
+  componentWillUnmount() {
+    this.timers.forEach((t) => clearTimeout(t));
+  }
+  renderVals() {
+    const s = this.state;
+    return {
+      username: s.username,
+      password: s.password,
+      error: s.error,
+      hasError: !!s.error,
+      showLogin: s.phase !== 'done',
+      isLeaving: s.phase === 'leaving',
+      isDone: s.phase === 'done',
+      busy: s.phase !== 'idle',
+      cardClass: s.phase === 'leaving' ? 'cv-card cv-card-out' : 'cv-card',
+      name: s.username.trim() || 'kullanıcı',
+      onUser: (e) => this.setState({ username: e.target.value, error: '' }),
+      onPass: (e) => this.setState({ password: e.target.value, error: '' }),
+      submit: (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        if (this.state.phase !== 'idle') return;
+        if (!this.state.username.trim() || !this.state.password) {
+          this.setState({ error: 'Kullanıcı adı ve şifre gerekli.' });
+          return;
+        }
+        this.setState({ phase: 'leaving' });
+        this.timers.push(setTimeout(() => this.setState({ phase: 'done' }), 2400));
+      },
+      reset: () => this.setState({ phase: 'idle', password: '', error: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>
