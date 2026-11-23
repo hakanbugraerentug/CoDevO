@@ -14,5 +14,5 @@ export default function App() {
     return <LoginPage onLoggedIn={setUsername} />
   }
 
-  return <HomePage username={username} />
+  return <HomePage username={username} onLogout={() => setUsername(null)} />
 }

@@ -1,0 +1,69 @@
+/* Anasayfa üst barı. Değerler anasayfa tasarımından (Anasayfa.dc.html). */
+
+/*
+ * position: sticky → sayfa kaydırılınca bar en üstte yapışık kalır.
+ * z-index: kaydırılan içeriğin barın üstünde görünmemesi için.
+ */
+.cv-home-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 64px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  background: var(--canvas);
+  border-bottom: 1px solid var(--border);
+  /* Logo rengini currentColor'dan alır: beyaz zeminde lacivert. */
+  color: var(--brand-primary);
+}
+
+.cv-home-header-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--border);
+}
+
+.cv-home-header-project {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+
+.cv-home-header-spacer {
+  flex-grow: 1;
+}
+
+/* Baş harfleri gösteren yuvarlak avatar. */
+.cv-home-header-avatar {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--brand-primary-subtle);
+  color: var(--brand-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* İkincil, küçük buton (DESIGN.md'deki .btn-secondary + .btn-sm görünümü). */
+.cv-home-header-logout {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font: 600 13px var(--font);
+  cursor: pointer;
+}
+
+.cv-home-header-logout:hover {
+  background: var(--surface-sunken);
+  border-color: var(--border-strong);
+}
