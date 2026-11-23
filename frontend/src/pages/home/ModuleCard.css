@@ -66,6 +66,22 @@
   color: var(--text-secondary);
 }
 
+/*
+ * Dar ekranda (ModuleMap.css'teki ızgara düzeni) kart ızgara hücresine yerleşir:
+ * left/top (inline) position: static iken etkisizdir; genişlik hücreden gelir.
+ * Belirme animasyonu cv-map-fade'e döner (keyframe ModuleMap.css'te).
+ *
+ * Sıra önemli: bu blok "hareketi azalt" bloğundan ÖNCE olmalı (bkz. ModuleMap.css).
+ */
+@media (max-width: 900px) {
+  .cv-module-card {
+    position: static;
+    transform: none;
+    width: auto;
+    animation-name: cv-map-fade;
+  }
+}
+
 /* İşletim sisteminde "hareketi azalt" açıksa animasyonu kapat. */
 @media (prefers-reduced-motion: reduce) {
   .cv-module-card {

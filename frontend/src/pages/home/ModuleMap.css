@@ -124,6 +124,55 @@
 }
 
 /*
+ * Dar ekranda belirme: 8px aşağıdan yükselerek. Burada konum için transform
+ * kullanılmadığından cv-map-pop (translate(-50%, -50%) içerir) kullanılamaz.
+ */
+@keyframes cv-map-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- Dar ekran ---- */
+
+/*
+ * 900px ve altında harita sığmaz: sahne ızgaraya döner.
+ * Merkez üstte tek başına bir satırda, kartlar altında sığdıkları kadar sütunda durur
+ * (her sütun en az 240px). Halkalar ve dallar anlamını yitirdiği için gizlenir.
+ * Kartların bu ekrandaki kuralları ModuleCard.css'te.
+ *
+ * Sıra önemli: bu blok "hareketi azalt" bloğundan ÖNCE olmalı. Sonra olsaydı
+ * animation-name satırı oradaki animation: none kuralını ezer, animasyon yine oynardı.
+ */
+@media (max-width: 900px) {
+  .cv-map {
+    aspect-ratio: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .cv-map-lines {
+    display: none;
+  }
+
+  /* grid-column: 1 / -1 → ilk sütun çizgisinden son sütun çizgisine, yani tüm satır. */
+  .cv-map-center {
+    position: static;
+    transform: none;
+    grid-column: 1 / -1;
+    justify-self: center;
+    animation-name: cv-map-fade;
+  }
+}
+
+/*
  * İşletim sisteminde "hareketi azalt" açıksa animasyonları kapat.
  * Dallar animasyonsuz kalınca başlangıçtaki kaydırmada (boş) kalırdı; 0 yapılarak tam gösterilir.
  */
