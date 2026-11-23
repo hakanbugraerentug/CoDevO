@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>CoDevO Proje Seçimi</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#003087}a:hover{color:#002569}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.cv-input:focus{border-color:#003087;box-shadow:0 0 0 3px #e5eaf3;outline:none}
+.cv-btn:hover{background:#002569 !important}
+.cv-btn2:hover{background:#ebebee;border-color:#c5cbd6}
+.cv-btn:focus-visible,.cv-btn2:focus-visible,.cv-seg:focus-visible,.cv-bell:focus-visible{outline:2px solid #003087;outline-offset:2px}
+.cv-card{transition:box-shadow .15s,transform .15s;animation:cv-rise .45s ease-out both}
+.cv-card:hover{box-shadow:0 8px 20px rgba(0,26,74,.10) !important;transform:translateY(-2px)}
+.cv-mod{transition:transform .12s}
+.cv-mod:hover{transform:scale(1.08)}
+.cv-pulse{animation:cv-pulse 1.6s ease-out infinite}
+.cv-ring{transform-origin:12px 3px;animation:cv-ringk 2.4s ease-in-out infinite}
+@keyframes cv-rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes cv-pulse{0%{box-shadow:0 0 0 0 rgba(255,86,32,.6)}70%{box-shadow:0 0 0 9px rgba(255,86,32,0)}100%{box-shadow:0 0 0 0 rgba(255,86,32,0)}}
+@keyframes cv-ringk{0%,60%,100%{transform:rotate(0)}65%{transform:rotate(14deg)}72%{transform:rotate(-12deg)}79%{transform:rotate(8deg)}86%{transform:rotate(-4deg)}}
+@media (prefers-reduced-motion: reduce){.cv-card,.cv-pulse,.cv-ring{animation:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #f7f8fa; font: 400 14px/22px 'Nexa', 'Segoe UI', system-ui, -apple-system, sans-serif; color: #001a4a">
+
+  <header style="height: 64px; flex-shrink: 0; box-sizing: border-box; position: sticky; top: 0; z-index: 5; background: #ffffff; border-bottom: 1px solid #dde1e8; display: flex; align-items: center; gap: 12px; padding: 0 24px">
+    <svg width="28" height="28" viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M 90.64 34.29 A 40 40 0 1 0 90.64 85.71" fill="none" stroke="#003087" stroke-width="12" stroke-linecap="square"></path>
+      <circle cx="60" cy="60" r="9" fill="#ff5620"></circle>
+      <circle cx="102" cy="60" r="10" fill="none" stroke="#ff5620" stroke-width="6"></circle>
+    </svg>
+    <div style="font-size: 20px; font-weight: 700; line-height: 28px; color: #003087">Co<span style="color: #ff5620">Dev</span>O</div>
+    <div style="flex-grow: 1"></div>
+    <button class="cv-bell" type="button" aria-label="{{bellLabel}}" onClick="{{showNotif}}" style="position: relative; width: 40px; height: 40px; border: 1px solid #dde1e8; border-radius: 8px; background: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg class="cv-ring" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7" fill="none" stroke="#001a4a" stroke-width="2" stroke-linejoin="round"></path><path d="M10 20a2 2 0 0 0 4 0" fill="none" stroke="#001a4a" stroke-width="2"></path></svg>
+      <span style="position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; border-radius: 9999px; background: #c8102e; color: #ffffff; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; border: 2px solid #ffffff">{{totalNotif}}</span>
+    </button>
+    <div aria-hidden="true" style="width: 32px; height: 32px; border-radius: 9999px; background: #e5eaf3; color: #003087; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">[AS]</div>
+    <button class="cv-btn2" type="button" style="height: 32px; padding: 0 12px; border: 1px solid #dde1e8; border-radius: 8px; background: #ffffff; color: #001a4a; font: 600 13px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer">Çıkış yap</button>
+  </header>
+
+  <main style="flex-grow: 1; width: 100%; max-width: 1320px; box-sizing: border-box; margin: 0 auto; padding: 32px 24px 48px; display: flex; flex-direction: column; gap: 24px">
+
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #8a92a3">Projeler</div>
+        <h1 style="margin: 0; font-size: 30px; font-weight: 700; line-height: 38px; color: #001a4a">Proje seçin</h1>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <div style="position: relative; display: flex; align-items: center">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; left: 12px"><circle cx="11" cy="11" r="7" fill="none" stroke="#8a92a3" stroke-width="2"></circle><path d="M16.5 16.5L21 21" stroke="#8a92a3" stroke-width="2" stroke-linecap="round"></path></svg>
+          <label for="cv-search" class="sr-only">Projelerde ara</label>
+          <input id="cv-search" class="cv-input" type="search" placeholder="Proje ara…" value="{{query}}" onChange="{{onQuery}}" style="width: 240px; height: 40px; box-sizing: border-box; border: 1px solid #dde1e8; border-radius: 8px; background: #ffffff; color: #001a4a; font: 400 14px 'Nexa', 'Segoe UI', system-ui, sans-serif; padding: 0 12px 0 36px">
+        </div>
+        <button class="cv-btn" type="button" style="height: 40px; padding: 0 16px; border: none; border-radius: 8px; background: #003087; color: #ffffff; font: 600 14px 'Nexa', 'Segoe UI', system-ui, sans-serif; box-shadow: 0 1px 2px rgba(0, 26, 74, 0.08); cursor: pointer; display: inline-flex; align-items: center; gap: 8px">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path></svg>Yeni proje
+        </button>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+      <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px; box-shadow: 0 1px 2px rgba(0, 26, 74, 0.06); padding: 16px; display: flex; align-items: center; gap: 14px">
+        <div style="width: 44px; height: 44px; border-radius: 10px; background: #e5eaf3; display: flex; align-items: center; justify-content: center">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="#003087" stroke-width="2" stroke-linejoin="round"></path></svg>
+        </div>
+        <div style="display: flex; flex-direction: column"><span style="font-size: 24px; font-weight: 700; line-height: 32px">{{totalProjects}}</span><span style="font-size: 13px; line-height: 20px; color: #4b5468">Proje</span></div>
+      </div>
+      <button type="button" class="cv-btn2" onClick="{{showNotif}}" style="text-align: left; cursor: pointer; font: inherit; color: inherit; background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px; box-shadow: 0 1px 2px rgba(0, 26, 74, 0.06); padding: 16px; display: flex; align-items: center; gap: 14px">
+        <span class="cv-pulse" style="width: 44px; height: 44px; border-radius: 10px; background: #ff5620; display: flex; align-items: center; justify-content: center">
+          <svg class="cv-ring" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"></path><path d="M10 20a2 2 0 0 0 4 0" fill="none" stroke="#ffffff" stroke-width="2.2"></path></svg>
+        </span>
+        <span style="display: flex; flex-direction: column"><span style="font-size: 24px; font-weight: 700; line-height: 32px">{{totalNotif}}</span><span style="font-size: 13px; line-height: 20px; color: #4b5468">Yeni bildirim</span></span>
+      </button>
+      <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px; box-shadow: 0 1px 2px rgba(0, 26, 74, 0.06); padding: 16px; display: flex; align-items: center; gap: 14px">
+        <div style="width: 44px; height: 44px; border-radius: 10px; background: #e7f3ee; display: flex; align-items: center; justify-content: center">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l1-1a4 4 0 0 1 6 6l-1 1M14 18l-1 1a4 4 0 0 1-6-6l1-1" fill="none" stroke="#0e8052" stroke-width="2" stroke-linecap="round"></path></svg>
+        </div>
+        <div style="display: flex; flex-direction: column"><span style="font-size: 24px; font-weight: 700; line-height: 32px">{{okCount}}</span><span style="font-size: 13px; line-height: 20px; color: #4b5468">Aktif bağlantı</span></div>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px; box-shadow: 0 1px 2px rgba(0, 26, 74, 0.06); padding: 16px; display: flex; align-items: center; gap: 14px">
+        <div style="width: 44px; height: 44px; border-radius: 10px; background: #fbe7ea; display: flex; align-items: center; justify-content: center">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20z" fill="none" stroke="#c8102e" stroke-width="2" stroke-linejoin="round"></path><path d="M12 10v4" stroke="#c8102e" stroke-width="2" stroke-linecap="round"></path><circle cx="12" cy="17" r="1.1" fill="#c8102e"></circle></svg>
+        </div>
+        <div style="display: flex; flex-direction: column"><span style="font-size: 24px; font-weight: 700; line-height: 32px">{{errCount}}</span><span style="font-size: 13px; line-height: 20px; color: #4b5468">Bağlantı hatası</span></div>
+      </div>
+    </div>
+
+    <div role="group" aria-label="Filtre" style="display: flex; gap: 4px; padding: 4px; align-self: flex-start; background: #ebebee; border-radius: 10px">
+      <button class="cv-seg" type="button" aria-pressed="{{segAll.pressed}}" onClick="{{showAll}}" style="height: 32px; padding: 0 14px; border: none; border-radius: 8px; background: {{segAll.bg}}; color: {{segAll.fg}}; box-shadow: {{segAll.shadow}}; font: 600 13px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 6px">
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="currentColor"></rect><rect x="14" y="3" width="7" height="7" rx="1.5" fill="currentColor"></rect><rect x="3" y="14" width="7" height="7" rx="1.5" fill="currentColor"></rect><rect x="14" y="14" width="7" height="7" rx="1.5" fill="currentColor"></rect></svg>Tümü
+      </button>
+      <button class="cv-seg" type="button" aria-pressed="{{segNotif.pressed}}" onClick="{{showNotif}}" style="height: 32px; padding: 0 14px; border: none; border-radius: 8px; background: {{segNotif.bg}}; color: {{segNotif.fg}}; box-shadow: {{segNotif.shadow}}; font: 600 13px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 6px">
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"></path><path d="M10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2.4"></path></svg>Bildirimli
+        <span style="min-width: 18px; height: 18px; box-sizing: border-box; padding: 0 5px; border-radius: 9999px; background: #ff5620; color: #ffffff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center">{{notifProjects}}</span>
+      </button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px">
+      <sc-for list="{{projects}}" as="p" hint-placeholder-count="6">
+        <article class="cv-card" style="position: relative; background: linear-gradient(180deg, #e5eaf3 0%, #f7f8fa 100%); border: 1px solid {{p.border}}; border-radius: 12px; box-shadow: {{p.shadow}}; overflow: hidden; display: flex; flex-direction: column; animation-delay: {{p.delay}}">
+
+          <div style="display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: linear-gradient(120deg, #003087 0%, #002569 100%)">
+            <div style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28); box-sizing: border-box; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700">{{p.initials}}</div>
+            <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
+              <h2 style="margin: 0; font-size: 16px; font-weight: 600; line-height: 24px; color: #ffffff">{{p.name}}</h2>
+              <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: #ccd2e1">
+                <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5" fill="none" stroke="#99a9cb" stroke-width="2"></circle><circle cx="6" cy="19" r="2.5" fill="none" stroke="#99a9cb" stroke-width="2"></circle><circle cx="18" cy="8" r="2.5" fill="none" stroke="#99a9cb" stroke-width="2"></circle><path d="M6 7.5v9M18 10.5c0 4-6 3-11 6" fill="none" stroke="#99a9cb" stroke-width="2"></path></svg>
+                <span style="font-family: 'JetBrains Mono', ui-monospace, monospace">{{p.repo}}</span>
+              </div>
+            </div>
+            <sc-if value="{{p.hasNotif}}" hint-placeholder-val="{{ false }}">
+              <div title="{{p.notifTitle}}" style="position: relative; flex-shrink: 0">
+                <span class="cv-pulse" style="width: 40px; height: 40px; border-radius: 9999px; background: #ff5620; display: flex; align-items: center; justify-content: center">
+                  <svg class="cv-ring" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"></path><path d="M10 20a2 2 0 0 0 4 0" fill="none" stroke="#ffffff" stroke-width="2.2"></path></svg>
+                </span>
+                <span style="position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; border-radius: 9999px; background: #ffffff; color: #001a4a; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; border: 2px solid #003087">{{p.notifCount}}</span>
+                <span class="sr-only">{{p.notifTitle}}</span>
+              </div>
+            </sc-if>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 0">
+            <div style="display: flex; align-items: center; justify-content: space-between">
+              <span style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #4b5468">Modüller</span>
+              <span style="font-size: 12px; font-weight: 600; color: #003087">{{p.activeCount}}/9</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px">
+              <sc-for list="{{p.modules}}" as="m" hint-placeholder-count="9">
+                <div class="cv-mod" title="{{m.title}}" style="position: relative; aspect-ratio: 1 / 1; box-sizing: border-box; border-radius: 8px; background: {{m.bg}}; border: 1px {{m.borderStyle}} {{m.border}}; display: flex; align-items: center; justify-content: center">
+                  <svg width="22" height="22" viewBox="0 0 120 120" aria-hidden="true">
+                    <sc-if value="{{m.isG}}" hint-placeholder-val="{{ false }}"><circle cx="60" cy="60" r="27" fill="none" stroke="{{m.p}}" stroke-width="10"></circle><circle cx="60" cy="60" r="11" fill="none" stroke="{{m.s}}" stroke-width="7"></circle><path d="M60 14V32M60 88V106M14 60H32M88 60H106" stroke="{{m.p}}" stroke-width="9"></path><circle cx="60" cy="60" r="6" fill="{{m.a}}"></circle></sc-if>
+                    <sc-if value="{{m.isB}}" hint-placeholder-val="{{ false }}"><circle cx="60" cy="60" r="38" fill="none" stroke="{{m.s}}" stroke-width="9"></circle><path d="M40 61 L54 75 L82 46" fill="none" stroke="{{m.p}}" stroke-width="13" stroke-linecap="square"></path><circle cx="94" cy="26" r="10" fill="{{m.a}}"></circle></sc-if>
+                    <sc-if value="{{m.isD}}" hint-placeholder-val="{{ false }}"><path d="M48 18 H90 V84" fill="none" stroke="{{m.s}}" stroke-width="9"></path><path d="M28 34 H64 L78 48 V102 H28 Z" fill="none" stroke="{{m.p}}" stroke-width="11"></path><circle cx="53" cy="74" r="9" fill="{{m.a}}"></circle></sc-if>
+                    <sc-if value="{{m.isM}}" hint-placeholder-val="{{ false }}"><rect x="42" y="16" width="36" height="24" fill="none" stroke="{{m.p}}" stroke-width="10"></rect><rect x="16" y="80" width="34" height="24" fill="none" stroke="{{m.p}}" stroke-width="10"></rect><rect x="70" y="80" width="34" height="24" fill="none" stroke="{{m.p}}" stroke-width="10"></rect><path d="M60 40V60M33 60H87M33 60V80M87 60V80" fill="none" stroke="{{m.s}}" stroke-width="8"></path><circle cx="60" cy="60" r="8" fill="{{m.a}}"></circle></sc-if>
+                    <sc-if value="{{m.isZ}}" hint-placeholder-val="{{ false }}"><path d="M38 76 A32 32 0 0 0 82 76" fill="none" stroke="{{m.s}}" stroke-width="8"></path><path d="M60 34 L38 98 M60 34 L82 98" stroke="{{m.p}}" stroke-width="12" stroke-linecap="square"></path><path d="M60 12V26" stroke="{{m.p}}" stroke-width="9"></path><circle cx="60" cy="34" r="10" fill="{{m.a}}"></circle></sc-if>
+                    <sc-if value="{{m.isT}}" hint-placeholder-val="{{ false }}"><path d="M40 22H80" stroke="{{m.p}}" stroke-width="10" stroke-linecap="square"></path><path d="M50 26V54L30 96H90L70 54V26" fill="none" stroke="{{m.p}}" stroke-width="11"></path><path d="M40 76H80" stroke="{{m.s}}" stroke-width="8"></path><circle cx="60" cy="86" r="6" fill="{{m.a}}"></circle></sc-if>
+                    <sc-if value="{{m.isC}}" hint-placeholder-val="{{ false }}"><path d="M60 88V44" stroke="{{m.p}}" stroke-width="13" stroke-linecap="square"></path><path d="M36 62L60 38L84 62" fill="none" stroke="{{m.p}}" stroke-width="13" stroke-linecap="square"></path><path d="M28 104H92" stroke="{{m.s}}" stroke-width="9"></path><circle cx="60" cy="16" r="9" fill="none" stroke="{{m.a}}" stroke-width="7"></circle></sc-if>
+                    <sc-if value="{{m.isS}}" hint-placeholder-val="{{ false }}"><path d="M60 16L92 30V58C92 80 78 94 60 104C42 94 28 80 28 58V30Z" fill="none" stroke="{{m.p}}" stroke-width="11"></path><circle cx="60" cy="54" r="10" fill="{{m.a}}"></circle><path d="M60 58V78" stroke="{{m.a}}" stroke-width="9"></path></sc-if>
+                    <sc-if value="{{m.isA}}" hint-placeholder-val="{{ false }}"><path d="M22 20V98H100" fill="none" stroke="{{m.s}}" stroke-width="9" stroke-linecap="square"></path><path d="M36 82L54 60L68 72L86 42" fill="none" stroke="{{m.p}}" stroke-width="12" stroke-linecap="square"></path><circle cx="88" cy="38" r="11" fill="none" stroke="{{m.a}}" stroke-width="7"></circle></sc-if>
+                  </svg>
+                  <sc-if value="{{m.hasDot}}" hint-placeholder-val="{{ false }}">
+                    <span class="cv-pulse" style="position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; border-radius: 9999px; background: #ff5620; border: 2px solid #ffffff; color: #001a4a; font-size: 11px; font-weight: 800; line-height: 16px; text-align: center">{{m.count}}</span>
+                  </sc-if>
+                  <span class="sr-only">{{m.title}}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 0">
+            <span style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #4b5468">Entegrasyonlar</span>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+              <sc-for list="{{p.integrations}}" as="i" hint-placeholder-count="2">
+                <div title="{{i.title}}" style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; border: 1px {{i.borderStyle}} {{i.border}}; background: {{i.bg}}">
+                  <div style="position: relative; width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px; background: {{i.tile}}; display: flex; align-items: center; justify-content: center">
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                      <sc-if value="{{i.isCB}}" hint-placeholder-val="{{ false }}"><path d="M8 3h8l4 4v11H8z" fill="none" stroke="{{i.icon}}" stroke-width="2" stroke-linejoin="round"></path><path d="M16 3v4h4" fill="none" stroke="{{i.icon}}" stroke-width="2"></path><path d="M5 7v14h11" fill="none" stroke="{{i.icon}}" stroke-width="2"></path></sc-if>
+                      <sc-if value="{{i.isGR}}" hint-placeholder-val="{{ false }}"><path d="M8.3 7.4L15.6 6.3M7.2 9.2L10.8 15.8M14.2 17.3L16.4 15.9M18 8.6V13.2" stroke="{{i.icon}}" stroke-width="1.8"></path><circle cx="6" cy="7.5" r="2.6" fill="{{i.icon}}"></circle><circle cx="18" cy="6" r="2.6" fill="{{i.icon}}"></circle><circle cx="12" cy="18.5" r="2.6" fill="{{i.icon}}"></circle><circle cx="18" cy="15" r="2" fill="{{i.icon}}"></circle></sc-if>
+                      <sc-if value="{{i.isTFS}}" hint-placeholder-val="{{ false }}"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="{{i.icon}}" stroke-width="2"></rect><path d="M9 4v16M15 4v16" stroke="{{i.icon}}" stroke-width="1.6"></path><rect x="4.6" y="7" width="2.8" height="3" rx=".6" fill="{{i.icon}}"></rect><rect x="10.6" y="7" width="2.8" height="3" rx=".6" fill="{{i.icon}}"></rect><rect x="10.6" y="12" width="2.8" height="3" rx=".6" fill="{{i.icon}}"></rect><rect x="16.6" y="7" width="2.8" height="3" rx=".6" fill="{{i.icon}}"></rect></sc-if>
+                    </svg>
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="position: absolute; right: -5px; bottom: -5px">
+                      <circle cx="8" cy="8" r="7" fill="{{i.badge}}" stroke="#ffffff" stroke-width="2"></circle>
+                      <sc-if value="{{i.isOk}}" hint-placeholder-val="{{ true }}"><path d="M4.8 8.2L7 10.3L11.2 5.8" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></sc-if>
+                      <sc-if value="{{i.isOff}}" hint-placeholder-val="{{ false }}"><path d="M5.2 8H10.8" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"></path></sc-if>
+                      <sc-if value="{{i.isErr}}" hint-placeholder-val="{{ false }}"><path d="M8 4.6V8.6" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"></path><circle cx="8" cy="11" r="1" fill="#ffffff"></circle></sc-if>
+                    </svg>
+                  </div>
+                  <span style="min-width: 0; font-size: 13px; font-weight: 600; line-height: 20px; color: {{i.text}}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{i.name}}</span>
+                  <span class="sr-only">{{i.title}}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 12px; margin: 18px 20px 0; padding: 14px 0 16px; border-top: 1px solid #ccd2e1">
+            <div style="flex-grow: 1; display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: #4b5468">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#8a92a3" stroke-width="2"></circle><path d="M12 7v5l3 2" fill="none" stroke="#8a92a3" stroke-width="2" stroke-linecap="round"></path></svg>{{p.last}}
+            </div>
+            <a href="Anasayfa.dc.html" class="cv-btn" style="height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 8px; background: #003087; color: #ffffff; font-size: 13px; font-weight: 600; text-decoration: none">Projeye gir
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </a>
+          </div>
+
+        </article>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 48px 24px; text-align: center; border: 1px dashed #c5cbd6; border-radius: 12px; color: #4b5468">Aramanızla eşleşen proje yok.</div>
+    </sc-if>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'all', query: '' };
+  }
+  renderVals() {
+    const MODS = [
+      ['G', 'Görevlendir'], ['B', 'Bitmiş Görevler'], ['D', 'Proje Dokümanları'], ['M', 'Mimari'], ['Z', 'Dizayn'],
+      ['T', 'Testler'], ['C', 'Canlıya Alma'], ['S', 'Güvenlik'], ['A', 'Analiz']
+    ];
+    const ST = {
+      ok:  { label: 'bağlı', badge: '#0e8052', tile: '#e5eaf3', icon: '#003087', text: '#001a4a', bg: '#ffffff', border: '#ccd2e1', borderStyle: 'solid', isOk: true, isOff: false, isErr: false },
+      off: { label: 'bağlı değil', badge: '#8a92a3', tile: 'rgba(255,255,255,0.55)', icon: '#6680b5', text: '#4b5468', bg: 'transparent', border: '#99a9cb', borderStyle: 'dashed', isOk: false, isOff: true, isErr: false },
+      err: { label: 'bağlantı hatası', badge: '#c8102e', tile: '#fbe7ea', icon: '#c8102e', text: '#001a4a', bg: '#ffffff', border: '#f0b8c1', borderStyle: 'solid', isOk: false, isOff: false, isErr: true }
+    };
+    // notif: modül sırasına göre bildirim sayısı
+    const data = [
+      { name: 'Proje Alfa', ini: 'PA', repo: '[repo/proje-alfa]', last: '12 dk önce', on: [1,1,1,1,0,1,1,1,1], notif: [0,0,1,0,0,1,0,2,0], cb: 'ok', gr: 'ok', tfs: 'ok' },
+      { name: 'Proje Beta', ini: 'PB', repo: '[repo/proje-beta]', last: '1 saat önce', on: [1,1,1,0,1,1,0,1,0], notif: [0,1,0,0,0,0,0,0,0], cb: 'ok', gr: 'off', tfs: 'ok' },
+      { name: 'Proje Gama', ini: 'PG', repo: '[repo/proje-gama]', last: 'Dün', on: [1,1,0,1,0,1,0,0,1], notif: [0,0,0,0,0,0,0,0,0], cb: 'off', gr: 'ok', tfs: 'err' },
+      { name: 'Proje Delta', ini: 'PD', repo: '[repo/proje-delta]', last: '3 saat önce', on: [1,1,1,1,1,1,1,1,1], notif: [0,0,1,1,1,0,1,0,0], cb: 'ok', gr: 'ok', tfs: 'ok' },
+      { name: 'Proje Epsilon', ini: 'PE', repo: '[repo/proje-epsilon]', last: '2 gün önce', on: [1,1,0,0,0,0,0,0,1], notif: [0,0,0,0,0,0,0,0,0], cb: 'off', gr: 'off', tfs: 'off' },
+      { name: 'Proje Zeta', ini: 'PZ', repo: '[repo/proje-zeta]', last: '5 saat önce', on: [1,1,1,1,0,1,0,0,0], notif: [0,0,0,0,0,0,0,0,0], cb: 'ok', gr: 'ok', tfs: 'off' }
+    ];
+    const count = (p) => p.notif.reduce((a, b) => a + b, 0);
+    const s = this.state;
+    const q = s.query.trim().toLocaleLowerCase('tr');
+    const totalNotif = data.reduce((sum, p) => sum + count(p), 0);
+    const notifProjects = data.filter((p) => count(p) > 0).length;
+    let okCount = 0, errCount = 0;
+    data.forEach((p) => [p.cb, p.tfs].forEach((k) => { if (k === 'ok') okCount++; if (k === 'err') errCount++; }));
+
+    const visible = data.slice()
+      .sort((a, b) => count(b) - count(a))
+      .filter((p) => (s.filter === 'all' || count(p) > 0) && (!q || p.name.toLocaleLowerCase('tr').includes(q)));
+
+    const projects = visible.map((p, idx) => {
+      const n = count(p);
+      return {
+        name: p.name, initials: p.ini, repo: p.repo, last: p.last,
+        hasNotif: n > 0, notifCount: n, notifTitle: n + ' yeni bildirim',
+        border: n > 0 ? '#ffb59c' : '#dde1e8',
+        shadow: n > 0 ? '0 0 0 3px #ffe5dc' : '0 1px 2px rgba(0,26,74,.06)',
+        delay: (idx * 0.05).toFixed(2) + 's',
+        activeCount: p.on.filter(Boolean).length,
+        modules: MODS.map(([k, name], i) => {
+          const on = !!p.on[i];
+          const dot = on && p.notif[i] > 0;
+          return {
+            isG: k === 'G', isB: k === 'B', isD: k === 'D', isM: k === 'M', isZ: k === 'Z',
+            isT: k === 'T', isC: k === 'C', isS: k === 'S', isA: k === 'A',
+            p: on ? '#003087' : '#99a9cb', s: on ? '#6680b5' : '#99a9cb', a: on ? '#ff5620' : '#99a9cb',
+            bg: on ? '#ffffff' : 'transparent', border: on ? '#ccd2e1' : '#99a9cb', borderStyle: on ? 'solid' : 'dashed',
+            hasDot: dot, count: p.notif[i],
+            title: name + (on ? ' · etkin' : ' · kapalı') + (dot ? ' · ' + p.notif[i] + ' bildirim' : '')
+          };
+        }),
+        integrations: [['CodeBeamer', p.cb, 'CB'], ['TFS', p.tfs, 'TFS']].map(([name, k, key]) =>
+          Object.assign({ name: name, isCB: key === 'CB', isGR: key === 'GR', isTFS: key === 'TFS', title: name + ': ' + ST[k].label }, ST[k]))
+      };
+    });
+
+    const seg = (on) => on
+      ? { pressed: 'true', bg: '#ffffff', fg: '#003087', shadow: '0 1px 2px rgba(0,26,74,.10)' }
+      : { pressed: 'false', bg: 'transparent', fg: '#4b5468', shadow: 'none' };
+
+    return {
+      projects: projects,
+      isEmpty: projects.length === 0,
+      totalProjects: data.length,
+      notifProjects: notifProjects,
+      totalNotif: totalNotif,
+      okCount: okCount,
+      errCount: errCount,
+      bellLabel: 'Bildirimler: ' + totalNotif + ' yeni',
+      query: s.query,
+      segAll: seg(s.filter === 'all'),
+      segNotif: seg(s.filter === 'notif'),
+      onQuery: (e) => this.setState({ query: e.target.value }),
+      showAll: () => this.setState({ filter: 'all' }),
+      showNotif: () => this.setState({ filter: 'notif' })
+    };
+  }
+}
+</script>
+</body>
+</html>
