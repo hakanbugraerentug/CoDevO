@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import Emblem from '../../components/Emblem'
 import ModuleCard from './ModuleCard'
-import { MODULES } from './modules'
+import { MODULES, type ModuleId } from './modules'
 import './ModuleMap.css'
 
 /*
@@ -25,6 +26,9 @@ function branchPath(x: number, y: number): string {
 
 /** Anasayfadaki modül haritası: ortada CoDevO amblemi, çevresinde dallarla bağlı modüller. */
 export default function ModuleMap() {
+  // Üzerine gelinen ya da odaklanılan kartın id'si; dalı turuncu vurgulanır. Yoksa null.
+  const [activeId, setActiveId] = useState<ModuleId | null>(null)
+
   return (
     <div className="cv-map">
       {/*
@@ -48,6 +52,7 @@ export default function ModuleMap() {
         {MODULES.map((module, index) => {
           const x = module.x * 16
           const y = module.y * 9
+          const isActive = module.id === activeId
           return (
             <g key={module.id}>
               {/*
@@ -55,16 +60,20 @@ export default function ModuleMap() {
                 Böylece çizilme animasyonu (ModuleMap.css) her dal için aynı değerlerle çalışır.
               */}
               <path
-                className="cv-map-branch"
+                className={isActive ? 'cv-map-branch cv-map-branch-active' : 'cv-map-branch'}
                 d={branchPath(x, y)}
                 pathLength={1}
                 fill="none"
-                strokeWidth="3"
                 strokeLinecap="round"
                 style={{ animationDelay: `${(0.1 + index * 0.05).toFixed(2)}s` }}
               />
               {/* Dalın ucundaki nokta; kartın altında kalır. */}
-              <circle className="cv-map-branch-dot" cx={x} cy={y} r="6" />
+              <circle
+                className={isActive ? 'cv-map-branch-dot cv-map-branch-dot-active' : 'cv-map-branch-dot'}
+                cx={x}
+                cy={y}
+                r="6"
+              />
             </g>
           )
         })}
@@ -78,7 +87,12 @@ export default function ModuleMap() {
       </div>
 
       {MODULES.map((module, index) => (
-        <ModuleCard key={module.id} module={module} index={index} />
+        <ModuleCard
+          key={module.id}
+          module={module}
+          index={index}
+          onActiveChange={(active) => setActiveId(active ? module.id : null)}
+        />
       ))}
     </div>
   )

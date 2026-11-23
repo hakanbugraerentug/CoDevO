@@ -7,10 +7,15 @@ type ModuleCardProps = {
   module: HomeModule
   /** Kartın listedeki sırası; kartlar bu sırayla, birbiri ardına belirir. */
   index: number
+  /**
+   * Fare kartın üzerine gelince ya da kart klavyeyle odaklanınca true,
+   * fare ayrılınca ya da odak gidince false ile çağrılır. Harita bununla kartın dalını vurgular.
+   */
+  onActiveChange: (active: boolean) => void
 }
 
 /** Modül haritasında bir modülün kartı: ikon, başlık ve alt başlık. */
-export default function ModuleCard({ module, index }: ModuleCardProps) {
+export default function ModuleCard({ module, index, onActiveChange }: ModuleCardProps) {
   // Konum veriden, gecikme sıradan geliyor; bu yüzden sınıf yerine inline style.
   // İlk kart 0.45 sn sonra, her sonraki kart 0.05 sn daha geç belirir.
   const style: CSSProperties = {
@@ -21,7 +26,15 @@ export default function ModuleCard({ module, index }: ModuleCardProps) {
 
   return (
     // Modül sayfaları henüz yok; href="#" geçici, router gelince gerçek adrese bağlanacak.
-    <a className="cv-module-card" href="#" style={style}>
+    <a
+      className="cv-module-card"
+      href="#"
+      style={style}
+      onMouseEnter={() => onActiveChange(true)}
+      onMouseLeave={() => onActiveChange(false)}
+      onFocus={() => onActiveChange(true)}
+      onBlur={() => onActiveChange(false)}
+    >
       <span className="cv-module-card-icon">
         <ModuleIcon id={module.id} />
       </span>

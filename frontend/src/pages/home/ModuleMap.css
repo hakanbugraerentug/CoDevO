@@ -39,13 +39,27 @@
  */
 .cv-map-branch {
   stroke: var(--brand-primary-40);
+  stroke-width: 3;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation: cv-map-draw 0.9s ease-out forwards;
+  transition:
+    stroke 0.2s,
+    stroke-width 0.2s;
 }
 
 .cv-map-branch-dot {
   fill: var(--brand-primary-40);
+}
+
+/* Kartın üzerine gelince ya da kart odaklanınca o kartın dalı vurgulanır. */
+.cv-map-branch-active {
+  stroke: var(--brand-accent);
+  stroke-width: 5;
+}
+
+.cv-map-branch-dot-active {
+  fill: var(--brand-accent);
 }
 
 /* ---- Merkez ---- */
