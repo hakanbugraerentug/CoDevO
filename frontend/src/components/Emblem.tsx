@@ -1,17 +1,27 @@
 import './Emblem.css'
 
+/**
+ * idle:   marka panelindeki sakin hâl (yavaş dönen yörünge ve tarama). Lacivert zemin.
+ * active: giriş sonrası geçiş ekranındaki hâl (hızlı dönüş, nabız, dalga). Lacivert zemin.
+ * home:   anasayfanın ortasındaki hâl (yavaş yörünge, orta hızda tarama, dalga). Beyaz zemin.
+ */
+type EmblemMode = 'idle' | 'active' | 'home'
+
 type EmblemProps = {
-  /**
-   * idle:   marka panelindeki sakin hâl (yavaş dönen yörünge ve tarama).
-   * active: giriş sonrası geçiş ekranındaki hâl (hızlı dönüş, nabız, dalga).
-   */
-  mode: 'idle' | 'active'
-  /** Piksel boyutu. Marka panelinde 180, geçiş ekranında 140. */
+  mode: EmblemMode
+  /** Piksel boyutu. Marka panelinde 180, geçiş ekranında 140, anasayfada 112. */
   size: number
 }
 
+/** Radar taramasının sınıfı; dönüş hızı moda göre değişir (süreler Emblem.css'te). */
+const SWEEP_CLASS: Record<EmblemMode, string> = {
+  idle: 'cv-emblem-sweep-idle', // 5 sn
+  active: 'cv-emblem-spin', // 2.4 sn
+  home: 'cv-emblem-sweep-home', // 4 sn
+}
+
 /**
- * Büyük CoDevO amblemi. Lacivert zemin üzerinde kullanılmak için çizildi.
+ * Büyük CoDevO amblemi. idle ve active modlar lacivert, home modu beyaz zemin için.
  *
  * Çizim 120x120'lik bir koordinat sisteminde, merkez (60, 60).
  * Dış yayın rengi üst elemandan gelir (currentColor), diğer renkler Emblem.css'te.
@@ -24,7 +34,14 @@ export default function Emblem({ mode, size }: EmblemProps) {
   const sweepId = `cv-emblem-sweep-${mode}`
 
   return (
-    <svg width={size} height={size} viewBox="0 0 120 120" role="img" aria-label="CoDevO amblemi">
+    <svg
+      className={mode === 'home' ? 'cv-emblem-home' : undefined}
+      width={size}
+      height={size}
+      viewBox="0 0 120 120"
+      role="img"
+      aria-label="CoDevO amblemi"
+    >
       <defs>
         <linearGradient id={sweepId} x1="0" y1="0" x2="1" y2="0">
           <stop className="cv-emblem-sweep-stop" offset="0" stopOpacity="0" />
@@ -32,7 +49,7 @@ export default function Emblem({ mode, size }: EmblemProps) {
         </linearGradient>
       </defs>
 
-      {/* Kesikli yörünge: her iki modda da yavaşça döner. */}
+      {/* Kesikli yörünge: her modda yavaşça döner. */}
       <g className="cv-emblem-spin-slow">
         <circle
           className="cv-emblem-orbit"
@@ -45,8 +62,8 @@ export default function Emblem({ mode, size }: EmblemProps) {
         />
       </g>
 
-      {/* Radar taraması: idle modda yavaş, active modda hızlı döner. */}
-      <g className={isActive ? 'cv-emblem-spin' : 'cv-emblem-sweep-idle'}>
+      {/* Radar taraması: hızı moda göre değişir (SWEEP_CLASS). */}
+      <g className={SWEEP_CLASS[mode]}>
         <path d="M 60 60 L 60 14 A 46 46 0 0 1 99.84 37 Z" fill={`url(#${sweepId})`} />
       </g>
 
@@ -78,8 +95,8 @@ export default function Emblem({ mode, size }: EmblemProps) {
         <circle className="cv-emblem-accent-fill" cx="60" cy="60" r="5" />
       </g>
 
-      {/* Sağdaki halkadan dışarı yayılan dalga: sadece active modda. */}
-      {isActive && (
+      {/* Sağdaki halkadan dışarı yayılan dalga: active ve home modda. */}
+      {mode !== 'idle' && (
         <g className="cv-emblem-ping">
           <circle className="cv-emblem-accent-stroke" cx="102" cy="60" r="8" fill="none" strokeWidth="1.5" />
         </g>

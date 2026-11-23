@@ -26,6 +26,18 @@
   fill: var(--brand-accent);
 }
 
+/*
+ * home modu beyaz zeminde durur: yörünge ve iç yayın renkleri
+ * lacivert zemindekinin tersidir (anasayfa tasarımı).
+ */
+.cv-emblem-home .cv-emblem-orbit {
+  stroke: var(--brand-primary-40);
+}
+
+.cv-emblem-home .cv-emblem-inner {
+  stroke: var(--brand-primary-60);
+}
+
 /* ---- Animasyonlar ---- */
 
 /*
@@ -34,6 +46,7 @@
  */
 .cv-emblem-spin-slow,
 .cv-emblem-sweep-idle,
+.cv-emblem-sweep-home,
 .cv-emblem-spin,
 .cv-emblem-spin-rev,
 .cv-emblem-pulse {
@@ -47,6 +60,10 @@
 
 .cv-emblem-sweep-idle {
   animation: cv-emblem-rotate 5s linear infinite;
+}
+
+.cv-emblem-sweep-home {
+  animation: cv-emblem-rotate 4s linear infinite;
 }
 
 .cv-emblem-spin {
@@ -101,6 +118,7 @@
 @media (prefers-reduced-motion: reduce) {
   .cv-emblem-spin-slow,
   .cv-emblem-sweep-idle,
+  .cv-emblem-sweep-home,
   .cv-emblem-spin,
   .cv-emblem-spin-rev,
   .cv-emblem-pulse,
