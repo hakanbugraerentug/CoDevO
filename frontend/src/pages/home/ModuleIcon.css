@@ -1,0 +1,24 @@
+/* Modül ikonlarının renkleri. Şekiller ModuleIcon.tsx'te. */
+
+/*
+ * Çizgi sınıflarında fill: none var: SVG'de dolgu varsayılan olarak siyahtır,
+ * böylece her şekle ayrıca fill="none" yazmak gerekmez.
+ */
+.cv-mi-main {
+  stroke: var(--brand-primary);
+  fill: none;
+}
+
+.cv-mi-soft {
+  stroke: var(--brand-primary-60);
+  fill: none;
+}
+
+.cv-mi-accent {
+  fill: var(--brand-accent);
+}
+
+.cv-mi-accent-stroke {
+  stroke: var(--brand-accent);
+  fill: none;
+}
