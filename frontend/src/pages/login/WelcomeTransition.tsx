@@ -11,7 +11,7 @@ type WelcomeTransitionProps = {
  *
  * Lacivert daire ekranın sağ tarafından büyüyerek her yeri kaplar,
  * ardından amblem, karşılama yazısı ve yükleme çubuğu yükselerek belirir.
- * Anasayfa henüz olmadığı için yükleme çubuğu dönmeye devam eder.
+ * Ekran, LoginPage süre dolunca anasayfaya geçene kadar açık kalır.
  */
 export default function WelcomeTransition({ name }: WelcomeTransitionProps) {
   return (

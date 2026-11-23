@@ -1,0 +1,72 @@
+/* Anasayfanın genel düzeni. Değerler anasayfa tasarımından (Anasayfa.dc.html). */
+
+/*
+ * Sayfa en az ekran yüksekliğinde olur; üst bar (sonraki adım) ve main alt alta dizilir.
+ * Açılışta 0.6 sn boyunca hafifçe yukarı kayarak belirir (giriş tasarımındaki cv-rise).
+ */
+.cv-home-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  animation: cv-home-rise 0.6s ease-out both;
+}
+
+/* İçerik en fazla 1320px genişliğinde, yatayda ortalanır. */
+.cv-home-main {
+  flex-grow: 1;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---- Başlık bloğu ---- */
+
+.cv-home-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cv-home-overline {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.cv-home-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 38px;
+  color: var(--text-primary);
+}
+
+.cv-home-subtitle {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text-secondary);
+}
+
+/* ---- Animasyonlar ---- */
+
+@keyframes cv-home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* İşletim sisteminde "hareketi azalt" açıksa animasyonu kapat. */
+@media (prefers-reduced-motion: reduce) {
+  .cv-home-page {
+    animation: none;
+  }
+}
