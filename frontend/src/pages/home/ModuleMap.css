@@ -1,0 +1,91 @@
+/* Anasayfa modül haritası. Değerler anasayfa tasarımından (Anasayfa.dc.html). */
+
+/*
+ * Sahne: 16/9 oranında beyaz kart. İçindeki her şey bu kutuya göre
+ * position: absolute ile yerleşir (position: relative bunun için).
+ */
+.cv-map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Halkaların (ve sonra dalların) çizildiği SVG, sahneyi tamamen kaplar. */
+.cv-map-lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cv-map-ring {
+  stroke: var(--brand-primary-subtle);
+}
+
+/* ---- Merkez ---- */
+
+/*
+ * left/top %50 dairenin sol üst köşesini ortaya koyar;
+ * translate(-50%, -50%) daireyi kendi boyunun yarısı kadar geri çekip tam ortalar.
+ */
+.cv-map-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 220px;
+  height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xl);
+  /* Amblemin dış yayı rengini buradan alır (currentColor). */
+  color: var(--brand-primary);
+  animation: cv-map-pop 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.15) both;
+}
+
+.cv-map-center-name {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+.cv-map-center-accent {
+  color: var(--brand-accent);
+}
+
+/* ---- Animasyonlar ---- */
+
+/*
+ * Hafif büyüyerek belirme. Eğrinin son değeri (1.15) 1'den büyük olduğu için
+ * daire bir an %100'ü geçip geri oturur.
+ * translate(-50%, -50%) burada da yazılı; yazılmasa animasyon boyunca ortalama kaybolurdu.
+ */
+@keyframes cv-map-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* İşletim sisteminde "hareketi azalt" açıksa animasyonu kapat. */
+@media (prefers-reduced-motion: reduce) {
+  .cv-map-center {
+    animation: none;
+  }
+}

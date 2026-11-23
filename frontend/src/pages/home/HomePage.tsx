@@ -1,4 +1,5 @@
 import HomeHeader from './HomeHeader'
+import ModuleMap from './ModuleMap'
 import './HomePage.css'
 
 /** Proje adı şimdilik sabit; endpoint bağlanınca backend'den gelecek. */
@@ -12,8 +13,7 @@ type HomePageProps = {
 }
 
 /**
- * Giriş sonrası açılan anasayfa: üstte bar, altında başlık bloğu.
- * Modül haritası sonraki adımlarda eklenecek.
+ * Giriş sonrası açılan anasayfa: üstte bar, altında başlık bloğu ve modül haritası.
  */
 export default function HomePage({ username, onLogout }: HomePageProps) {
   return (
@@ -25,6 +25,7 @@ export default function HomePage({ username, onLogout }: HomePageProps) {
           <h1 className="cv-home-title">Hoş geldiniz, {username}</h1>
           <p className="cv-home-subtitle">Bir modül seçin; CoDevO projenizin bağlamıyla çalışmaya hazır.</p>
         </div>
+        <ModuleMap />
       </main>
     </div>
   )
