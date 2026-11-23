@@ -1,4 +1,6 @@
 import Emblem from '../../components/Emblem'
+import ModuleCard from './ModuleCard'
+import { MODULES } from './modules'
 import './ModuleMap.css'
 
 /** Arka plandaki kesikli halkaların yarıçapları (1600x900'lük çizim alanında). */
@@ -6,7 +8,7 @@ const RING_RADII = [200, 330, 460]
 
 /**
  * Anasayfadaki modül haritası: ortada CoDevO amblemi, çevresinde modüller.
- * Şimdilik sahne, halkalar ve merkez var; kartlar ve dallar sonraki adımlarda eklenecek.
+ * Şimdilik sahne, halkalar, merkez ve kartlar var; dallar sonraki adımda eklenecek.
  */
 export default function ModuleMap() {
   return (
@@ -36,6 +38,10 @@ export default function ModuleMap() {
           Co<span className="cv-map-center-accent">Dev</span>O
         </span>
       </div>
+
+      {MODULES.map((module, index) => (
+        <ModuleCard key={module.id} module={module} index={index} />
+      ))}
     </div>
   )
 }

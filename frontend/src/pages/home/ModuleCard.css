@@ -1,0 +1,74 @@
+/* Modül haritasındaki kart. Değerler anasayfa tasarımından (Anasayfa.dc.html). */
+
+/*
+ * left/top (ModuleCard.tsx'te inline) kartın sol üst köşesini verilen noktaya koyar;
+ * translate(-50%, -50%) kartı geri çekip merkezini o noktaya oturtur.
+ */
+.cv-module-card {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 230px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 10px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+  /*
+   * Belirme hareketi merkez dairesiyle aynı; keyframe ModuleMap.css'te (cv-map-pop).
+   * Gecikme (animation-delay) her kart için ModuleCard.tsx'te hesaplanır.
+   */
+  animation: cv-map-pop 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.15) both;
+}
+
+/* Fareyle üzerine gelince ya da klavyeyle odaklanınca kart hafifçe öne çıkar. */
+.cv-module-card:hover,
+.cv-module-card:focus-visible {
+  border-color: var(--brand-primary-40);
+  box-shadow: var(--shadow-lg);
+}
+
+/* İkonun durduğu açık lacivert kutu. */
+.cv-module-card-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--brand-primary-subtle);
+}
+
+/* min-width: 0 → uzun metin kartı genişletmek yerine kartın içinde kalır. */
+.cv-module-card-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cv-module-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--text-primary);
+}
+
+.cv-module-card-subtitle {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+/* İşletim sisteminde "hareketi azalt" açıksa animasyonu kapat. */
+@media (prefers-reduced-motion: reduce) {
+  .cv-module-card {
+    animation: none;
+  }
+}
