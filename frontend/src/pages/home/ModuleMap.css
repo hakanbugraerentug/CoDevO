@@ -15,7 +15,7 @@
   box-shadow: var(--shadow-xs);
 }
 
-/* Halkaların (ve sonra dalların) çizildiği SVG, sahneyi tamamen kaplar. */
+/* Halkaların ve dalların çizildiği SVG, sahneyi tamamen kaplar. */
 .cv-map-lines {
   position: absolute;
   top: 0;
@@ -26,6 +26,26 @@
 
 .cv-map-ring {
   stroke: var(--brand-primary-subtle);
+}
+
+/* ---- Dallar ---- */
+
+/*
+ * Çizilme animasyonu: dalın uzunluğu pathLength ile 1 kabul edildi (ModuleMap.tsx).
+ * stroke-dasharray: 1 → çizgi "1 birim dolu, 1 birim boş" kesiklerden oluşur.
+ * stroke-dashoffset: 1 → kesik tam bir birim kaydırılır, başta görünen kısım boşluktur.
+ * Animasyon kaydırmayı 0'a indirince dolu kısım uçtan uca uzar.
+ * forwards: animasyon bitince son hâlde (tam çizili) kalır.
+ */
+.cv-map-branch {
+  stroke: var(--brand-primary-40);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: cv-map-draw 0.9s ease-out forwards;
+}
+
+.cv-map-branch-dot {
+  fill: var(--brand-primary-40);
 }
 
 /* ---- Merkez ---- */
@@ -83,9 +103,23 @@
   }
 }
 
-/* İşletim sisteminde "hareketi azalt" açıksa animasyonu kapat. */
+@keyframes cv-map-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/*
+ * İşletim sisteminde "hareketi azalt" açıksa animasyonları kapat.
+ * Dallar animasyonsuz kalınca başlangıçtaki kaydırmada (boş) kalırdı; 0 yapılarak tam gösterilir.
+ */
 @media (prefers-reduced-motion: reduce) {
-  .cv-map-center {
+  .cv-map-center,
+  .cv-map-branch {
     animation: none;
+  }
+
+  .cv-map-branch {
+    stroke-dashoffset: 0;
   }
 }
