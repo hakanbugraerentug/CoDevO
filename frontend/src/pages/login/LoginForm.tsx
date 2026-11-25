@@ -1,23 +1,26 @@
 import { useState, type FormEvent } from 'react'
+import { login } from './loginApi'
 import './LoginForm.css'
 
 type LoginFormProps = {
   /** true olunca kart yukarı kayarak kaybolur ve buton devre dışı kalır. */
   leaving: boolean
-  /** Form geçerli şekilde gönderilince, baştaki ve sondaki boşlukları silinmiş kullanıcı adıyla çağrılır. */
+  /** Backend girişi kabul edince, backend'in döndürdüğü kullanıcı adıyla çağrılır. */
   onSubmit: (username: string) => void
 }
 
 /**
  * Active Directory giriş formu.
- * Şimdilik sadece boş alan kontrolü yapar. Gerçek doğrulama backend gelince eklenecek.
+ * Boş alan kontrolünden sonra kullanıcı adı ve şifreyi backend'e sorar (bkz. loginApi.ts).
  */
 export default function LoginForm({ leaving, onSubmit }: LoginFormProps) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  // Backend'in cevabı beklenirken true. Bu sürede buton devre dışı kalır.
+  const [submitting, setSubmitting] = useState(false)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     // Tarayıcının formu gönderip sayfayı yeniden yüklemesini engelle.
     event.preventDefault()
 
@@ -26,7 +29,18 @@ export default function LoginForm({ leaving, onSubmit }: LoginFormProps) {
       return
     }
 
-    onSubmit(username.trim())
+    setSubmitting(true)
+    let loggedInUsername: string
+    try {
+      loggedInUsername = await login(username.trim(), password)
+    } catch {
+      setError('Sunucuya ulaşılamadı. Lütfen tekrar deneyin.')
+      setSubmitting(false)
+      return
+    }
+
+    // Başarılı girişte submitting true kalır. Sayfa geçişe başladığı için buton zaten bir daha açılmaz.
+    onSubmit(loggedInUsername)
   }
 
   return (
@@ -88,7 +102,7 @@ export default function LoginForm({ leaving, onSubmit }: LoginFormProps) {
       )}
 
       {/* Devre dışı buton, Enter tuşuyla tekrar gönderimi de engeller. */}
-      <button className="cv-login-button" type="submit" disabled={leaving}>
+      <button className="cv-login-button" type="submit" disabled={leaving || submitting}>
         Giriş yap
       </button>
     </form>
