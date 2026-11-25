@@ -2,8 +2,14 @@ import Logo from './Logo'
 import './AppHeader.css'
 
 type AppHeaderProps = {
-  /** Logonun yanında gösterilen proje adı. */
-  projectName: string
+  /** Logonun yanında gösterilen proje adı. Verilmezse ad ve ayırıcı çizgi gösterilmez. */
+  projectName?: string
+  /** Proje adına tıklanınca çağrılır (proje listesine dönmek için). */
+  onProjectClick?: () => void
+  /** Zildeki rozette gösterilen bildirim sayısı. Verilmezse zil gösterilmez. */
+  notificationCount?: number
+  /** Zile tıklanınca çağrılır. */
+  onNotificationsClick?: () => void
   /** Giriş yapan kullanıcının adı; avatardaki baş harfler bundan üretilir. */
   username: string
   /** "Çıkış yap" butonuna basılınca çağrılır. */
@@ -26,16 +32,64 @@ function getInitials(username: string): string {
     .toLocaleUpperCase('tr')
 }
 
-/** Uygulamanın üst barı: solda logo ve proje adı, sağda avatar ve çıkış butonu. */
-export default function AppHeader({ projectName, username, onLogout }: AppHeaderProps) {
+/**
+ * Uygulamanın üst barı: solda logo ve (varsa) proje adı,
+ * sağda (varsa) bildirim zili, avatar ve çıkış butonu.
+ */
+export default function AppHeader({
+  projectName,
+  onProjectClick,
+  notificationCount,
+  onNotificationsClick,
+  username,
+  onLogout,
+}: AppHeaderProps) {
   return (
     <header className="cv-app-header">
       <Logo />
-      <div className="cv-app-header-divider" />
-      <span className="cv-app-header-project">{projectName}</span>
+
+      {/*
+        "!== undefined" ile kontrol ediliyor, çünkü "&&" kullanılsaydı
+        bildirim sayısı 0 olduğunda zil yerine ekrana "0" yazılırdı.
+      */}
+      {projectName !== undefined && (
+        <>
+          <div className="cv-app-header-divider" />
+          <button
+            className="cv-app-header-project"
+            type="button"
+            title="Proje listesine dön"
+            onClick={onProjectClick}
+          >
+            {projectName}
+          </button>
+        </>
+      )}
 
       {/* Boşluk: sonraki öğeleri sağa iter. */}
       <div className="cv-app-header-spacer" />
+
+      {notificationCount !== undefined && (
+        // aria-label, ekran okuyucuya rozetteki sayı yerine tam cümleyi okutur.
+        <button
+          className="cv-app-header-bell"
+          type="button"
+          aria-label={`Bildirimler: ${notificationCount} yeni`}
+          onClick={onNotificationsClick}
+        >
+          <svg className="cv-app-header-bell-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M6 10a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            <path d="M10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" strokeWidth="2" />
+          </svg>
+          <span className="cv-app-header-bell-badge">{notificationCount}</span>
+        </button>
+      )}
 
       {/* Sadece görsel; ekran okuyucu atlar (tasarımdaki gibi aria-hidden). */}
       <span className="cv-app-header-avatar" aria-hidden="true">

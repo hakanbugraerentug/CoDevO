@@ -1,4 +1,7 @@
-/* Uygulamanın üst barı. Değerler anasayfa tasarımından (Anasayfa.dc.html). */
+/*
+ * Uygulamanın üst barı. Değerler anasayfa tasarımından (Anasayfa.dc.html);
+ * bildirim zili proje seçimi tasarımından (ProjeSecim.dc.html).
+ */
 
 /*
  * position: sticky → sayfa kaydırılınca bar en üstte yapışık kalır.
@@ -26,15 +29,70 @@
   background: var(--border);
 }
 
+/*
+ * Proje adı bir buton ama düz yazı gibi görünür:
+ * tarayıcının buton kenarlığı, zemini ve iç boşluğu sıfırlanır.
+ */
 .cv-app-header-project {
+  padding: 0;
+  border: none;
+  background: none;
   font-size: 13px;
   font-weight: 600;
   line-height: 20px;
   color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.cv-app-header-project:hover {
+  color: var(--brand-primary);
 }
 
 .cv-app-header-spacer {
   flex-grow: 1;
+}
+
+/* ---- Bildirim zili ---- */
+
+/* position: relative → rozet butonun köşesine göre konumlanır. */
+.cv-app-header-bell {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  /* Zil ikonu rengini currentColor'dan alır. */
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+/* Zil, üst ortasından (askı noktası) sallanır. */
+.cv-app-header-bell-icon {
+  transform-origin: 12px 3px;
+  animation: cv-app-header-ring 2.4s ease-in-out infinite;
+}
+
+/* Sağ üst köşeye taşan kırmızı sayaç. Beyaz kenarlık onu butondan ayırır. */
+.cv-app-header-bell-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--canvas);
+  border-radius: var(--radius-full);
+  background: var(--danger);
+  color: var(--text-on-brand);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
 }
 
 /* Baş harfleri gösteren yuvarlak avatar. */
@@ -66,4 +124,34 @@
 .cv-app-header-logout:hover {
   background: var(--surface-sunken);
   border-color: var(--border-strong);
+}
+
+/* ---- Animasyonlar ---- */
+
+/* Zil 2.4 sn'lik döngünün ilk %60'ında durur, sonra sağa sola sallanıp durulur. */
+@keyframes cv-app-header-ring {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  65% {
+    transform: rotate(14deg);
+  }
+  72% {
+    transform: rotate(-12deg);
+  }
+  79% {
+    transform: rotate(8deg);
+  }
+  86% {
+    transform: rotate(-4deg);
+  }
+}
+
+/* İşletim sisteminde "hareketi azalt" açıksa zil sallanmaz. */
+@media (prefers-reduced-motion: reduce) {
+  .cv-app-header-bell-icon {
+    animation: none;
+  }
 }
