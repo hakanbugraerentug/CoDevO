@@ -1,7 +1,7 @@
-import Logo from '../../components/Logo'
-import './HomeHeader.css'
+import Logo from './Logo'
+import './AppHeader.css'
 
-type HomeHeaderProps = {
+type AppHeaderProps = {
   /** Logonun yanında gösterilen proje adı. */
   projectName: string
   /** Giriş yapan kullanıcının adı; avatardaki baş harfler bundan üretilir. */
@@ -26,22 +26,22 @@ function getInitials(username: string): string {
     .toLocaleUpperCase('tr')
 }
 
-/** Anasayfanın üst barı: solda logo ve proje adı, sağda avatar ve çıkış butonu. */
-export default function HomeHeader({ projectName, username, onLogout }: HomeHeaderProps) {
+/** Uygulamanın üst barı: solda logo ve proje adı, sağda avatar ve çıkış butonu. */
+export default function AppHeader({ projectName, username, onLogout }: AppHeaderProps) {
   return (
-    <header className="cv-home-header">
+    <header className="cv-app-header">
       <Logo />
-      <div className="cv-home-header-divider" />
-      <span className="cv-home-header-project">{projectName}</span>
+      <div className="cv-app-header-divider" />
+      <span className="cv-app-header-project">{projectName}</span>
 
       {/* Boşluk: sonraki öğeleri sağa iter. */}
-      <div className="cv-home-header-spacer" />
+      <div className="cv-app-header-spacer" />
 
       {/* Sadece görsel; ekran okuyucu atlar (tasarımdaki gibi aria-hidden). */}
-      <span className="cv-home-header-avatar" aria-hidden="true">
+      <span className="cv-app-header-avatar" aria-hidden="true">
         {getInitials(username)}
       </span>
-      <button className="cv-home-header-logout" type="button" onClick={onLogout}>
+      <button className="cv-app-header-logout" type="button" onClick={onLogout}>
         Çıkış yap
       </button>
     </header>

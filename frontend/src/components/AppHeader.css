@@ -1,10 +1,10 @@
-/* Anasayfa üst barı. Değerler anasayfa tasarımından (Anasayfa.dc.html). */
+/* Uygulamanın üst barı. Değerler anasayfa tasarımından (Anasayfa.dc.html). */
 
 /*
  * position: sticky → sayfa kaydırılınca bar en üstte yapışık kalır.
  * z-index: kaydırılan içeriğin barın üstünde görünmemesi için.
  */
-.cv-home-header {
+.cv-app-header {
   position: sticky;
   top: 0;
   z-index: 5;
@@ -20,25 +20,25 @@
   color: var(--brand-primary);
 }
 
-.cv-home-header-divider {
+.cv-app-header-divider {
   width: 1px;
   height: 24px;
   background: var(--border);
 }
 
-.cv-home-header-project {
+.cv-app-header-project {
   font-size: 13px;
   font-weight: 600;
   line-height: 20px;
   color: var(--text-secondary);
 }
 
-.cv-home-header-spacer {
+.cv-app-header-spacer {
   flex-grow: 1;
 }
 
 /* Baş harfleri gösteren yuvarlak avatar. */
-.cv-home-header-avatar {
+.cv-app-header-avatar {
   width: 32px;
   height: 32px;
   display: flex;
@@ -52,7 +52,7 @@
 }
 
 /* İkincil, küçük buton (DESIGN.md'deki .btn-secondary + .btn-sm görünümü). */
-.cv-home-header-logout {
+.cv-app-header-logout {
   height: 32px;
   padding: 0 12px;
   border: 1px solid var(--border);
@@ -63,7 +63,7 @@
   cursor: pointer;
 }
 
-.cv-home-header-logout:hover {
+.cv-app-header-logout:hover {
   background: var(--surface-sunken);
   border-color: var(--border-strong);
 }

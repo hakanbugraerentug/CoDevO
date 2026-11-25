@@ -1,4 +1,4 @@
-import HomeHeader from './HomeHeader'
+import AppHeader from '../../components/AppHeader'
 import ModuleMap from './ModuleMap'
 import './HomePage.css'
 
@@ -18,7 +18,7 @@ type HomePageProps = {
 export default function HomePage({ username, onLogout }: HomePageProps) {
   return (
     <div className="cv-home-page">
-      <HomeHeader projectName={PROJECT_NAME} username={username} onLogout={onLogout} />
+      <AppHeader projectName={PROJECT_NAME} username={username} onLogout={onLogout} />
       <main className="cv-home-main">
         <div className="cv-home-heading">
           <span className="cv-home-overline">Anasayfa</span>
