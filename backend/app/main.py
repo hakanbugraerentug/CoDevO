@@ -23,6 +23,7 @@ from app.projects.router import router as projects_router
 async def lifespan(app: FastAPI):
     # yield'den önceki kısım uygulama açılırken, sonraki kısım kapanırken bir kez çalışır.
     app.state.mongo_client = await db.create_client()
+    await db.create_indexes(app.state.mongo_client)
     yield
     await app.state.mongo_client.close()
 

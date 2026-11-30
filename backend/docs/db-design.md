@@ -14,8 +14,11 @@ için yalnızca projeyle ilişkileri belli; iç yapıları sonra tasarlanacak.
   `project_id` gibi alan tutulmaz. API dışarıya bunu `id` (string) olarak verir.
 - **Alan adları:** `snake_case` (ör. `git_repo_name`). Tire kullanılmaz.
 - **Modül id'leri:** İngilizce (aşağıdaki listeye bakın).
-- **Zamanlar:** `datetime` olarak saklanır; MongoDB tarihleri UTC tutar. "12 dk önce" gibi
-  metinler frontend'de hesaplanır, DB'de saklanmaz.
+- **Zamanlar:** `datetime` olarak saklanır; MongoDB tarihleri UTC tutar. Backend'in istemcisi
+  `tz_aware=True` ile çalışır: okunan tarihler UTC işaretli gelir ve API'deki tarihler `Z` ile
+  biter. "12 dk önce" gibi metinler frontend'de hesaplanır, DB'de saklanmaz.
+- **İndeksler:** Uygulama açılırken `create_indexes()` (`backend/app/db.py`) tarafından
+  oluşturulur. Yeni bir indeks hem bu dokümana hem o fonksiyona eklenir.
 - **Büyüyen listeler projenin içine konmaz:** Sayısı sınırsız artabilecek kayıtlar
   (bildirimler, süreçler) ayrı collection'da durur ve projeye `project_id` ile bağlanır.
 
@@ -136,6 +139,17 @@ Gövdede olmayan alanları sunucu doldurur:
 (`backend/app/fake_auth/dependencies.py`). **GEÇİCİ:** Keycloak'a geçince bu başlıkta JWT
 gelecek. Gövdeye `allowed_users` ya da `created_by` konsa bile yok sayılır.
 
+### Projeler nasıl listelenir
+
+Endpoint: `GET /api/projects` (`backend/app/projects/router.py`).
+
+- Çağıranın `allowed_users` içinde geçtiği projeleri döner: `find({ allowed_users: <çağıran> })`.
+  Bu sorgu `allowed_users` indeksini kullanır.
+- Sıralama: `updated_at`'e göre azalan; en son güncellenen proje en üstte.
+- Sayfalama yok; bütün liste tek seferde döner.
+- Cevaptaki her proje, oluşturma endpoint'iyle aynı biçimdedir (`ProjectOut`): `pat` ve
+  `password` yer almaz, entegrasyonlar için yalnızca `status` döner.
+
 ### Örnek doküman
 
 ```js
@@ -178,6 +192,7 @@ gelecek. Gövdeye `allowed_users` ya da `created_by` konsa bile yok sayılır.
 ### İndeksler
 
 - `allowed_users` — "bu kullanıcının projeleri" sorgusu için (`find({ allowed_users: "hakan" })`).
+  Oluşturuldu: `create_indexes()` içinde.
 
 ---
 

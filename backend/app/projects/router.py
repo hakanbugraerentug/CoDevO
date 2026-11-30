@@ -16,6 +16,21 @@ from app.projects.schemas import ProjectCreate, ProjectOut
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 
 
+@router.get("")
+async def list_projects(
+    username: str = Depends(get_current_username),
+    db: AsyncDatabase = Depends(get_db),
+) -> list[ProjectOut]:
+    """Çağıranın erişebildiği projeleri döner. En son güncellenen en üstte."""
+    # allowed_users bir dizi; {"allowed_users": username} dizinin içinde username geçen
+    # dokümanları bulur. Bu sorgu allowed_users indeksini kullanır (bkz. db.create_indexes).
+    cursor = db.projects.find({"allowed_users": username}).sort("updated_at", -1)
+    docs = await cursor.to_list()
+
+    # _id dışarıya string "id" olarak verilir; ProjectOut gizli alanları yok sayar.
+    return [ProjectOut(id=str(doc["_id"]), **doc) for doc in docs]
+
+
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def create_project(
     body: ProjectCreate,
