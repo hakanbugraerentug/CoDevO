@@ -1,0 +1,272 @@
+/*
+ * Yeni proje anketi: ekranı kaplayan lacivert katman.
+ * Bu sayfanın hazır tasarımı yok; değerler giriş sonrası geçiş ekranından (Login.dc.html)
+ * ve proje seçimi tasarımından (ProjeSecim.dc.html) alındı.
+ */
+
+/*
+ * position: fixed + inset: 0 → görünen ekranın tamamını kaplar.
+ * z-index: sayfanın yapışkan üst barının (z-index: 5) da üstünde kalsın.
+ * overflow-y: auto → küçük ekranda içerik sığmazsa katmanın kendisi kayar.
+ * overscroll-behavior: contain → katman kaydırılıp sona gelince alttaki sayfa kaymasın.
+ * --cv-np-x / --cv-np-y: dairenin merkezi ("Yeni proje" butonunun ortası), TSX'ten gelir.
+ *
+ * Açılış animasyonunun dolgu modu "backwards": animasyon bitince clip-path tamamen kalkar.
+ * ("both" olsaydı son kare kalırdı; merkez piksel olarak sabit olduğu için pencere
+ * daraltılınca daire ekranı kaplamaz, katmanın bir kısmı kesik görünürdü.)
+ */
+.cv-np {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+  animation: cv-np-open 0.7s cubic-bezier(0.7, 0, 0.3, 1) backwards;
+}
+
+/* Katman açılınca kendisi odaklanır (tabIndex=-1); ekranın etrafında çerçeve görünmesin. */
+.cv-np:focus-visible {
+  outline: none;
+}
+
+/* Global odak çerçevesi lacivert; lacivert zeminde görünmeyeceği için katmanın içinde beyaz olur. */
+.cv-np :focus-visible {
+  outline-color: var(--text-on-brand);
+}
+
+/*
+ * Kapanış: daire butona doğru küçülür. Animasyon bitince TSX onClose'u çağırır.
+ * Dolgu modu "both": katman kaldırılana kadar son kare (görünmez) korunur, arada yanıp sönmez.
+ */
+.cv-np-closing {
+  animation: cv-np-close 0.5s cubic-bezier(0.7, 0, 0.3, 1) both;
+}
+
+/* ---- Üst bar ---- */
+
+.cv-np-top {
+  height: 64px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  /* Yarı saydam beyaz: proje seçimi tasarımındaki lacivert kart başlığından. */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.cv-np-cancel {
+  height: 32px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-on-brand);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cv-np-cancel:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ---- Orta sütun ---- */
+
+/*
+ * En fazla 640px içerik (688 - 2 × 24 iç boşluk), yatayda ortalı.
+ * İçerik dikeyde ortalanır. Katman açılırken (0.45 sn sonra) yavaşça belirir.
+ * Burada kayma (translateY) yok: sütun ekranı dolduruyor, kaydırılırsa katmandan taşar
+ * ve animasyon boyunca bir an kaydırma çubuğu görünür.
+ */
+.cv-np-body {
+  flex-grow: 1;
+  width: 100%;
+  max-width: 688px;
+  margin: 0 auto;
+  padding: 48px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+  animation: cv-np-fade 0.5s ease-out 0.45s both;
+}
+
+/* ---- İlerleme ---- */
+
+.cv-np-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cv-np-progress-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--brand-primary-40);
+}
+
+.cv-np-progress-track {
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  /* Yükleme çubuğunun zemini ile aynı (BrandLoader.css). DESIGN.md'nin açık temasında karşılığı yok. */
+  background: #34486f;
+}
+
+/* Genişlik TSX'ten gelir (adım / toplam); değişince kısa bir geçişle uzar. */
+.cv-np-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--brand-accent);
+  transition: width 0.3s ease-out;
+}
+
+/* ---- Adım başlığı ---- */
+
+/* Adım her değiştiğinde (key={step}) yeniden oluşur ve yükselerek belirir. */
+.cv-np-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: cv-np-rise 0.35s ease-out both;
+}
+
+.cv-np-overline {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--brand-primary-40);
+}
+
+.cv-np-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 38px;
+}
+
+/* Adımın alanları (WizardField) başlığın altında, alt alta. */
+.cv-np-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 16px;
+}
+
+/* ---- Geri / İleri ---- */
+
+.cv-np-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cv-np-back {
+  height: 40px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--brand-primary-20);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cv-np-back:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-on-brand);
+}
+
+/*
+ * Lacivert zeminde birincil buton: beyaz zemin, lacivert yazı.
+ * margin-left: auto → ilk adımda "Geri" yokken de sağda durur.
+ */
+.cv-np-next {
+  margin-left: auto;
+  height: 40px;
+  padding: 0 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  color: var(--brand-primary);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+.cv-np-next:hover:not(:disabled) {
+  background: var(--brand-primary-subtle);
+}
+
+/* Adımın cevabı eksikken: yarı saydam, tıklanamaz. */
+.cv-np-next:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- Animasyonlar ---- */
+
+/* Daire, butonun ortasından büyüyerek ekranı kaplar. 150% her köşeye yetecek kadar büyüktür. */
+@keyframes cv-np-open {
+  from {
+    clip-path: circle(0px at var(--cv-np-x) var(--cv-np-y));
+  }
+  to {
+    clip-path: circle(150% at var(--cv-np-x) var(--cv-np-y));
+  }
+}
+
+@keyframes cv-np-close {
+  from {
+    clip-path: circle(150% at var(--cv-np-x) var(--cv-np-y));
+  }
+  to {
+    clip-path: circle(0px at var(--cv-np-x) var(--cv-np-y));
+  }
+}
+
+@keyframes cv-np-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cv-np-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* İşletim sisteminde "hareketi azalt" açıksa hiçbir şey kaymaz, katman doğrudan açılıp kapanır. */
+@media (prefers-reduced-motion: reduce) {
+  .cv-np,
+  .cv-np-closing,
+  .cv-np-body,
+  .cv-np-step {
+    animation: none;
+  }
+
+  .cv-np-progress-fill {
+    transition: none;
+  }
+}

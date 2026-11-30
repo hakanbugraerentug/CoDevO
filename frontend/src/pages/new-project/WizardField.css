@@ -1,0 +1,37 @@
+/* Yeni proje anketindeki etiketli giriş alanı. Lacivert zemin için. */
+
+.cv-np-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cv-np-field-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--brand-primary-20);
+}
+
+/* 16px yazı: mobil tarayıcılar daha küçük yazılı alana odaklanınca sayfayı yakınlaştırır. */
+.cv-np-field-input {
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  color: var(--text-primary);
+  font-size: 16px;
+}
+
+/* Odakta açık mavi halka. Giriş ekranındaki gibi lacivert bir halka lacivert zeminde görünmezdi. */
+.cv-np-field-input:focus {
+  box-shadow: 0 0 0 3px var(--brand-primary-40);
+  outline: none;
+}
+
+.cv-np-field-hint {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--brand-primary-40);
+}
