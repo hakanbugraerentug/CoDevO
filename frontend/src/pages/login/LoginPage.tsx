@@ -27,7 +27,7 @@ export default function LoginPage({ onLoggedIn }: LoginPageProps) {
   const [phase, setPhase] = useState<Phase>('idle')
   const [username, setUsername] = useState('')
 
-  // Geçiş ekranı açılınca süre dolduğunda anasayfaya geçilir.
+  // Geçiş ekranı açılınca süre dolduğunda proje seçimine geçilir.
   // Sayfa bu sürede kapanırsa dönen fonksiyon zamanlayıcıyı iptal eder.
   useEffect(() => {
     if (phase !== 'leaving') {

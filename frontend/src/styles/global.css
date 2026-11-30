@@ -36,3 +36,20 @@ a:hover {
   outline: 2px solid var(--brand-primary);
   outline-offset: 2px;
 }
+
+/*
+ * Metni ekrandan gizler ama ekran okuyucu okumaya devam eder.
+ * (display: none kullanılsaydı ekran okuyucu da atlardı.)
+ * Değerler proje seçimi tasarımındaki .sr-only kuralından (ProjeSecim.dc.html).
+ */
+.cv-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

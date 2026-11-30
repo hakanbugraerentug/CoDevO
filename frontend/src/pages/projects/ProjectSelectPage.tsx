@@ -1,0 +1,92 @@
+import { useState } from 'react'
+import AppHeader from '../../components/AppHeader'
+import { PROJECTS, getNotificationCount, type Project } from './projects'
+import './ProjectSelectPage.css'
+
+/** Listede hangi projeler gösterilsin: hepsi ya da sadece bildirimi olanlar. */
+type Filter = 'all' | 'notif'
+
+type ProjectSelectPageProps = {
+  /** Giriş yapan kullanıcının adı; üst bardaki avatarda gösterilir. */
+  username: string
+  /** "Çıkış yap" butonuna basılınca çağrılır. */
+  onLogout: () => void
+  /** Bir projenin "Projeye gir" butonuna basılınca o projeyle çağrılır. Kartlar eklenince kullanılacak. */
+  onSelectProject: (project: Project) => void
+}
+
+/**
+ * Girişten sonra açılan proje seçimi sayfası:
+ * üstte bar, altında başlık, arama, "Yeni proje" butonu ve proje listesi.
+ */
+export default function ProjectSelectPage({ username, onLogout }: ProjectSelectPageProps) {
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<Filter>('all')
+
+  const totalNotifications = PROJECTS.reduce((sum, project) => sum + getNotificationCount(project), 0)
+
+  // Ekranda gösterilecek projeler (tasarımdaki sırayla):
+  //   1. Bildirimi çok olan proje önce gelir. sort() diziyi yerinde değiştirdiği için
+  //      PROJECTS bozulmasın diye önce [...PROJECTS] ile kopyası alınır.
+  //   2. "Bildirimli" filtresi seçiliyse bildirimi olmayanlar çıkarılır.
+  //   3. Ada göre aranır. Türkçe küçük harf kullanılır ("İ" → "i").
+  //      Arama kutusu boşken searchText "" olur; includes("") her zaman true döner, liste daralmaz.
+  const searchText = query.trim().toLocaleLowerCase('tr')
+  const visibleProjects = [...PROJECTS]
+    .sort((a, b) => getNotificationCount(b) - getNotificationCount(a))
+    .filter((project) => filter === 'all' || getNotificationCount(project) > 0)
+    .filter((project) => project.name.toLocaleLowerCase('tr').includes(searchText))
+
+  return (
+    <div className="cv-projects-page">
+      <AppHeader
+        notificationCount={totalNotifications}
+        onNotificationsClick={() => setFilter('notif')}
+        username={username}
+        onLogout={onLogout}
+      />
+
+      <main className="cv-projects-main">
+        <div className="cv-projects-top">
+          <div className="cv-projects-heading">
+            <span className="cv-projects-overline">Projeler</span>
+            <h1 className="cv-projects-title">Proje seçin</h1>
+          </div>
+
+          <div className="cv-projects-actions">
+            <div className="cv-projects-search">
+              <svg className="cv-projects-search-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+                <path d="M16.5 16.5L21 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              {/* Etiket ekranda görünmez, sadece ekran okuyucu okur (tasarımdaki gibi). */}
+              <label htmlFor="cv-projects-search-input" className="cv-sr-only">
+                Projelerde ara
+              </label>
+              <input
+                id="cv-projects-search-input"
+                className="cv-projects-search-input"
+                type="search"
+                placeholder="Proje ara…"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </div>
+
+            {/* Proje oluşturma henüz yok; buton şimdilik bir şey yapmaz. */}
+            <button className="cv-projects-new" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+              </svg>
+              Yeni proje
+            </button>
+          </div>
+        </div>
+
+        {visibleProjects.length === 0 && (
+          <div className="cv-projects-empty">Aramanızla eşleşen proje yok.</div>
+        )}
+      </main>
+    </div>
+  )
+}

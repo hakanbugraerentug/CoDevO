@@ -11,7 +11,7 @@ type WelcomeTransitionProps = {
  *
  * Lacivert daire ekranın sağ tarafından büyüyerek her yeri kaplar,
  * ardından amblem, karşılama yazısı ve yükleme çubuğu yükselerek belirir.
- * Ekran, LoginPage süre dolunca anasayfaya geçene kadar açık kalır.
+ * Ekran, LoginPage süre dolunca proje seçimine geçene kadar açık kalır.
  */
 export default function WelcomeTransition({ name }: WelcomeTransitionProps) {
   return (
@@ -28,7 +28,7 @@ export default function WelcomeTransition({ name }: WelcomeTransitionProps) {
           <div className="cv-welcome-progress-bar" />
         </div>
 
-        <div className="cv-welcome-caption">Anasayfa hazırlanıyor</div>
+        <div className="cv-welcome-caption">Projeler hazırlanıyor</div>
       </div>
     </div>
   )
