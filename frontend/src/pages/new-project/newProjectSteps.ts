@@ -15,6 +15,19 @@ export type BackendModuleId =
   | 'security_reviewer'
   | 'analyzer'
 
+/**
+ * Modül sorularının üç seçeneği. Değerler endpoint'tekiyle aynı
+ * (backend/app/projects/schemas.py → ModuleChoice).
+ */
+export type ModuleChoice = 'yes' | 'no' | 'ai'
+
+/** Seçenekler, ekranda bu sırayla gösterilir. */
+export const MODULE_CHOICES: { value: ModuleChoice; label: string }[] = [
+  { value: 'yes', label: 'Evet' },
+  { value: 'no', label: 'Hayır' },
+  { value: 'ai', label: 'CoDevO benim yerime karar ver' },
+]
+
 export type ModuleQuestion = {
   /** Backend'e gönderilecek modül id'si. */
   id: BackendModuleId

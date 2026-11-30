@@ -1,0 +1,79 @@
+/* Modül sorusunun seçenek kartları. Lacivert zemin için. */
+
+.cv-np-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* position: relative → içindeki görünmez radyo (cv-sr-only, position: absolute) kartın içinde kalır. */
+.cv-np-choice {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+/* Görünen kart. Yarı saydam beyaz kenarlık: proje seçimi tasarımındaki lacivert kart başlığından. */
+.cv-np-choice-box {
+  min-height: 56px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-lg);
+  color: var(--text-on-brand);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+
+.cv-np-choice:hover .cv-np-choice-box {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Soldaki yuvarlak işaret. Rengi yazıyla aynı (currentColor). */
+.cv-np-choice-mark {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-full);
+}
+
+/*
+ * Seçili kart: beyaz zemin, lacivert yazı, işaretin içinde turuncu nokta.
+ * "input:checked + .kart" → radyo seçiliyse hemen yanındaki kartı boya.
+ */
+.cv-np-choice input:checked + .cv-np-choice-box {
+  background: var(--canvas);
+  border-color: var(--canvas);
+  color: var(--brand-primary);
+}
+
+.cv-np-choice input:checked + .cv-np-choice-box .cv-np-choice-mark::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--brand-accent);
+}
+
+/* Klavye odağı: radyo görünmez olduğu için odak çerçevesi kartta gösterilir. */
+.cv-np-choice input:focus-visible + .cv-np-choice-box {
+  outline: 2px solid var(--text-on-brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-np-choice-box {
+    transition: none;
+  }
+}

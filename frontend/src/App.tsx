@@ -2,7 +2,7 @@ import { useState } from 'react'
 import HomePage from './pages/home/HomePage'
 import LoginPage from './pages/login/LoginPage'
 import ProjectSelectPage from './pages/projects/ProjectSelectPage'
-import type { Project } from './pages/projects/projects'
+import type { ProjectRef } from './pages/projects/projects'
 
 /**
  * Uygulamanın kökü. Hangi sayfanın görüneceğine karar verir:
@@ -14,8 +14,8 @@ import type { Project } from './pages/projects/projects'
 export default function App() {
   // Giriş yapan kullanıcının adı. null ise henüz giriş yapılmamıştır.
   const [username, setUsername] = useState<string | null>(null)
-  // Proje seçimi sayfasında seçilen proje. null ise henüz proje seçilmemiştir.
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+  // Proje seçimi sayfasında seçilen ya da yeni oluşturulan proje. null ise henüz proje seçilmemiştir.
+  const [selectedProject, setSelectedProject] = useState<ProjectRef | null>(null)
 
   // Çıkışta seçili proje de sıfırlanır; sonraki girişte proje seçimi yeniden açılır.
   function handleLogout() {

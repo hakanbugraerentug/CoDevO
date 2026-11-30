@@ -2,7 +2,7 @@ import { useRef, useState, type MouseEvent } from 'react'
 import { flushSync } from 'react-dom'
 import AppHeader from '../../components/AppHeader'
 import NewProjectWizard from '../new-project/NewProjectWizard'
-import { PROJECTS, getNotificationCount, type Project } from './projects'
+import { PROJECTS, getNotificationCount, type ProjectRef } from './projects'
 import './ProjectSelectPage.css'
 
 /** Listede hangi projeler gösterilsin: hepsi ya da sadece bildirimi olanlar. */
@@ -13,8 +13,11 @@ type ProjectSelectPageProps = {
   username: string
   /** "Çıkış yap" butonuna basılınca çağrılır. */
   onLogout: () => void
-  /** Bir projenin "Projeye gir" butonuna basılınca o projeyle çağrılır. Kartlar eklenince kullanılacak. */
-  onSelectProject: (project: Project) => void
+  /**
+   * Bir proje seçilince o projeyle çağrılır: yeni proje anketi bitince oluşan proje,
+   * ileride de kartlardaki "Projeye gir" butonu.
+   */
+  onSelectProject: (project: ProjectRef) => void
 }
 
 /**
@@ -22,7 +25,7 @@ type ProjectSelectPageProps = {
  * üstte bar, altında başlık, arama, "Yeni proje" butonu ve proje listesi.
  * "Yeni proje"ye basınca yeni proje anketi (NewProjectWizard) sayfanın üstünde açılır.
  */
-export default function ProjectSelectPage({ username, onLogout }: ProjectSelectPageProps) {
+export default function ProjectSelectPage({ username, onLogout, onSelectProject }: ProjectSelectPageProps) {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
   // "Yeni proje" butonunun ekrandaki orta noktası. null değilse anket açıktır.
@@ -109,7 +112,15 @@ export default function ProjectSelectPage({ username, onLogout }: ProjectSelectP
         </main>
       </div>
 
-      {newProjectOrigin !== null && <NewProjectWizard origin={newProjectOrigin} onClose={closeNewProject} />}
+      {newProjectOrigin !== null && (
+        <NewProjectWizard
+          origin={newProjectOrigin}
+          username={username}
+          onClose={closeNewProject}
+          // Proje oluşunca seçilmiş sayılır; App anasayfayı açar.
+          onCreated={onSelectProject}
+        />
+      )}
     </>
   )
 }

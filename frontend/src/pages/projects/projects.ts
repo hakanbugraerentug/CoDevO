@@ -35,6 +35,13 @@ export type Project = {
   }
 }
 
+/**
+ * Bir projeyi seçmek için yeterli bilgi: kimliği ve adı.
+ * Pick<Project, ...> → Project tipinden sadece bu iki alanı alır; tam bir Project de bu tipe uyar.
+ * Yeni oluşturulan projenin elinde sadece bu bilgiler olduğu için App bu tipi tutar.
+ */
+export type ProjectRef = Pick<Project, 'id' | 'name'>
+
 /** Proje listesi. Veri sonraki görevde eklenecek. */
 export const PROJECTS: Project[] = []
 
