@@ -1,0 +1,90 @@
+"""
+Proje endpoint'lerinin veri modelleri (Pydantic şemaları).
+
+İstek ve cevap ayrı modellerdir:
+- İstek (girdi): ProjectCreate — kullanıcının anketten gönderdiği veri.
+- Cevap (çıktı): ProjectOut — API'nin dışarıya verdiği veri. DB'deki pat/password gibi
+  gizli alanlar bu modellerde hiç tanımlı değil. Pydantic tanımsız alanları yok saydığı
+  için bunlar cevaba yanlışlıkla da giremez.
+
+DB'deki dokümanın tam yapısı: backend/docs/db-design.md
+"""
+
+from datetime import datetime
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, StringConstraints
+
+# Baştaki/sondaki boşluklar silinir; geriye boş metin kalırsa istek reddedilir (422).
+NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+# Anketteki üç şık: Evet / Hayır / AI karar versin.
+ModuleChoice = Literal["yes", "no", "ai"]
+
+# Entegrasyon durumu: ok = bağlı, off = yapılandırılmamış, err = bağlantı hatalı.
+IntegrationStatus = Literal["ok", "off", "err"]
+
+
+# ---------- İstek (girdi) ----------
+
+
+class ModuleChoices(BaseModel):
+    """Anketin cevabı: 7 modülün her biri için bir seçim. Hepsi zorunlu."""
+
+    designer: ModuleChoice
+    documenter: ModuleChoice
+    structurer: ModuleChoice
+    tester: ModuleChoice
+    deployer: ModuleChoice
+    security_reviewer: ModuleChoice
+    analyzer: ModuleChoice
+
+
+class ProjectCreate(BaseModel):
+    """POST /api/projects isteğinin gövdesi."""
+
+    title: NonEmptyStr
+    git_repo_name: NonEmptyStr
+    git_url: NonEmptyStr
+    modules: ModuleChoices
+
+
+# ---------- Cevap (çıktı) ----------
+
+
+class ModuleState(BaseModel):
+    enabled: bool
+
+
+class ProjectModules(BaseModel):
+    """Projedeki 7 modülün açık/kapalı durumu."""
+
+    designer: ModuleState
+    documenter: ModuleState
+    structurer: ModuleState
+    tester: ModuleState
+    deployer: ModuleState
+    security_reviewer: ModuleState
+    analyzer: ModuleState
+
+
+class IntegrationOut(BaseModel):
+    """Bir entegrasyonun dışarıya gösterilen hali: yalnızca durum, kimlik bilgisi yok."""
+
+    status: IntegrationStatus
+
+
+class ProjectOut(BaseModel):
+    """API'nin döndürdüğü proje. DB'deki _id dışarıya string 'id' olarak verilir."""
+
+    id: str
+    title: str
+    git_repo_name: str
+    git_url: str
+    allowed_users: list[str]
+    modules: ProjectModules
+    tfs: IntegrationOut
+    codebeamer: IntegrationOut
+    created_at: datetime
+    created_by: str
+    updated_at: datetime

@@ -16,6 +16,7 @@ from fastapi import FastAPI
 from app import db
 from app.fake_auth.router import router as fake_auth_router
 from app.health.router import router as health_router
+from app.projects.router import router as projects_router
 
 
 @asynccontextmanager
@@ -29,6 +30,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="CoDevO API", lifespan=lifespan)
 
 app.include_router(health_router)
+app.include_router(projects_router)
 
 # GEÇİCİ: Keycloak'a geçilince bu satırı ve yukarıdaki import'u sil.
 app.include_router(fake_auth_router)

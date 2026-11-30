@@ -55,15 +55,15 @@ küçük tutulur. Modüllerin kendi verileri burada **değil**, `project_modules
 | Alan | Tip | Açıklama |
 |---|---|---|
 | `_id` | ObjectId | Projenin kimliği. |
-| `title` | str | Proje adı. Örn. "Proje Alfa". Kartta gösterilen baş harfler bundan türetilir, saklanmaz. |
+| `title` | str | Proje adı. Örn. "Proje Alfa". Benzersiz değildir. Kartta gösterilen baş harfler bundan türetilir, saklanmaz. |
 | `git_repo_name` | str | Örn. "proje-alfa". |
 | `git_url` | str | Repo adresi. |
-| `allowed_users` | list[str] | Projeye erişebilen kullanıcı adları. |
-| `modules` | object | Her modül id'si için `{ enabled: bool }`. 7 modülün hepsi her zaman bulunur. |
+| `allowed_users` | list[str] | Projeye erişebilen kullanıcı adları. Oluşturulurken yalnızca oluşturan kullanıcıyı içerir. |
+| `modules` | object | Her modül id'si için `{ enabled: bool }`. 7 modülün hepsi her zaman bulunur. Oluşturulurken anketten türetilir. |
 | `tfs` | object | TFS entegrasyonu (aşağıda). |
 | `codebeamer` | object | Codebeamer entegrasyonu (aşağıda). |
 | `created_at` | datetime | Proje oluşturulma zamanı. |
-| `created_by` | str | Projeyi oluşturan kullanıcı adı. |
+| `created_by` | str | Projeyi oluşturan kullanıcı adı (isteğin `Authorization` başlığından). |
 | `updated_at` | datetime | Proje bilgisinin son değiştiği zaman. |
 
 ### Entegrasyonlar: `tfs` ve `codebeamer`
@@ -79,19 +79,62 @@ Her iki entegrasyonda da bağlantı durumu üç değerli bir `status` alanıyla 
 
 `checked_at`, bağlantının en son kontrol edildiği zamandır; hiç kontrol edilmediyse `null`.
 
+Proje oluşturulurken entegrasyon bilgisi alınmaz: ikisi de `status: "off"` ile başlar ve diğer
+bütün alanları `null` olur. Ayarlar ileride ayrı bir endpoint'le girilecek.
+
 | `tfs` alanı | Tip | | `codebeamer` alanı | Tip |
 |---|---|---|---|---|
 | `status` | "ok" \| "off" \| "err" | | `status` | "ok" \| "off" \| "err" |
-| `url` | str | | `username` | str |
-| `title` | str | | `password` | str |
-| `pat` | str | | `project_id` | str |
-| `checked_at` | datetime \| null | | `tracker_id` | str |
+| `url` | str \| null | | `username` | str \| null |
+| `title` | str \| null | | `password` | str \| null |
+| `pat` | str \| null | | `project_id` | str \| null |
+| `checked_at` | datetime \| null | | `tracker_id` | str \| null |
 | | | | `checked_at` | datetime \| null |
 
 **Kimlik bilgileri (GEÇİCİ):** `tfs.pat` ve `codebeamer.password` şimdilik **şifrelenmeden**
 saklanır. Buna karşılık:
 - API cevaplarında bu alanlar **hiç döndürülmez**; dışarıya yalnızca `status` gösterilir.
 - Kodda "GEÇİCİ: şifrelenecek" notuyla işaretlenir.
+
+### Proje nasıl oluşturulur
+
+Endpoint: `POST /api/projects` (`backend/app/projects/router.py`).
+
+Kullanıcı önce bir anket doldurur: her modül için **Evet / Hayır / AI karar versin**
+seçeneklerinden birini işaretler. İstek gövdesi:
+
+```json
+{
+  "title": "Proje Alfa",
+  "git_repo_name": "proje-alfa",
+  "git_url": "https://tfs.../_git/proje-alfa",
+  "modules": {
+    "designer": "yes", "documenter": "no", "structurer": "ai", "tester": "yes",
+    "deployer": "no", "security_reviewer": "ai", "analyzer": "yes"
+  }
+}
+```
+
+7 modülün hepsi zorunludur. Seçim `enabled`'a şöyle çevrilir; seçimin kendisi DB'de saklanmaz:
+
+| Seçim | `enabled` |
+|---|---|
+| `yes` | `true` |
+| `no` | `false` |
+| `ai` | `true` — **GEÇİCİ.** AI backend'i gelince bu modüller için kararı AI verecek. |
+
+Gövdede olmayan alanları sunucu doldurur:
+
+| Alan | Değer |
+|---|---|
+| `allowed_users` | `[çağıran]` |
+| `created_by` | çağıran |
+| `tfs`, `codebeamer` | `status: "off"`, diğer alanlar `null` |
+| `created_at`, `updated_at` | oluşturma anı (UTC) |
+
+"Çağıran", isteğin `Authorization: Bearer <kullanıcı_adı>` başlığından okunur
+(`backend/app/fake_auth/dependencies.py`). **GEÇİCİ:** Keycloak'a geçince bu başlıkta JWT
+gelecek. Gövdeye `allowed_users` ya da `created_by` konsa bile yok sayılır.
 
 ### Örnek doküman
 
@@ -200,6 +243,10 @@ Bir doküman = bir proje × bir modül. Modülün o projeye özel verisini tutar
 | `enabled` projede | Proje listesi her projenin modül durumunu gösteriyor; ayrı sorgu gerektirmesin. |
 | `valid: bool` yerine `status: ok/off/err` | Frontend üç durum gösteriyor; boolean "bağlı değil" ile "hatalı"yı ayıramıyor. |
 | Kimlik bilgileri şimdilik şifresiz | Bilinçli geçici karar. API'den hiç döndürülmeyerek sızma riski azaltılıyor. |
+| `title` benzersiz değil | Aynı adla birden çok proje oluşturulabilir. |
+| Anket seçimi `yes` / `no` / `ai`; `ai` şimdilik açık sayılır | API'nin şekli AI gelince değişmesin; frontend etkilenmez. |
+| Entegrasyonlar oluşturulurken alınmaz | Ayar girme ve bağlantı testi ayrı bir adım; proje önce `off` ile başlar. |
+| Çağıran `Authorization: Bearer` başlığından okunur | Keycloak'a geçince aynı başlıkta JWT gelecek; endpoint'ler değişmeyecek. |
 
 ---
 
@@ -213,4 +260,3 @@ Bir doküman = bir proje × bir modül. Modülün o projeye özel verisini tutar
    hesabı kişiye aitse ileride `users` tarafına taşınması gerekebilir.
 4. **`allowed_users` için rol gerekecek mi?** Şimdilik düz kullanıcı adı listesi. Sahip/üye
    gibi bir ayrım gerekirse `[{ username, role }]` biçimine geçilir.
-5. **`title` benzersiz mi olmalı?** Aynı adla iki proje oluşturulabilsin mi?
