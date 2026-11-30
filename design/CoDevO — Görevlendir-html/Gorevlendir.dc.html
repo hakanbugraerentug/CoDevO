@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>CoDevO Görevlendir</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#003087}a:hover{color:#002569}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.cv-input:focus{border-color:#003087 !important;box-shadow:0 0 0 3px #e5eaf3;outline:none}
+.cv-btn:hover{background:#002569 !important}
+.cv-btn2:hover{background:#ebebee !important;border-color:#c5cbd6 !important}
+.cv-btn:focus-visible,.cv-btn2:focus-visible,.cv-switch:focus-visible,.cv-barbtn:focus-visible,.cv-use:focus-visible{outline:2px solid #003087;outline-offset:2px}
+.cv-barbtn:hover .cv-barfill{filter:brightness(1.15)}
+.cv-row{animation:cv-row .35s ease-out both}
+.cv-scroll{scrollbar-width:thin;scrollbar-color:#ccd2e1 transparent}
+.cv-col{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%)}
+.cv-track{animation:cv-marquee linear infinite}
+.cv-col:hover .cv-track{animation-play-state:paused}
+.cv-sug{transition:border-color .15s,box-shadow .15s}
+.cv-sug:hover{border-color:#99a9cb !important;box-shadow:0 6px 16px rgba(0,26,74,.10) !important}
+.cv-use:hover{background:#003087 !important;color:#ffffff !important}
+.cv-live{animation:cv-pulse 1.6s ease-out infinite}
+.cv-toast{animation:cv-toast .3s ease-out both}
+.cv-glow{animation:cv-glow 1.2s ease-out}
+@keyframes cv-row{from{opacity:0;transform:translateY(-8px)}}
+@keyframes cv-marquee{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@keyframes cv-pulse{0%{box-shadow:0 0 0 0 rgba(14,128,82,.5)}70%{box-shadow:0 0 0 8px rgba(14,128,82,0)}100%{box-shadow:0 0 0 0 rgba(14,128,82,0)}}
+@keyframes cv-toast{from{opacity:0;transform:translateY(12px)}}
+@keyframes cv-glow{0%{box-shadow:0 0 0 4px #ffe5dc}100%{box-shadow:0 0 0 0 #ffe5dc}}
+.cv-backdrop{animation:cv-fadein .15s ease-out both}
+.cv-modal{animation:cv-modal-in .2s ease-out both}
+.cv-x:hover{background:#ebebee !important}
+.cv-sugbtn:hover{background:#ffd5c6 !important}
+.cv-pick:hover{border-color:#99a9cb !important}
+.cv-x:focus-visible,.cv-sugbtn:focus-visible,.cv-pick:focus-visible{outline:2px solid #003087;outline-offset:2px}
+@keyframes cv-fadein{from{opacity:0}}
+@keyframes cv-modal-in{from{opacity:0;transform:translateY(12px) scale(.98)}}
+@media (prefers-reduced-motion: reduce){.cv-row,.cv-track,.cv-live,.cv-toast,.cv-glow,.cv-backdrop,.cv-modal{animation:none}.cv-col{overflow-y:auto !important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #f7f8fa; font: 400 14px/22px 'Nexa', 'Segoe UI', system-ui, -apple-system, sans-serif; color: #001a4a">
+
+  <header style="height: 64px; flex-shrink: 0; box-sizing: border-box; position: sticky; top: 0; z-index: 5; background: #ffffff; border-bottom: 1px solid #dde1e8; display: flex; align-items: center; gap: 12px; padding: 0 24px">
+    <a href="Anasayfa.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none">
+      <svg width="28" height="28" viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M 90.64 34.29 A 40 40 0 1 0 90.64 85.71" fill="none" stroke="#003087" stroke-width="12" stroke-linecap="square"></path>
+        <circle cx="60" cy="60" r="9" fill="#ff5620"></circle>
+        <circle cx="102" cy="60" r="10" fill="none" stroke="#ff5620" stroke-width="6"></circle>
+      </svg>
+      <span style="font-size: 20px; font-weight: 700; line-height: 28px; color: #003087">Co<span style="color: #ff5620">Dev</span>O</span>
+    </a>
+    <div style="width: 1px; height: 24px; background: #dde1e8"></div>
+    <nav aria-label="Konum" style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600">
+      <a href="Anasayfa.dc.html" style="color: #4b5468; text-decoration: none">[PROJE ADI]</a>
+      <span aria-hidden="true" style="color: #8a92a3">/</span>
+      <span style="color: #003087">Görevlendir</span>
+    </nav>
+    <div style="flex-grow: 1"></div>
+    <div aria-hidden="true" style="width: 32px; height: 32px; border-radius: 9999px; background: #e5eaf3; color: #003087; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">[AS]</div>
+  </header>
+
+  <main style="flex-grow: 1; width: 100%; max-width: 1320px; box-sizing: border-box; margin: 0 auto; padding: 28px 24px 56px; display: flex; flex-direction: column; gap: 20px">
+
+    <!-- Başlık + otonom gece modu -->
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+      <div style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 12px; background: #003087; display: flex; align-items: center; justify-content: center">
+        <svg width="32" height="32" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="27" fill="none" stroke="#ffffff" stroke-width="8"></circle><circle cx="60" cy="60" r="13" fill="none" stroke="#99a9cb" stroke-width="5"></circle><path d="M60 16V32M60 88V104M16 60H32M88 60H104" stroke="#ffffff" stroke-width="7"></path><circle cx="60" cy="60" r="6" fill="#ff5620"></circle></svg>
+      </div>
+      <div style="flex: 1 1 320px; display: flex; flex-direction: column">
+        <h1 style="margin: 0; font-size: 30px; font-weight: 700; line-height: 38px">Görevlendir</h1>
+        <p style="margin: 0; font-size: 14px; line-height: 22px; color: #4b5468">Görevi yazın; CoDevO gece boyunca codevo/&lt;zaman&gt; dalında adım adım yürütsün.</p>
+      </div>
+      <div style="flex: 0 1 460px; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 12px; background: {{auto.cardBg}}; border: 1px solid {{auto.cardBorder}}; box-shadow: 0 1px 2px rgba(0, 26, 74, 0.06); transition: background .2s">
+        <div style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; background: {{auto.iconBg}}; display: flex; align-items: center; justify-content: center">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="{{auto.iconFg}}" stroke-width="2" stroke-linejoin="round"></path><path d="M17 3v3M15.5 4.5h3" stroke="{{auto.iconFg}}" stroke-width="1.8" stroke-linecap="round"></path></svg>
+        </div>
+        <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
+          <span id="cv-auto-l" style="font-size: 14px; font-weight: 600; line-height: 20px; color: {{auto.title}}">Otonom gece modu</span>
+          <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: {{auto.sub}}">
+            <sc-if value="{{auto.on}}" hint-placeholder-val="{{ true }}"><span class="cv-live" style="width: 8px; height: 8px; border-radius: 9999px; background: #34d399"></span></sc-if>{{auto.text}}
+          </span>
+        </div>
+        <button class="cv-switch" type="button" role="switch" aria-checked="{{auto.checked}}" aria-labelledby="cv-auto-l" onClick="{{toggleAuto}}" style="position: relative; width: 48px; height: 28px; flex-shrink: 0; border: none; border-radius: 9999px; background: {{auto.track}}; cursor: pointer; transition: background .2s">
+          <span style="position: absolute; top: 3px; left: {{auto.knob}}; width: 22px; height: 22px; border-radius: 9999px; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .2s"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Görev editörü -->
+    <div style="display: flex; flex-direction: column; gap: 20px">
+
+      <section aria-labelledby="cv-ed-h" class="{{editorClass}}" style="min-width: 0; background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px; box-shadow: 0 1px 2px rgba(0, 26, 74, 0.06); padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="#003087" stroke-width="2" stroke-linejoin="round"></path><path d="M13.5 6.5l4 4" stroke="#003087" stroke-width="2"></path></svg>
+          <h2 id="cv-ed-h" style="margin: 0; font-size: 16px; font-weight: 600; line-height: 24px">Ana görev</h2>
+          <div style="flex-grow: 1"></div>
+          <span style="font-size: 12px; line-height: 16px; color: #8a92a3">{{charCount}} karakter</span>
+          <button class="cv-sugbtn" type="button" onClick="{{openSug}}" aria-haspopup="dialog" style="height: 36px; padding: 0 12px 0 14px; border: 1px solid #ffc4ad; border-radius: 8px; background: #ffe5dc; color: #001a4a; font: 600 13px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 8px">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" fill="#ff5620"></path><path d="M19 14l.9 2.1 2.1.9-2.1.9L19 20l-.9-2.1-2.1-.9 2.1-.9z" fill="#003087"></path></svg>Benim yerime görev öner
+            <span style="min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 9999px; background: #ff5620; color: #001a4a; font-size: 11px; font-weight: 800; line-height: 20px; text-align: center">{{sugCount}}</span>
+          </button>
+        </div>
+        <label for="cv-task" class="sr-only">Ana görev açıklaması</label>
+        <textarea id="cv-task" class="cv-input" rows="7" placeholder="Örn. Kullanıcı yönetimi ekranına rol bazlı yetkilendirme ekle, mevcut testleri güncelle ve dokümantasyonu yaz…" value="{{text}}" onChange="{{onText}}" style="width: 100%; box-sizing: border-box; resize: vertical; min-height: 168px; border: 1px solid #dde1e8; border-radius: 8px; background: #ffffff; color: #001a4a; font: 400 14px/22px 'Nexa', 'Segoe UI', system-ui, sans-serif; padding: 12px"></textarea>
+
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #f7f8fa; border: 1px solid #dde1e8">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v6a4 4 0 0 0 4 4h4M6 3v18M18 9v6" fill="none" stroke="#003087" stroke-width="2" stroke-linecap="round"></path><circle cx="18" cy="7" r="2.2" fill="#ff5620"></circle><circle cx="18" cy="17" r="2.2" fill="#ff5620"></circle></svg>
+          <span id="cv-split-l" style="flex-grow: 1; font-size: 13px; font-weight: 600; line-height: 20px">Hemen alt görevlere ayır ve her şeyi gece hallet</span>
+          <button class="cv-switch" type="button" role="switch" aria-checked="{{split.checked}}" aria-labelledby="cv-split-l" onClick="{{toggleSplit}}" style="position: relative; width: 44px; height: 24px; flex-shrink: 0; border: none; border-radius: 9999px; background: {{split.track}}; cursor: pointer; transition: background .2s">
+            <span style="position: absolute; top: 3px; left: {{split.knob}}; width: 18px; height: 18px; border-radius: 9999px; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .2s"></span>
+          </button>
+        </div>
+
+        <sc-if value="{{hasError}}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="font-size: 13px; line-height: 20px; color: #c8102e">Önce görevi yazın.</div>
+        </sc-if>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+          <button class="cv-btn" type="button" onClick="{{submit}}" style="height: 40px; padding: 0 16px; border: none; border-radius: 8px; background: #003087; color: #ffffff; font: 600 14px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 1px 2px rgba(0, 26, 74, 0.08)">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 12h12M4 18h8M18 15v6M15 18h6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"></path></svg>Kuyruğa ekle · {{slotLabel}}
+          </button>
+          <button class="cv-btn2" type="button" onClick="{{openChart}}" aria-haspopup="dialog" aria-label="{{timeAria}}" style="height: 40px; padding: 0 12px 0 14px; border: 1px solid #dde1e8; border-radius: 8px; background: #ffffff; color: #001a4a; font: 600 14px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 10px">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#003087" stroke-width="2"></circle><path d="M12 7v5l3 2" fill="none" stroke="#003087" stroke-width="2" stroke-linecap="round"></path></svg>Başlangıç {{slotLabel}}
+            <span aria-hidden="true" style="display: inline-flex; align-items: flex-end; gap: 2px; height: 18px; padding: 0 6px; border-left: 1px solid #dde1e8">
+              <sc-for list="{{bars}}" as="b" hint-placeholder-count="9"><span style="width: 3px; height: {{b.mini}}; border-radius: 1px; background: {{b.miniColor}}"></span></sc-for>
+            </span>
+            <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="#4b5468" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </button>
+          <button class="cv-btn2" type="button" onClick="{{clear}}" style="height: 40px; padding: 0 14px; border: 1px solid #dde1e8; border-radius: 8px; background: #ffffff; color: #001a4a; font: 600 14px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer">Temizle</button>
+        </div>
+      </section>
+
+      <sc-if value="{{chartOpen}}" hint-placeholder-val="{{ false }}">
+      <div class="cv-backdrop" onClick="{{closeChart}}" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 30; background: rgba(0, 26, 74, 0.45); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <section role="dialog" aria-modal="true" aria-labelledby="cv-ch-h" class="cv-modal" onClick="{{stop}}" style="width: 100%; max-width: 760px; max-height: calc(100dvh - 32px); overflow-y: auto; box-sizing: border-box; background: #ffffff; border-radius: 16px; box-shadow: 0 24px 64px rgba(0, 26, 74, 0.28); padding: 28px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; align-items: flex-start; gap: 10px">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="margin-top: 3px"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="#003087" stroke-width="2" stroke-linejoin="round"></path></svg>
+          <div style="flex-grow: 1; display: flex; flex-direction: column">
+            <h2 id="cv-ch-h" style="margin: 0; font-size: 16px; font-weight: 600; line-height: 24px">Bu gecenin yoğunluğu</h2>
+            <span style="font-size: 12px; line-height: 16px; color: #4b5468">20:00 – 05:00 · ajan kapasitesi kullanımı</span>
+          </div>
+          <span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 9999px; background: #e5eaf3; color: #003087; font-size: 12px; font-weight: 700">{{queueCount}} görev kuyrukta</span>
+          <button class="cv-x" type="button" aria-label="Kapat" onClick="{{closeChart}}" style="width: 36px; height: 36px; flex-shrink: 0; border: none; border-radius: 8px; background: #f7f8fa; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#001a4a" stroke-width="2.2" stroke-linecap="round"></path></svg></button>
+        </div>
+
+        <div style="display: flex; gap: 8px">
+          <div aria-hidden="true" style="display: flex; flex-direction: column; justify-content: space-between; height: 160px; padding-top: 18px; font-size: 11px; line-height: 12px; color: #8a92a3; text-align: right">
+            <span>%100</span><span>%50</span><span>%0</span>
+          </div>
+          <div style="flex-grow: 1; display: flex; gap: 6px; height: 202px; background: repeating-linear-gradient(to top, transparent 0, transparent 39px, #eef1f6 39px, #eef1f6 40px); background-size: 100% 160px; background-position: 0 18px; background-repeat: no-repeat">
+            <sc-for list="{{bars}}" as="b" hint-placeholder-count="9">
+              <button class="cv-barbtn" type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" aria-label="{{b.aria}}" title="{{b.aria}}" style="flex: 1; min-width: 0; height: 100%; padding: 0; border: none; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px">
+                <span style="flex-grow: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center">
+                  <span style="font-size: 11px; font-weight: 700; line-height: 16px; color: {{b.pctColor}}">{{b.pct}}</span>
+                  <sc-if value="{{b.hasAdd}}" hint-placeholder-val="{{ false }}">
+                    <span style="width: 72%; height: {{b.addH}}; background: repeating-linear-gradient(45deg, #ff5620 0, #ff5620 4px, #ff7849 4px, #ff7849 8px); border-radius: 4px 4px 0 0; transition: height .3s"></span>
+                  </sc-if>
+                  <span class="cv-barfill" style="width: 72%; height: {{b.h}}; background: {{b.color}}; border-radius: {{b.radius}}; box-shadow: {{b.ring}}; transition: height .3s"></span>
+                </span>
+                <span style="font-size: 11px; font-weight: {{b.hourWeight}}; line-height: 16px; color: {{b.hourColor}}">{{b.hour}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12px; line-height: 16px; color: #4b5468">
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #99a9cb"></span>Sakin</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #6680b5"></span>Orta</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #003087"></span>Yoğun</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #ff5620"></span>Bu görev</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: #e5eaf3; font-size: 13px; line-height: 20px">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#003087" stroke-width="2"></circle><path d="M12 7v5l3 2" fill="none" stroke="#003087" stroke-width="2" stroke-linecap="round"></path></svg>
+          <span>Başlangıç <b>{{slotLabel}}</b> · en sakin saat {{calmest}}. Saati değiştirmek için bir sütuna tıklayın.</span>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px">
+          <button class="cv-btn2" type="button" onClick="{{closeChart}}" style="height: 40px; padding: 0 14px; border: 1px solid #dde1e8; border-radius: 8px; background: #ffffff; color: #001a4a; font: 600 14px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer">Vazgeç</button>
+          <button class="cv-btn" type="button" onClick="{{confirmSlot}}" style="height: 40px; padding: 0 16px; border: none; border-radius: 8px; background: #003087; color: #ffffff; font: 600 14px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer">{{slotLabel}} saatini kullan</button>
+        </div>
+      </section>
+      </div>
+      </sc-if>
+    </div>
+
+    <!-- Alt görevler / kuyruk -->
+    <section aria-labelledby="cv-sub-h" style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px; box-shadow: 0 1px 2px rgba(0, 26, 74, 0.06); overflow: hidden">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px 24px; background: linear-gradient(120deg, #003087 0%, #002569 100%); color: #ffffff">
+        <sc-if value="{{split.on}}" hint-placeholder-val="{{ true }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v6a4 4 0 0 0 4 4h4M6 3v18M18 9v6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"></path><circle cx="18" cy="7" r="2.2" fill="#ff5620"></circle><circle cx="18" cy="17" r="2.2" fill="#ff5620"></circle></svg>
+          <h2 id="cv-sub-h" style="margin: 0; font-size: 16px; font-weight: 600; line-height: 24px">Alt görevler</h2>
+          <span style="height: 22px; padding: 0 8px; border-radius: 9999px; background: rgba(255,255,255,.16); font-size: 12px; font-weight: 700; line-height: 22px">{{stepCount}} adım</span>
+          <div style="flex-grow: 1"></div>
+          <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #ccd2e1">codevo/&lt;zaman&gt; · her adım ayrı commit</span>
+        </sc-if>
+        <sc-if value="{{split.off}}" hint-placeholder-val="{{ false }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" stroke="#ffffff" stroke-width="2" stroke-linecap="round"></path></svg>
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600; line-height: 24px">Kuyruğa girecek görev</h2>
+          <div style="flex-grow: 1"></div>
+          <span style="font-size: 12px; color: #ccd2e1">Alt görevlere ayırma, çalışma saatinde yapılacak</span>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{showSteps}}" hint-placeholder-val="{{ true }}">
+        <div style="padding: 20px 24px 8px">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #e5eaf3; border: 1px solid #ccd2e1">
+            <span style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 8px; background: #003087; display: flex; align-items: center; justify-content: center">
+              <svg width="16" height="16" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="27" fill="none" stroke="#ffffff" stroke-width="12"></circle><circle cx="60" cy="60" r="9" fill="#ff5620"></circle></svg>
+            </span>
+            <span style="flex-grow: 1; min-width: 0; font-size: 14px; font-weight: 600; line-height: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{mainShort}}</span>
+            <span style="font-size: 12px; color: #4b5468">{{slotLabel}} – {{endLabel}}</span>
+          </div>
+        </div>
+        <div class="cv-scroll" tabindex="0" aria-label="Alt görev listesi, kaydırılabilir" style="max-height: 380px; overflow-y: auto; padding: 0 24px 20px">
+          <ol style="position: relative; margin: 0; padding: 4px 0 0 34px; list-style: none; display: flex; flex-direction: column; gap: 8px">
+            <span aria-hidden="true" style="position: absolute; left: 13px; top: 0; bottom: 22px; width: 2px; background: #ccd2e1"></span>
+            <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+              <li class="cv-row" style="position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 10px; border: 1px solid #dde1e8; background: #ffffff; animation-delay: {{s.delay}}">
+                <span aria-hidden="true" style="position: absolute; left: -21px; top: 50%; width: 20px; height: 2px; background: #ccd2e1"></span>
+                <span aria-hidden="true" style="position: absolute; left: -26px; top: calc(50% - 5px); width: 12px; height: 12px; box-sizing: border-box; border-radius: 9999px; background: #ffffff; border: 3px solid {{s.dot}}"></span>
+                <span style="width: 26px; height: 26px; flex-shrink: 0; border-radius: 9999px; background: #e5eaf3; color: #003087; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{s.n}}</span>
+                <span style="flex-grow: 1; min-width: 0; font-size: 14px; line-height: 22px">{{s.title}}</span>
+                <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #4b5468; white-space: nowrap">
+                  <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#8a92a3" stroke-width="2"></circle><path d="M12 7v5l3 2" fill="none" stroke="#8a92a3" stroke-width="2" stroke-linecap="round"></path></svg>{{s.time}} · ~{{s.mins}} dk
+                </span>
+                <span style="height: 22px; padding: 0 8px; border-radius: 9999px; background: #f7f8fa; border: 1px solid #dde1e8; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; line-height: 20px; color: #4b5468; white-space: nowrap">commit {{s.n}}</span>
+              </li>
+            </sc-for>
+          </ol>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showQueue}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 20px 24px">
+          <div class="cv-row" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 10px; border: 1px solid #ccd2e1; background: #e5eaf3">
+            <span style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px; background: #003087; display: flex; align-items: center; justify-content: center">
+              <svg width="18" height="18" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="27" fill="none" stroke="#ffffff" stroke-width="12"></circle><circle cx="60" cy="60" r="9" fill="#ff5620"></circle></svg>
+            </span>
+            <span style="flex-grow: 1; min-width: 0; font-size: 14px; font-weight: 600; line-height: 22px">{{mainShort}}</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 9999px; background: #ffffff; color: #003087; font-size: 12px; font-weight: 700">Kuyruk #{{queuePos}} · {{slotLabel}}</span>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 40px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: #4b5468">
+          <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v6a4 4 0 0 0 4 4h4M6 3v18M18 9v6" fill="none" stroke="#99a9cb" stroke-width="1.6" stroke-linecap="round"></path><circle cx="18" cy="7" r="2" fill="#99a9cb"></circle><circle cx="18" cy="17" r="2" fill="#99a9cb"></circle></svg>
+          <span style="font-size: 14px; line-height: 22px">Görevi yazdıkça {{emptyText}}</span>
+        </div>
+      </sc-if>
+    </section>
+
+    <!-- Öneriler -->
+    <sc-if value="{{sugOpen}}" hint-placeholder-val="{{ false }}">
+    <div class="cv-backdrop" onClick="{{closeSug}}" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 30; background: rgba(0, 26, 74, 0.45); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px">
+    <section role="dialog" aria-modal="true" aria-labelledby="cv-sug-h" class="cv-modal" onClick="{{stop}}" style="width: 100%; max-width: 1080px; max-height: calc(100dvh - 32px); overflow-y: auto; box-sizing: border-box; background: #ffffff; border-radius: 16px; box-shadow: 0 24px 64px rgba(0, 26, 74, 0.28); padding: 28px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+        <div style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; background: #ffe5dc; display: flex; align-items: center; justify-content: center">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" fill="#ff5620"></path><path d="M19 14l.9 2.1 2.1.9-2.1.9L19 20l-.9-2.1-2.1-.9 2.1-.9z" fill="#003087"></path></svg>
+        </div>
+        <div style="flex: 1 1 320px; display: flex; flex-direction: column">
+          <h2 id="cv-sug-h" style="margin: 0; font-size: 24px; font-weight: 700; line-height: 32px">Sizin yerinize görev önerebilir miyim?</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 22px; color: #4b5468">Öneriler TFS, codeBeamer ve ajanlardan akıyor. Durdurmak için üzerine gelin, birini seçince açıklaması editöre yazılır.</p>
+        </div>
+        <button class="cv-x" type="button" aria-label="Kapat" onClick="{{closeSug}}" style="width: 36px; height: 36px; flex-shrink: 0; align-self: flex-start; border: none; border-radius: 8px; background: #f7f8fa; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#001a4a" stroke-width="2.2" stroke-linecap="round"></path></svg></button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+        <sc-for list="{{columns}}" as="c" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; border-radius: 12px; background: linear-gradient(180deg, #e5eaf3 0%, #f7f8fa 100%); border: 1px solid #dde1e8; overflow: hidden">
+            <div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: #ffffff; border-bottom: 1px solid #dde1e8">
+              <span style="width: 32px; height: 32px; border-radius: 8px; background: {{c.tile}}; display: flex; align-items: center; justify-content: center">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                  <sc-if value="{{c.isTFS}}" hint-placeholder-val="{{ false }}"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="#ffffff" stroke-width="2"></rect><path d="M9 4v16M15 4v16" stroke="#ffffff" stroke-width="1.6"></path><rect x="4.6" y="7" width="2.8" height="3" rx=".6" fill="#ffffff"></rect><rect x="10.6" y="12" width="2.8" height="3" rx=".6" fill="#ffffff"></rect><rect x="16.6" y="7" width="2.8" height="3" rx=".6" fill="#ffffff"></rect></sc-if>
+                  <sc-if value="{{c.isCB}}" hint-placeholder-val="{{ false }}"><path d="M8 3h8l4 4v11H8z" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"></path><path d="M16 3v4h4" fill="none" stroke="#ffffff" stroke-width="2"></path><path d="M5 7v14h11" fill="none" stroke="#ffffff" stroke-width="2"></path></sc-if>
+                  <sc-if value="{{c.isAG}}" hint-placeholder-val="{{ false }}"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" fill="#ffffff"></path><path d="M18.5 14.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="#ffffff"></path></sc-if>
+                </svg>
+              </span>
+              <div style="flex-grow: 1; display: flex; flex-direction: column">
+                <span style="font-size: 14px; font-weight: 600; line-height: 20px">{{c.name}}</span>
+                <span style="font-size: 12px; line-height: 16px; color: #4b5468">{{c.sub}}</span>
+              </div>
+              <span style="height: 22px; padding: 0 8px; border-radius: 9999px; background: #e5eaf3; color: #003087; font-size: 12px; font-weight: 700; line-height: 22px">{{c.count}}</span>
+            </div>
+            <div class="cv-col" style="position: relative; height: 440px; overflow: hidden">
+              <div class="cv-track" style="display: flex; flex-direction: column; gap: 10px; padding: 12px; animation-duration: {{c.speed}}">
+                <sc-for list="{{c.items}}" as="it" hint-placeholder-count="6">
+                  <article class="cv-sug" style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 10px; box-shadow: 0 1px 2px rgba(0, 26, 74, 0.06); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+                    <div style="display: flex; align-items: center; gap: 8px">
+                      <span style="height: 20px; padding: 0 8px; border-radius: 9999px; background: {{it.tagBg}}; color: {{it.tagFg}}; font-size: 11px; font-weight: 700; line-height: 20px">{{it.tag}}</span>
+                      <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; color: #4b5468">{{it.ref}}</span>
+                    </div>
+                    <div style="font-size: 14px; font-weight: 600; line-height: 20px">{{it.title}}</div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                      <span style="font-size: 12px; line-height: 16px; color: #4b5468">{{it.meta}}</span>
+                      <button class="cv-use" type="button" onClick="{{it.use}}" style="height: 28px; padding: 0 10px; border: 1px solid #003087; border-radius: 8px; background: #ffffff; color: #003087; font: 600 12px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap">
+                        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>Görev yap
+                      </button>
+                    </div>
+                  </article>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+    </div>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+    <div class="cv-toast" role="status" style="position: fixed; right: 24px; bottom: 24px; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px; background: #001a4a; color: #ffffff; font-size: 14px; line-height: 22px; box-shadow: 0 12px 32px rgba(0, 26, 74, 0.25)">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#34d399"></circle><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#001a4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>{{toast}}
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1760}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { text: '', split: true, auto: true, slot: 5, toast: '', error: false, glow: 0, chartOpen: false, sugOpen: false };
+    this.timers = [];
+  }
+  componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); }
+  flash(msg) {
+    this.setState({ toast: msg });
+    this.timers.push(setTimeout(() => this.setState({ toast: '' }), 2600));
+  }
+  renderVals() {
+    const s = this.state;
+    const HOURS = ['20:00', '21:00', '22:00', '23:00', '00:00', '01:00', '02:00', '03:00', '04:00'];
+    const LOAD = [62, 85, 74, 48, 30, 14, 22, 51, 38];
+    const pad = (n) => (n < 10 ? '0' : '') + n;
+    const clock = (mins) => { const t = ((20 * 60 + mins) % 1440 + 1440) % 1440; return pad(Math.floor(t / 60)) + ':' + pad(t % 60); };
+
+    // Alt görev üretimi (tasarım için temsili): metni cümle/virgül/"ve" ile böl
+    const text = s.text;
+    const clean = text.trim();
+    const cap = (x) => x.charAt(0).toLocaleUpperCase('tr') + x.slice(1);
+    const clauses = clean ? clean.split(/[\n.;!?]+|,\s*|\s+ve\s+/i).map((x) => x.trim()).filter((x) => x.length > 3).slice(0, 12) : [];
+    const titles = clean ? ['Bağlamı yükle: CODEVO.md ve ilgili dosyaları incele']
+      .concat(clauses.map((c) => cap(c)))
+      .concat(['Testleri çalıştır ve sonuçları doğrula', 'Değişiklikleri özetle, Görev Raporu’na ekle']) : [];
+    let cursor = s.slot * 60;
+    const steps = titles.map((t, i) => {
+      const mins = 6 + ((t.length * 7 + i * 3) % 5) * 4;
+      const at = clock(cursor); cursor += mins;
+      return { n: i + 1, title: t, time: at, mins: mins, delay: (i * 0.04).toFixed(2) + 's', dot: i === 0 ? '#ff5620' : '#6680b5' };
+    });
+    const endLabel = clock(cursor);
+
+    const addPct = s.split ? Math.min(steps.length * 4, 100 - LOAD[s.slot]) : (clean ? 6 : 0);
+    let calm = 0; LOAD.forEach((v, i) => { if (v < LOAD[calm]) calm = i; });
+    const bars = HOURS.map((h, i) => {
+      const load = LOAD[i];
+      const sel = i === s.slot;
+      const add = sel ? addPct : 0;
+      const level = load >= 70 ? 'Yoğun' : load >= 40 ? 'Orta' : 'Sakin';
+      return {
+        hour: h.slice(0, 2), pct: '%' + (load + add),
+        h: Math.round(load * 1.6) + 'px', addH: Math.round(add * 1.6) + 'px', hasAdd: add > 0,
+        color: load >= 70 ? '#003087' : load >= 40 ? '#6680b5' : '#99a9cb',
+        radius: add > 0 ? '0 0 4px 4px' : '4px 4px 4px 4px',
+        ring: sel ? '0 0 0 2px #ffffff, 0 0 0 4px #ff5620' : 'none',
+        pctColor: sel ? '#ff5620' : '#4b5468',
+        hourColor: sel ? '#ff5620' : '#4b5468', hourWeight: sel ? '700' : '500',
+        pressed: sel ? 'true' : 'false',
+        mini: Math.max(3, Math.round(load * 0.18)) + 'px',
+        miniColor: sel ? '#ff5620' : (load >= 70 ? '#003087' : load >= 40 ? '#6680b5' : '#99a9cb'),
+        aria: h + ' · %' + load + ' dolu · ' + level + (sel ? ' · seçili başlangıç' : ''),
+        pick: () => this.setState({ slot: i })
+      };
+    });
+
+    const sw = (on, big) => ({
+      on: on, off: !on, checked: on ? 'true' : 'false',
+      track: on ? '#003087' : '#c5cbd6', knob: on ? (big ? '23px' : '23px') : '3px'
+    });
+
+    const S = {
+      tfs: { name: 'TFS', sub: 'Work item’lar', tile: '#003087', isTFS: true, isCB: false, isAG: false, speed: '46s' },
+      cb: { name: 'codeBeamer', sub: 'SGÖ · STT · YGÖ maddeleri', tile: '#077780', isTFS: false, isCB: true, isAG: false, speed: '54s' },
+      ag: { name: 'Ajanlar', sub: 'Diğer ajanların önerileri', tile: '#ff5620', isTFS: false, isCB: false, isAG: true, speed: '50s' }
+    };
+    const SUG = {
+      tfs: [
+        { tag: 'Bug', ref: '#4821', title: 'Oturum zaman aşımında kullanıcı yönlendirilmiyor', meta: 'Öncelik 1', desc: 'TFS #4821: Oturum süresi dolduğunda kullanıcı giriş sayfasına yönlendirilmiyor. Oturum kontrolünü düzelt, yönlendirmeyi ekle ve birim testlerini yaz.' },
+        { tag: 'Task', ref: '#4790', title: 'Rapor servisine sayfalama ekle', meta: 'Sprint 24', desc: 'TFS #4790: Rapor servisinin liste uç noktasına sayfalama ekle, sorgu parametrelerini doğrula ve API dokümantasyonunu güncelle.' },
+        { tag: 'Bug', ref: '#4812', title: 'Tarih filtresi saat dilimini yanlış uyguluyor', meta: 'Öncelik 2', desc: 'TFS #4812: Tarih filtresi saat dilimini yanlış uyguluyor. Dönüşümü düzelt, sınır durumları için testler ekle.' },
+        { tag: 'Story', ref: '#4766', title: 'Kullanıcı listesine CSV dışa aktarma', meta: 'Sprint 24', desc: 'TFS #4766: Kullanıcı listesine CSV dışa aktarma özelliği ekle, büyük listeler için akış kullan ve testlerini yaz.' },
+        { tag: 'Task', ref: '#4802', title: 'Eski loglama kütüphanesini kaldır', meta: 'Teknik borç', desc: 'TFS #4802: Eski loglama kütüphanesini kaldır, tüm çağrıları yeni logger’a taşı ve derlemenin temiz geçtiğini doğrula.' }
+      ],
+      cb: [
+        { tag: 'YGÖ', ref: 'YGÖ-112', title: 'Rapor dışa aktarma PDF formatını desteklemeli', meta: 'TFS’te karşılığı yok', desc: 'codeBeamer YGÖ-112: Rapor dışa aktarma PDF formatını desteklemeli. PDF üretimini ekle, mevcut dışa aktarma akışına bağla ve testlerini yaz.' },
+        { tag: 'SGÖ', ref: 'SGÖ-48', title: 'Sistem 3 başarısız girişte hesabı kilitlemeli', meta: 'YGÖ eşlemesi eksik', desc: 'codeBeamer SGÖ-48: Sistem 3 başarısız girişten sonra hesabı geçici olarak kilitlemeli. Kilitleme mantığını ekle, süreyi yapılandırılabilir yap ve testlerini yaz.' },
+        { tag: 'STT', ref: 'STT-207', title: 'Yetki matrisi test senaryoları otomatikleştirilmeli', meta: 'Test tanımı', desc: 'codeBeamer STT-207: Yetki matrisi test senaryolarını otomatik testlere dönüştür ve CI’da çalıştır.' },
+        { tag: 'YGÖ', ref: 'YGÖ-131', title: 'Bildirimler kullanıcı tercihine göre filtrelenmeli', meta: 'Yeni madde', desc: 'codeBeamer YGÖ-131: Bildirimler kullanıcı tercihine göre filtrelenmeli. Tercih ayarını ekle, bildirim servisinde filtrele ve testlerini yaz.' },
+        { tag: 'SGÖ', ref: 'SGÖ-52', title: 'Denetim kayıtları 1 yıl saklanmalı', meta: 'YGÖ eşlemesi eksik', desc: 'codeBeamer SGÖ-52: Denetim kayıtlarının 1 yıl saklanmasını sağla, saklama politikasını ve temizleme görevini ekle.' }
+      ],
+      ag: [
+        { tag: 'Security', ref: 'bağımlılık', title: '3 bağımlılıkta bilinen güvenlik açığı', meta: 'Yüksek', desc: 'Security ajanı önerisi: 3 bağımlılıkta bilinen güvenlik açığı var. Güvenli sürümlere yükselt, kırılan çağrıları düzelt ve testleri çalıştır.' },
+        { tag: 'Test', ref: 'kapsam %58', title: 'Ödeme modülünde eksik birim testleri', meta: 'Orta', desc: 'Test ajanı önerisi: Ödeme modülünde birim test kapsamı düşük. Kritik akışlar için birim testleri yaz.' },
+        { tag: 'Architecture', ref: '4 dosya', title: 'Servis katmanında yazım kuralı ihlalleri', meta: 'Düşük', desc: 'Architecture ajanı önerisi: Servis katmanındaki 4 dosyada yazım kuralı ihlali var. Kurallara uygun hale getir.' },
+        { tag: 'Documenter', ref: 'README', title: 'Kurulum adımları güncel değil', meta: 'Düşük', desc: 'Documenter ajanı önerisi: README’deki kurulum adımlarını güncel yapılandırmaya göre yeniden yaz.' },
+        { tag: 'Deployment', ref: 'pipeline', title: 'Derleme adımında önbellek kullanılmıyor', meta: 'Orta', desc: 'Deployment ajanı önerisi: Derleme pipeline’ında bağımlılık önbelleğini etkinleştir ve süreyi ölç.' },
+        { tag: 'Designer', ref: 'UI', title: 'Form hata mesajları tasarım kurallarına uymuyor', meta: 'Düşük', desc: 'Designer ajanı önerisi: Form hata mesajlarını DESIGN.md kurallarına (--danger, 13px) uygun hale getir.' }
+      ]
+    };
+    const TAG = { tfs: ['#e5eaf3', '#003087'], cb: ['#e0f1f2', '#055a61'], ag: ['#ffe5dc', '#9a3412'] };
+    const use = (it) => () => {
+      this.setState({ text: it.desc, error: false, glow: this.state.glow + 1, sugOpen: false });
+      this.flash('Öneri görev editörüne yazıldı');
+    };
+    const columns = ['tfs', 'cb', 'ag'].map((k) => {
+      const list = SUG[k].map((it) => Object.assign({}, it, { tagBg: TAG[k][0], tagFg: TAG[k][1], use: use(it) }));
+      return Object.assign({ count: SUG[k].length, items: list.concat(list) }, S[k]);
+    });
+
+    const autoOn = s.auto;
+    return {
+      text: text,
+      charCount: text.length,
+      editorClass: s.glow ? (s.glow % 2 ? 'cv-glow' : '') : '',
+      hasError: s.error,
+      split: sw(s.split),
+      auto: Object.assign(sw(autoOn, true), {
+        text: autoOn ? 'Açık · görev vermeseniz de her gece en uygun görevi seçip çalışırım' : 'Kapalı · sadece sizin verdiğiniz görevler çalışır',
+        cardBg: autoOn ? '#003087' : '#ffffff', cardBorder: autoOn ? '#003087' : '#dde1e8',
+        iconBg: autoOn ? 'rgba(255,255,255,0.14)' : '#e5eaf3', iconFg: autoOn ? '#ffffff' : '#003087',
+        title: autoOn ? '#ffffff' : '#001a4a', sub: autoOn ? '#ccd2e1' : '#4b5468',
+        track: autoOn ? '#ff5620' : '#c5cbd6'
+      }),
+      bars: bars,
+      slotLabel: HOURS[s.slot],
+      calmest: HOURS[calm],
+      endLabel: endLabel,
+      queueCount: 7,
+      queuePos: 8,
+      steps: steps,
+      stepCount: steps.length,
+      mainShort: clean || '—',
+      showSteps: s.split && !!clean,
+      showQueue: !s.split && !!clean,
+      isEmpty: !clean,
+      emptyText: s.split ? 'alt görevler burada tek tek oluşacak.' : 'kuyruğa girecek görev burada görünecek.',
+      columns: columns,
+      sugCount: SUG.tfs.length + SUG.cb.length + SUG.ag.length,
+      timeAria: 'Başlangıç saati ' + HOURS[s.slot] + ', yoğunluk grafiğini aç',
+      chartOpen: s.chartOpen,
+      sugOpen: s.sugOpen,
+      openChart: () => this.setState({ chartOpen: true }),
+      closeChart: () => this.setState({ chartOpen: false }),
+      confirmSlot: () => { this.setState({ chartOpen: false }); this.flash('Başlangıç saati ' + HOURS[this.state.slot] + ' olarak ayarlandı'); },
+      openSug: () => this.setState({ sugOpen: true }),
+      closeSug: () => this.setState({ sugOpen: false }),
+      stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
+      hasToast: !!s.toast,
+      toast: s.toast,
+      onText: (e) => this.setState({ text: e.target.value, error: false }),
+      toggleSplit: () => this.setState({ split: !this.state.split }),
+      toggleAuto: () => this.setState({ auto: !this.state.auto }),
+      clear: () => this.setState({ text: '', error: false }),
+      submit: () => {
+        if (!this.state.text.trim()) { this.setState({ error: true }); return; }
+        this.flash('Görev kuyruğa eklendi · başlangıç ' + HOURS[this.state.slot]);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
