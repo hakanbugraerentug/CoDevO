@@ -1,0 +1,63 @@
+/* Lacivert zemin için yükleme içeriği. Değerler giriş tasarımından (Login.dc.html). */
+
+/* Amblem, başlık, çubuk ve alt yazı alt alta, ortalanmış. */
+.cv-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-on-brand);
+}
+
+.cv-loader-title {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 38px;
+}
+
+/* ---- Yükleme çubuğu ---- */
+
+.cv-loader-progress {
+  width: 200px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  /* DESIGN.md'nin açık temasında karşılığı yok (koyu temanın --brand-primary-40 değeri). */
+  background: #34486f;
+}
+
+/* Turuncu parça soldan sağa kayar ve tekrar başlar. */
+.cv-loader-progress-bar {
+  width: 30%;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--brand-accent);
+  animation: cv-loader-slide 1.4s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+}
+
+.cv-loader-caption {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--brand-primary-40);
+}
+
+/* ---- Animasyonlar ---- */
+
+@keyframes cv-loader-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-loader-progress-bar {
+    animation: none;
+  }
+}
