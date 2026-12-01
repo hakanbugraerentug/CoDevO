@@ -135,6 +135,26 @@ async def update_allowed_users(
     return ProjectOut(id=str(updated["_id"]), **updated)
 
 
+@router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_project(
+    project_id: str,
+    username: str = Depends(get_current_username),
+    db: AsyncDatabase = Depends(get_db),
+) -> None:
+    """Projeyi kalıcı olarak siler. Yalnızca projeyi oluşturan yapabilir."""
+    # Üye değilse 404 (find_project_for_user). Üye ama oluşturan değilse 403.
+    doc = await find_project_for_user(db, project_id, username)
+    if doc["created_by"] != username:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Projeyi yalnızca oluşturan silebilir.",
+        )
+
+    # GEÇİCİ: Yalnızca proje dokümanı siliniyor. Projeye bağlı kayıtlar (notifications,
+    # processes, project_modules) ve klonlanan proje klasörü oluştukça burada onlar da silinecek.
+    await db.projects.delete_one({"_id": doc["_id"]})
+
+
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def create_project(
     body: ProjectCreate,
