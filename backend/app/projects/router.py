@@ -8,11 +8,12 @@ from datetime import datetime, timezone
 
 from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException, status
+from pymongo import ReturnDocument
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.db import get_db
 from app.fake_auth.dependencies import get_current_username
-from app.projects.schemas import ProjectCreate, ProjectOut
+from app.projects.schemas import ProjectCreate, ProjectOut, ProjectUpdate
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 
@@ -61,6 +62,36 @@ async def get_project(
     """Tek bir projeyi döner. Proje yoksa ya da çağıran üye değilse 404."""
     doc = await find_project_for_user(db, project_id, username)
     return ProjectOut(id=str(doc["_id"]), **doc)
+
+
+@router.patch("/{project_id}")
+async def update_project(
+    project_id: str,
+    body: ProjectUpdate,
+    username: str = Depends(get_current_username),
+    db: AsyncDatabase = Depends(get_db),
+) -> ProjectOut:
+    """Projenin adını ve repo bilgisini günceller. Projedeki herkes yapabilir."""
+    # Yalnızca gönderilen alanlar. null gönderilen alan da "gönderilmedi" sayılır;
+    # yoksa zorunlu bir alan (ör. title) DB'de null'a dönerdi.
+    changes = body.model_dump(exclude_none=True)
+    if not changes:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "Değiştirilecek en az bir alan gönderilmeli.",
+        )
+
+    doc = await find_project_for_user(db, project_id, username)
+
+    changes["updated_at"] = datetime.now(timezone.utc)
+    # find_one_and_update dokümanı günceller ve (AFTER ile) güncellenmiş halini döner.
+    # Cevap DB'den geldiği için tarihler GET'tekiyle birebir aynı olur.
+    updated = await db.projects.find_one_and_update(
+        {"_id": doc["_id"]},
+        {"$set": changes},
+        return_document=ReturnDocument.AFTER,
+    )
+    return ProjectOut(id=str(updated["_id"]), **updated)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)

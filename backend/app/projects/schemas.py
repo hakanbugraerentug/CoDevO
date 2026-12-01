@@ -49,6 +49,17 @@ class ProjectCreate(BaseModel):
     modules: ModuleChoices
 
 
+class ProjectUpdate(BaseModel):
+    """
+    PATCH /api/projects/{id} isteğinin gövdesi. Hepsi isteğe bağlı; yalnızca gönderilen
+    alanlar değişir. Diğer alanların (allowed_users, modules...) kendi endpoint'leri var.
+    """
+
+    title: NonEmptyStr | None = None
+    git_repo_name: NonEmptyStr | None = None
+    git_url: NonEmptyStr | None = None
+
+
 # ---------- Cevap (çıktı) ----------
 
 
