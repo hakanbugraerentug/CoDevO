@@ -48,6 +48,24 @@
   color: var(--brand-primary);
 }
 
+/* Konum (breadcrumb): proje adı / sayfa başlığı, aralarında 8px. Değerler Görevlendir tasarımından. */
+.cv-app-header-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.cv-app-header-breadcrumb-separator {
+  color: var(--text-tertiary);
+}
+
+.cv-app-header-page {
+  color: var(--brand-primary);
+}
+
 .cv-app-header-spacer {
   flex-grow: 1;
 }

@@ -2,9 +2,17 @@ import Logo from './Logo'
 import './AppHeader.css'
 
 type AppHeaderProps = {
-  /** Logonun yanında gösterilen proje adı. Verilmezse ad ve ayırıcı çizgi gösterilmez. */
+  /**
+   * Logonun yanında gösterilen proje adı; tıklanınca bir üst seviyeye dönülür.
+   * Verilmezse ad ve ayırıcı çizgi gösterilmez.
+   */
   projectName?: string
-  /** Proje adına tıklanınca çağrılır (proje listesine dönmek için). */
+  /**
+   * Proje adının yanında gösterilen sayfa başlığı ("MyChess / Görevlendir").
+   * Verilmezse sadece proje adı gösterilir (anasayfadaki gibi).
+   */
+  pageTitle?: string
+  /** Proje adına tıklanınca çağrılır (bir üst seviyeye dönmek için). */
   onProjectClick?: () => void
   /** Zildeki rozette gösterilen bildirim sayısı. Verilmezse zil gösterilmez. */
   notificationCount?: number
@@ -38,6 +46,7 @@ function getInitials(username: string): string {
  */
 export default function AppHeader({
   projectName,
+  pageTitle,
   onProjectClick,
   notificationCount,
   onNotificationsClick,
@@ -55,14 +64,31 @@ export default function AppHeader({
       {projectName !== undefined && (
         <>
           <div className="cv-app-header-divider" />
-          <button
-            className="cv-app-header-project"
-            type="button"
-            title="Proje listesine dön"
-            onClick={onProjectClick}
-          >
-            {projectName}
-          </button>
+          {/*
+            Konum (breadcrumb): "Proje adı / Sayfa". Proje adı bir üst seviyeye götürür:
+            anasayfada proje listesine, modül sayfasında proje anasayfasına.
+          */}
+          <nav className="cv-app-header-breadcrumb" aria-label="Konum">
+            <button
+              className="cv-app-header-project"
+              type="button"
+              title={pageTitle === undefined ? 'Proje listesine dön' : 'Proje anasayfasına dön'}
+              onClick={onProjectClick}
+            >
+              {projectName}
+            </button>
+            {pageTitle !== undefined && (
+              <>
+                <span className="cv-app-header-breadcrumb-separator" aria-hidden="true">
+                  /
+                </span>
+                {/* aria-current="page": ekran okuyucu bunun şu anki sayfa olduğunu söyler. */}
+                <span className="cv-app-header-page" aria-current="page">
+                  {pageTitle}
+                </span>
+              </>
+            )}
+          </nav>
         </>
       )}
 
