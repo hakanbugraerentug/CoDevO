@@ -111,12 +111,14 @@ const ICON_SHAPES: Record<ModuleId, ReactNode> = {
 
 type ModuleIconProps = {
   id: ModuleId
+  /** İkonun piksel boyutu. Anasayfa kartında ve ankette 30, proje kartında 22. */
+  size?: number
 }
 
-/** Anasayfa modül kartındaki 30px'lik ikon. Sadece görsel; ekran okuyucu atlar. */
-export default function ModuleIcon({ id }: ModuleIconProps) {
+/** Modül ikonu. Sadece görsel; ekran okuyucu atlar. */
+export default function ModuleIcon({ id, size = 30 }: ModuleIconProps) {
   return (
-    <svg width="30" height="30" viewBox="0 0 120 120" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden="true">
       {ICON_SHAPES[id]}
     </svg>
   )

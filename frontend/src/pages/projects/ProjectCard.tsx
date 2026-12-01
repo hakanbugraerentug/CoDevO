@@ -1,6 +1,22 @@
 import type { CSSProperties } from 'react'
-import type { Project } from './projects'
+import ModuleIcon from '../home/ModuleIcon'
+import { MODULES } from '../home/modules'
+import IntegrationIcon from './IntegrationIcon'
+import type { IntegrationStatus, Project } from './projects'
 import './ProjectCard.css'
+
+/** Entegrasyonlar, kartta bu sırayla gösterilir (tasarımdaki sıra). */
+const INTEGRATIONS = [
+  { id: 'codebeamer', name: 'CodeBeamer' },
+  { id: 'tfs', name: 'TFS' },
+] as const
+
+/** Durumların ekran okuyucuda ve ipucunda okunan karşılıkları. */
+const STATUS_LABELS: Record<IntegrationStatus, string> = {
+  ok: 'bağlı',
+  off: 'bağlı değil',
+  err: 'bağlantı hatası',
+}
 
 type ProjectCardProps = {
   project: Project
@@ -10,10 +26,11 @@ type ProjectCardProps = {
   onOpen: () => void
 }
 
-/** Proje seçimi sayfasında bir projenin kartı: lacivert başlık ve alt satır. */
+/** Proje seçimi sayfasında bir projenin kartı: lacivert başlık, modüller, entegrasyonlar ve alt satır. */
 export default function ProjectCard({ project, index, onOpen }: ProjectCardProps) {
   // Her kart bir öncekinden 0.05 sn sonra belirir (tasarımdaki gecikme).
   const style: CSSProperties = { animationDelay: `${(index * 0.05).toFixed(2)}s` }
+  const activeCount = MODULES.filter((module) => project.modules[module.id].enabled).length
 
   return (
     <article className="cv-project-card" style={style}>
@@ -34,6 +51,82 @@ export default function ProjectCard({ project, index, onOpen }: ProjectCardProps
             </svg>
             <span className="cv-project-card-repo-name">{project.repo}</span>
           </div>
+        </div>
+      </div>
+
+      {/* ---- Modüller: açık olanlar beyaz kutuda, kapalı olanlar kesik çizgili ve gri ---- */}
+      <div className="cv-project-card-section">
+        <div className="cv-project-card-section-head">
+          <span className="cv-project-card-overline">Modüller</span>
+          <span className="cv-project-card-module-count">
+            {activeCount}/{MODULES.length}
+          </span>
+        </div>
+        <div className="cv-project-card-modules">
+          {MODULES.map((module) => {
+            const enabled = project.modules[module.id].enabled
+            const label = `${module.title} · ${enabled ? 'etkin' : 'kapalı'}`
+            return (
+              <div
+                key={module.id}
+                className={enabled ? 'cv-project-module' : 'cv-project-module cv-project-module-off'}
+                title={label}
+              >
+                <ModuleIcon id={module.id} size={22} />
+                <span className="cv-sr-only">{label}</span>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* ---- Entegrasyonlar: ikonun köşesindeki rozet bağlantı durumunu gösterir ---- */}
+      <div className="cv-project-card-section">
+        <span className="cv-project-card-overline">Entegrasyonlar</span>
+        <div className="cv-project-card-integrations">
+          {INTEGRATIONS.map((integration) => {
+            const status = project.integrations[integration.id]
+            const label = `${integration.name}: ${STATUS_LABELS[status]}`
+            return (
+              <div
+                key={integration.id}
+                className={`cv-project-integration cv-project-integration-${status}`}
+                title={label}
+              >
+                <span className="cv-project-integration-tile">
+                  <IntegrationIcon id={integration.id} />
+                  {/* Durum rozeti: bağlı → ✓, bağlı değil → –, hata → ! */}
+                  <svg className="cv-project-integration-badge" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle className="cv-project-integration-badge-circle" cx="8" cy="8" r="7" strokeWidth="2" />
+                    {status === 'ok' && (
+                      <path
+                        d="M4.8 8.2L7 10.3L11.2 5.8"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    )}
+                    {status === 'off' && (
+                      <path d="M5.2 8H10.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                    )}
+                    {status === 'err' && (
+                      <>
+                        <path d="M8 4.6V8.6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                        <circle cx="8" cy="11" r="1" fill="currentColor" />
+                      </>
+                    )}
+                  </svg>
+                </span>
+                {/* Görünen ad ekran okuyucudan gizli; o, durumu da içeren sr-only metni okur. */}
+                <span className="cv-project-integration-name" aria-hidden="true">
+                  {integration.name}
+                </span>
+                <span className="cv-sr-only">{label}</span>
+              </div>
+            )
+          })}
         </div>
       </div>
 

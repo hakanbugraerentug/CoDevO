@@ -87,6 +87,179 @@
   overflow-wrap: anywhere;
 }
 
+/* ---- Gövde bölümleri: Modüller ve Entegrasyonlar ---- */
+
+.cv-project-card-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px 0;
+}
+
+/* Solda bölüm adı, sağda sayaç. */
+.cv-project-card-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* "MODÜLLER", "ENTEGRASYONLAR" (DESIGN.md'deki .overline; bu tasarımda renk --text-secondary). */
+.cv-project-card-overline {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.cv-project-card-module-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand-primary);
+}
+
+/* ---- Modül kutuları ---- */
+
+/* 9 eşit sütun. minmax(0, 1fr) → kutular içerikleri yüzünden genişleyip satırı taşırmaz. */
+.cv-project-card-modules {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* aspect-ratio: 1 / 1 → genişlik ne olursa olsun kutu kare kalır. */
+.cv-project-module {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--brand-primary-20);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  transition: transform 0.12s;
+}
+
+.cv-project-module:hover {
+  transform: scale(1.08);
+}
+
+/* Kapalı modül: kesik kenarlık, saydam zemin. */
+.cv-project-module-off {
+  border-style: dashed;
+  border-color: var(--brand-primary-40);
+  background: transparent;
+}
+
+/*
+ * Kapalı modülde ikonun bütün renkleri gri-mavi olur.
+ * ModuleIcon renklerini cv-mi-* sınıflarından alıyor (ModuleIcon.css); burada sadece kart içinde ezilir.
+ */
+.cv-project-module-off .cv-mi-main,
+.cv-project-module-off .cv-mi-soft,
+.cv-project-module-off .cv-mi-accent-stroke {
+  stroke: var(--brand-primary-40);
+}
+
+.cv-project-module-off .cv-mi-accent {
+  fill: var(--brand-primary-40);
+}
+
+/* ---- Entegrasyon kutuları ---- */
+
+.cv-project-card-integrations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Varsayılan görünüm "bağlı" (ok); diğer durumlar aşağıda ezilir. */
+.cv-project-integration {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--brand-primary-20);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+}
+
+/* position: relative → durum rozeti kutunun sağ alt köşesine göre konumlanır. İkon rengi "color"dan gelir. */
+.cv-project-integration-tile {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--brand-primary-subtle);
+  color: var(--brand-primary);
+}
+
+/* Rozet köşeden biraz taşar. İçindeki işaretler (✓ – !) "color"dan beyaz alır. */
+.cv-project-integration-badge {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  color: var(--text-on-brand);
+}
+
+/* Beyaz kenarlık rozeti alttaki kutudan ayırır. */
+.cv-project-integration-badge-circle {
+  fill: var(--success);
+  stroke: var(--canvas);
+}
+
+/* Ad sığmazsa sonu "…" ile kesilir. */
+.cv-project-integration-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--text-primary);
+}
+
+/* Bağlı değil: kesik kenarlık, saydam kutu, soluk ikon, gri rozet. */
+.cv-project-integration-off {
+  border-style: dashed;
+  border-color: var(--brand-primary-40);
+  background: transparent;
+}
+
+.cv-project-integration-off .cv-project-integration-tile {
+  /* tokens.css'te karşılığı yok; tasarımdaki yarı saydam beyaz. */
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--brand-primary-60);
+}
+
+.cv-project-integration-off .cv-project-integration-badge-circle {
+  fill: var(--text-tertiary);
+}
+
+.cv-project-integration-off .cv-project-integration-name {
+  color: var(--text-secondary);
+}
+
+/* Bağlantı hatası: kırmızımsı kenarlık ve kutu, kırmızı ikon ve rozet. */
+.cv-project-integration-err {
+  /* tokens.css'te karşılığı yok; tasarımdaki açık kırmızı kenarlık. */
+  border-color: #f0b8c1;
+}
+
+.cv-project-integration-err .cv-project-integration-tile {
+  /* tokens.css'te karşılığı yok; tasarımdaki çok açık kırmızı zemin. */
+  background: #fbe7ea;
+  color: var(--danger);
+}
+
+.cv-project-integration-err .cv-project-integration-badge-circle {
+  fill: var(--danger);
+}
+
 /* ---- Alt satır: son güncelleme ve "Projeye gir" ---- */
 
 .cv-project-card-foot {
