@@ -13,7 +13,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from app.db import get_db
 from app.fake_auth.dependencies import get_current_username
-from app.projects.schemas import ProjectCreate, ProjectOut, ProjectUpdate
+from app.projects.schemas import AllowedUsersUpdate, ProjectCreate, ProjectOut, ProjectUpdate
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 
@@ -89,6 +89,47 @@ async def update_project(
     updated = await db.projects.find_one_and_update(
         {"_id": doc["_id"]},
         {"$set": changes},
+        return_document=ReturnDocument.AFTER,
+    )
+    return ProjectOut(id=str(updated["_id"]), **updated)
+
+
+@router.put("/{project_id}/allowed_users")
+async def update_allowed_users(
+    project_id: str,
+    body: AllowedUsersUpdate,
+    username: str = Depends(get_current_username),
+    db: AsyncDatabase = Depends(get_db),
+) -> ProjectOut:
+    """Projenin üye listesini baştan yazar. Yalnızca projeyi oluşturan yapabilir."""
+    # Üye değilse 404 (find_project_for_user). Üye ama oluşturan değilse 403: projeyi
+    # zaten görebildiği için varlığını gizlemenin anlamı yok.
+    doc = await find_project_for_user(db, project_id, username)
+    if doc["created_by"] != username:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Üyeleri yalnızca projeyi oluşturan değiştirebilir.",
+        )
+
+    # Aynı ad birden çok kez geldiyse bir kez tutulur; sıra korunur.
+    # GEÇİCİ: Adların gerçek bir kullanıcıya ait olduğu kontrol edilmiyor; Keycloak gelince
+    # yanlış yazılmış bir ad burada reddedilecek.
+    users = []
+    for name in body.allowed_users:
+        if name not in users:
+            users.append(name)
+
+    # Oluşturan listeden çıkarılamaz: çıkarılsa projeye erişimini kaybeder ve projeyi
+    # silebilecek ya da üyeleri değiştirebilecek kimse kalmaz.
+    if doc["created_by"] not in users:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "Projeyi oluşturan üye listesinden çıkarılamaz.",
+        )
+
+    updated = await db.projects.find_one_and_update(
+        {"_id": doc["_id"]},
+        {"$set": {"allowed_users": users, "updated_at": datetime.now(timezone.utc)}},
         return_document=ReturnDocument.AFTER,
     )
     return ProjectOut(id=str(updated["_id"]), **updated)

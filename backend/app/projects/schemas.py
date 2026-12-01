@@ -60,6 +60,12 @@ class ProjectUpdate(BaseModel):
     git_url: NonEmptyStr | None = None
 
 
+class AllowedUsersUpdate(BaseModel):
+    """PUT /api/projects/{id}/allowed_users isteğinin gövdesi: üye listesinin tamamı."""
+
+    allowed_users: list[NonEmptyStr]
+
+
 # ---------- Cevap (çıktı) ----------
 
 
