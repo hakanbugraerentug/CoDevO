@@ -1,8 +1,10 @@
-import { useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { flushSync } from 'react-dom'
 import AppHeader from '../../components/AppHeader'
 import NewProjectWizard from '../new-project/NewProjectWizard'
-import { PROJECTS, getNotificationCount, type ProjectRef } from './projects'
+import ProjectCard from './ProjectCard'
+import { getNotificationCount, type Project, type ProjectRef } from './projects'
+import { fetchProjects } from './projectsApi'
 import './ProjectSelectPage.css'
 
 /** Listede hangi projeler gösterilsin: hepsi ya da sadece bildirimi olanlar. */
@@ -14,8 +16,8 @@ type ProjectSelectPageProps = {
   /** "Çıkış yap" butonuna basılınca çağrılır. */
   onLogout: () => void
   /**
-   * Bir proje seçilince o projeyle çağrılır: yeni proje anketi bitince oluşan proje,
-   * ileride de kartlardaki "Projeye gir" butonu.
+   * Bir proje seçilince o projeyle çağrılır: yeni proje anketi bitince oluşan proje
+   * ya da kartında "Projeye gir"e basılan proje.
    */
   onSelectProject: (project: ProjectRef) => void
 }
@@ -31,6 +33,31 @@ export default function ProjectSelectPage({ username, onLogout, onSelectProject 
   // "Yeni proje" butonunun ekrandaki orta noktası. null değilse anket açıktır.
   const [newProjectOrigin, setNewProjectOrigin] = useState<{ x: number; y: number } | null>(null)
   const newProjectButtonRef = useRef<HTMLButtonElement>(null)
+  // Backend'den gelen projeler. null iken henüz yüklenmedi.
+  const [projects, setProjects] = useState<Project[] | null>(null)
+  // İstek başarısız olduysa true.
+  const [loadFailed, setLoadFailed] = useState(false)
+
+  // Sayfa açılınca projeler bir kez istenir.
+  // ignore: cevap gelmeden sayfa kapanırsa (ya da geliştirme modunda React efekti iki kez
+  // çalıştırırsa) geç gelen cevap state'e yazılmasın diye.
+  useEffect(() => {
+    let ignore = false
+    fetchProjects(username)
+      .then((result) => {
+        if (!ignore) {
+          setProjects(result)
+        }
+      })
+      .catch(() => {
+        if (!ignore) {
+          setLoadFailed(true)
+        }
+      })
+    return () => {
+      ignore = true
+    }
+  }, [username])
 
   // Anketin lacivert dairesi butonun ortasından büyüsün diye butonun konumu ölçülür.
   function openNewProject(event: MouseEvent<HTMLButtonElement>) {
@@ -45,19 +72,33 @@ export default function ProjectSelectPage({ username, onLogout, onSelectProject 
     newProjectButtonRef.current?.focus()
   }
 
-  const totalNotifications = PROJECTS.reduce((sum, project) => sum + getNotificationCount(project), 0)
+  // Liste henüz yüklenmediyse ya da yüklenemediyse boş liste gibi davranılır.
+  const allProjects = projects ?? []
+  const totalNotifications = allProjects.reduce((sum, project) => sum + getNotificationCount(project), 0)
 
   // Ekranda gösterilecek projeler (tasarımdaki sırayla):
-  //   1. Bildirimi çok olan proje önce gelir. sort() diziyi yerinde değiştirdiği için
-  //      PROJECTS bozulmasın diye önce [...PROJECTS] ile kopyası alınır.
+  //   1. Bildirimi çok olan proje önce gelir; eşitlerde backend'in sırası (en son güncellenen önce) korunur.
+  //      sort() diziyi yerinde değiştirdiği için state bozulmasın diye önce [...allProjects] ile kopyası alınır.
   //   2. "Bildirimli" filtresi seçiliyse bildirimi olmayanlar çıkarılır.
   //   3. Ada göre aranır. Türkçe küçük harf kullanılır ("İ" → "i").
   //      Arama kutusu boşken searchText "" olur; includes("") her zaman true döner, liste daralmaz.
   const searchText = query.trim().toLocaleLowerCase('tr')
-  const visibleProjects = [...PROJECTS]
+  const visibleProjects = [...allProjects]
     .sort((a, b) => getNotificationCount(b) - getNotificationCount(a))
     .filter((project) => filter === 'all' || getNotificationCount(project) > 0)
     .filter((project) => project.name.toLocaleLowerCase('tr').includes(searchText))
+
+  // Kartların yerine gösterilecek mesaj. null ise kartlar gösterilir.
+  let message: string | null = null
+  if (loadFailed) {
+    message = 'Projeler yüklenemedi. Sunucuya ulaşılamıyor olabilir.'
+  } else if (projects === null) {
+    message = 'Projeler yükleniyor…'
+  } else if (projects.length === 0) {
+    message = 'Henüz projeniz yok. “Yeni proje” ile ilk projenizi oluşturun.'
+  } else if (visibleProjects.length === 0) {
+    message = filter === 'notif' && totalNotifications === 0 ? 'Bildirimi olan proje yok.' : 'Aramanızla eşleşen proje yok.'
+  }
 
   return (
     <>
@@ -65,7 +106,9 @@ export default function ProjectSelectPage({ username, onLogout, onSelectProject 
       <div className="cv-projects-page" inert={newProjectOrigin !== null}>
         <AppHeader
           notificationCount={totalNotifications}
-          onNotificationsClick={() => setFilter('notif')}
+          // Zil filtreyi aç/kapa yapar. Filtre butonları (Tümü / Bildirimli) henüz yok;
+          // olmasaydı "Bildirimli"ye geçince "Tümü"ye dönmenin yolu kalmazdı.
+          onNotificationsClick={() => setFilter(filter === 'all' ? 'notif' : 'all')}
           username={username}
           onLogout={onLogout}
         />
@@ -106,8 +149,22 @@ export default function ProjectSelectPage({ username, onLogout, onSelectProject 
             </div>
           </div>
 
-          {visibleProjects.length === 0 && (
-            <div className="cv-projects-empty">Aramanızla eşleşen proje yok.</div>
+          {/* role="status": mesaj değişince (ör. yükleniyor → yüklenemedi) ekran okuyucu yeni mesajı okur. */}
+          {message !== null ? (
+            <div className="cv-projects-empty" role="status">
+              {message}
+            </div>
+          ) : (
+            <div className="cv-projects-grid">
+              {visibleProjects.map((project, index) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  index={index}
+                  onOpen={() => onSelectProject(project)}
+                />
+              ))}
+            </div>
           )}
         </main>
       </div>

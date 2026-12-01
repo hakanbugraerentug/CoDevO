@@ -1,7 +1,7 @@
 /*
- * Proje seçimi sayfasının veri tipleri ve proje listesi.
+ * Proje seçimi sayfasının veri tipleri.
  * Alanlar proje seçimi tasarımındaki örnek veriden (ProjeSecim.dc.html).
- * Liste şimdilik boş; veri sonraki görevde eklenecek.
+ * Liste backend'den gelir; backend'in cevabı bu tiplere projectsApi.ts'te çevrilir.
  */
 
 import type { ModuleId } from '../home/modules'
@@ -23,7 +23,7 @@ export type Project = {
   name: string
   /** Karttaki kutuda gösterilen baş harfler. Örn. "PA" */
   initials: string
-  /** Örn. "repo/proje-alfa" */
+  /** Repo adı. Örn. "proje-alfa" */
   repo: string
   /** Ekranda olduğu gibi gösterilen son güncelleme metni. Örn. "12 dk önce" */
   lastUpdated: string
@@ -41,9 +41,6 @@ export type Project = {
  * Yeni oluşturulan projenin elinde sadece bu bilgiler olduğu için App bu tipi tutar.
  */
 export type ProjectRef = Pick<Project, 'id' | 'name'>
-
-/** Proje listesi. Veri sonraki görevde eklenecek. */
-export const PROJECTS: Project[] = []
 
 /** Projenin tüm modüllerindeki bildirimlerin toplamı (tasarımdaki gibi kapalı modüller dahil). */
 export function getNotificationCount(project: Project): number {

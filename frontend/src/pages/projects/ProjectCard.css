@@ -1,0 +1,149 @@
+/* Proje kartı. Değerler proje seçimi tasarımından (ProjeSecim.dc.html). */
+
+/*
+ * overflow: hidden → lacivert başlığın köşeleri kartın yuvarlak köşelerinden taşmasın.
+ * animation "both": gecikme süresince kart görünmez kalır (keyframe'deki opacity: 0).
+ */
+.cv-project-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--brand-primary-subtle) 0%, var(--surface) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s;
+  animation: cv-project-card-rise 0.45s ease-out both;
+}
+
+.cv-project-card:hover {
+  /* tokens.css'te karşılığı yok; tasarımdaki değer. */
+  box-shadow: 0 8px 20px rgba(0, 26, 74, 0.1);
+  transform: translateY(-2px);
+}
+
+/* ---- Lacivert başlık ---- */
+
+.cv-project-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  background: linear-gradient(120deg, var(--brand-primary) 0%, var(--brand-primary-hover) 100%);
+}
+
+/* Yarı saydam beyaz kutu; lacivert zemin içinden görünür (değerler tasarımdan). */
+.cv-project-card-initials {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--text-on-brand);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* min-width: 0 → uzun ad flex içinde kutuyu genişletmesin, satır kırılabilsin. */
+.cv-project-card-title {
+  flex-grow: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* overflow-wrap: anywhere → boşluksuz uzun ad ya da repo adı kartı taşırmasın (tasarımda yok). */
+.cv-project-card-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--text-on-brand);
+  overflow-wrap: anywhere;
+}
+
+.cv-project-card-repo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--brand-primary-20);
+}
+
+.cv-project-card-repo-icon {
+  flex-shrink: 0;
+  color: var(--brand-primary-40);
+}
+
+.cv-project-card-repo-name {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Alt satır: son güncelleme ve "Projeye gir" ---- */
+
+.cv-project-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 20px 0;
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--brand-primary-20);
+}
+
+.cv-project-card-updated {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+.cv-project-card-updated-icon {
+  color: var(--text-tertiary);
+}
+
+/* Küçük birincil buton (DESIGN.md'deki .btn-primary + .btn-sm görünümü). */
+.cv-project-card-open {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+  font: 600 13px var(--font);
+  cursor: pointer;
+}
+
+.cv-project-card-open:hover {
+  background: var(--brand-primary-hover);
+}
+
+/* ---- Animasyon ---- */
+
+/* Kart 8px aşağıdan, saydamdan belirir. "to" yazılmadığı için kartın normal hâline varır. */
+@keyframes cv-project-card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* İşletim sisteminde "hareketi azalt" açıksa kart animasyonsuz görünür. */
+@media (prefers-reduced-motion: reduce) {
+  .cv-project-card {
+    animation: none;
+  }
+}
