@@ -46,7 +46,7 @@ export default function ModuleCard({ module, index, onActiveChange }: ModuleCard
     </>
   )
 
-  // Sayfası olan modül (şimdilik sadece Görevlendir) kendi adresine gider.
+  // Sayfası olan modül (şimdilik Görevlendir ve Bitmiş Görevler) kendi adresine gider.
   // <Link> sayfayı yeniden yüklemeden adres değiştirir; ekranda yine bir <a> olarak çizilir.
   // to="assign" göreli bir yol: bulunulan /projects/<id> adresinin sonuna eklenir.
   if (module.path !== undefined) {

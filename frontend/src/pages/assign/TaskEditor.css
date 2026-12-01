@@ -210,6 +210,13 @@
   background: var(--brand-primary-hover);
 }
 
+/* Görev gönderilirken: soluk, tıklanamaz. */
+.cv-task-editor-submit:disabled {
+  background: var(--brand-primary);
+  opacity: 0.6;
+  cursor: wait;
+}
+
 /* "Başlangıç" butonu: ikincil buton görünümünde; içinde saat, mini grafik ve aşağı ok. */
 .cv-task-editor-start {
   height: 40px;

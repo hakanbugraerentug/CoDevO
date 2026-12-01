@@ -1,18 +1,14 @@
 /*
- * Bu gecenin bilgileri: saatler, her saatte ajanların kapasitesinin ne kadar dolu olduğu
- * ve kuyrukta bekleyen görev sayısı.
- * GEÇİCİ: Doluluk yüzdeleri ve kuyruk sayısı Görevlendir tasarımındaki (Gorevlendir.dc.html)
- * sahte değerler; ajan kuyruğunun backend'i gelince oradan gelecek.
+ * Gece saatleri ve doluluk seviyeleri. Saat saat doluluk backend'den gelir (nightLoadApi.ts).
  */
 
-/** Bu gece kuyrukta bekleyen görev sayısı. Yeni görev kuyruğa bunlardan sonra, bir sonraki sırayla girer. */
-export const QUEUED_TASK_COUNT = 7
+import type { NightLoad } from './nightLoadApi'
 
-/** Görevin başlayabileceği saatler (20:00–04:00). Bir saatin bu dizideki sırasına "slot" diyoruz. */
+/**
+ * Görevin başlayabileceği saatler (20:00–04:00). Bir saatin bu dizideki sırasına "slot" diyoruz.
+ * Backend'deki NIGHT_HOURS ile aynı (backend/app/processes/night.py).
+ */
 export const NIGHT_HOURS = ['20:00', '21:00', '22:00', '23:00', '00:00', '01:00', '02:00', '03:00', '04:00']
-
-/** Her saatin doluluk yüzdesi (0–100); NIGHT_HOURS ile aynı sırada. */
-export const NIGHT_LOAD = [62, 85, 74, 48, 30, 14, 22, 51, 38]
 
 /** Bir saatin ne kadar dolu olduğu: sakin, orta ya da yoğun. */
 export type LoadLevel = 'calm' | 'medium' | 'busy'
@@ -38,19 +34,12 @@ export const LOAD_LEVEL_LABELS: Record<LoadLevel, string> = {
 /**
  * Yeni görevin başlayacağı saate ekleyeceği tahmini doluluk (yüzde puanı), saatin kendi
  * doluluğu hesaba katılmadan. Grafikte o saatin sütununa çizgili bir ek olarak çizilir.
- * GEÇİCİ: Tasarımdaki formül; gerçek tahmini ajan kuyruğunun backend'i verecek.
- *   alt görevlere bölünüyorsa → adım başına 4 puan
- *   bölünmüyorsa             → görev yazılmışsa 6 puan, yazılmamışsa 0
+ * Görev kuyruğa eklenmeden önce adımları belli olmadığı için varsayılan görev süresi kullanılır:
+ * 30 dk / 60 dk kapasite → 50 puan. Doluluk bilinmiyorsa ya da görev yazılmamışsa 0.
  */
-export function getTaskLoadPoints(splitNow: boolean, stepCount: number, hasTask: boolean): number {
-  if (splitNow) {
-    return stepCount * 4
+export function getTaskLoadPoints(nightLoad: NightLoad | null, hasTask: boolean): number {
+  if (nightLoad === null || !hasTask) {
+    return 0
   }
-  return hasTask ? 6 : 0
+  return Math.round((100 * nightLoad.defaultTaskMinutes) / nightLoad.capacityMinutes)
 }
-
-/**
- * Doluluğu en düşük saatin sırası; görevin varsayılan başlangıç saati.
- * indexOf ilk eşleşmeyi verir, yani eşitlikte erken saat seçilir.
- */
-export const CALMEST_SLOT = NIGHT_LOAD.indexOf(Math.min(...NIGHT_LOAD))

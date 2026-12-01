@@ -48,6 +48,12 @@
   animation: cv-modal-in 0.2s ease-out both;
 }
 
+/* Bitmiş Görevler tasarımındaki push onay penceresi (BitmisGorevler.dc.html). */
+.cv-modal-box-sm {
+  max-width: 520px;
+  gap: 16px;
+}
+
 /* DESIGN.md'deki .modal.wide */
 .cv-modal-box-md {
   max-width: 760px;

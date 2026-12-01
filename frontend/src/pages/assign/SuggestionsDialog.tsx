@@ -1,10 +1,17 @@
 import Modal, { ModalCloseButton } from '../../components/Modal'
-import { SUGGESTION_SOURCES, type Suggestion, type SuggestionSource, type SuggestionSourceId } from './suggestions'
+import { SUGGESTION_SOURCES, type SuggestionSource } from './suggestions'
+import type { Suggestion, SuggestionSourceId } from './suggestionsApi'
+import type { SuggestionColumnState, SuggestionColumns } from './useSuggestions'
 import './SuggestionsDialog.css'
 
+/** Bir sütunda en az bu kadar öneri varsa kartlar kayar; daha azı sabit durur (döngü tuhaf görünürdü). */
+const MIN_ITEMS_TO_SCROLL = 4
+
 type SuggestionsDialogProps = {
-  /** Bir kartta "Görev yap"a basılınca, o önerinin açıklamasıyla çağrılır. */
-  onUse: (description: string) => void
+  /** Üç kaynağın yüklenme durumu ve önerileri (useSuggestions). */
+  columns: SuggestionColumns
+  /** Bir kartta "Görev yap"a basılınca, o öneri ve kaynağıyla çağrılır. */
+  onUse: (suggestion: Suggestion, source: SuggestionSourceId) => void
   /** X, Esc ya da arka plana tıklayınca çağrılır. */
   onClose: () => void
 }
@@ -15,7 +22,7 @@ type SuggestionsDialogProps = {
  * sütun durur. "Görev yap" önerinin açıklamasını editöre yazar.
  * Değerler Görevlendir tasarımından (Gorevlendir.dc.html).
  */
-export default function SuggestionsDialog({ onUse, onClose }: SuggestionsDialogProps) {
+export default function SuggestionsDialog({ columns, onUse, onClose }: SuggestionsDialogProps) {
   return (
     <Modal labelledBy="cv-suggestions-heading" onClose={onClose} size="lg">
       <div className="cv-suggestions-head">
@@ -42,16 +49,42 @@ export default function SuggestionsDialog({ onUse, onClose }: SuggestionsDialogP
 
       <div className="cv-suggestions-columns">
         {SUGGESTION_SOURCES.map((source) => (
-          <SuggestionColumn key={source.id} source={source} onUse={onUse} />
+          <SuggestionColumn
+            key={source.id}
+            source={source}
+            state={columns[source.id]}
+            onUse={(suggestion) => onUse(suggestion, source.id)}
+          />
         ))}
       </div>
     </Modal>
   )
 }
 
+/**
+ * Sütunda kartlar yerine gösterilecek mesaj: yükleniyor, okunamadı, bağlı değil ya da öneri yok.
+ * Gösterilecek kart varsa null.
+ */
+function getColumnMessage(source: SuggestionSource, state: SuggestionColumnState): string | null {
+  if (state.kind === 'loading') {
+    return 'Öneriler yükleniyor…'
+  }
+  if (state.kind === 'failed' || state.list.status === 'err') {
+    return `${source.name} önerileri okunamadı.`
+  }
+  if (state.list.status === 'off') {
+    return `${source.name} bu projede bağlı değil.`
+  }
+  if (state.list.items.length === 0) {
+    return 'Şu an öneri yok.'
+  }
+  return null
+}
+
 type SuggestionColumnProps = {
   source: SuggestionSource
-  onUse: (description: string) => void
+  state: SuggestionColumnState
+  onUse: (suggestion: Suggestion) => void
 }
 
 /**
@@ -59,8 +92,15 @@ type SuggestionColumnProps = {
  *
  * Sonsuz döngü: kartlar arka arkaya iki kez çizilir ve şerit, yüksekliğinin yarısı kadar yukarı kayar.
  * O anda ikinci kopya, ilkinin başladığı yere gelmiş olur; animasyon başa dönünce fark edilmez.
+ * Az öneri varsa (MIN_ITEMS_TO_SCROLL'dan az) kartlar kaymaz, tek kopya çizilir.
  */
-function SuggestionColumn({ source, onUse }: SuggestionColumnProps) {
+function SuggestionColumn({ source, state, onUse }: SuggestionColumnProps) {
+  const message = getColumnMessage(source, state)
+  const items = state.kind === 'loaded' ? state.list.items : []
+  const scrolls = items.length >= MIN_ITEMS_TO_SCROLL
+  // Başlıktaki sayı; öneriler okunamadıysa ya da kaynak bağlı değilse sayı yok.
+  const count = state.kind === 'loaded' && state.list.status === 'ok' ? items.length : null
+
   return (
     <div className={`cv-suggestions-column cv-suggestions-source-${source.id}`}>
       <div className="cv-suggestions-column-head">
@@ -71,26 +111,40 @@ function SuggestionColumn({ source, onUse }: SuggestionColumnProps) {
           <span className="cv-suggestions-source-name">{source.name}</span>
           <span className="cv-suggestions-source-subtitle">{source.subtitle}</span>
         </div>
-        <span className="cv-suggestions-source-count">{source.items.length}</span>
+        {/* Öneri sayısı; sayı yoksa (yükleniyor, hata, bağlı değil) "–". */}
+        <span className="cv-suggestions-source-count">{count ?? '–'}</span>
       </div>
 
-      <div className="cv-suggestions-viewport">
-        <div className="cv-suggestions-track" style={{ animationDuration: `${source.loopSeconds}s` }}>
-          <div className="cv-suggestions-group">
-            {source.items.map((item) => (
-              <SuggestionCard key={item.reference} item={item} onUse={onUse} />
-            ))}
+      {/* Kartlar kaymıyorsa (az öneri ya da mesaj) üst/alt solma da yok; ilk kart soluk görünmesin. */}
+      <div className={scrolls ? 'cv-suggestions-viewport' : 'cv-suggestions-viewport cv-suggestions-viewport-static'}>
+        {message !== null ? (
+          // role="status": mesaj değişince (ör. yükleniyor → bağlı değil) ekran okuyucu okur.
+          <p className="cv-suggestions-message" role="status">
+            {message}
+          </p>
+        ) : (
+          <div
+            className={scrolls ? 'cv-suggestions-track' : 'cv-suggestions-track cv-suggestions-track-static'}
+            style={scrolls ? { animationDuration: `${source.loopSeconds}s` } : undefined}
+          >
+            <div className="cv-suggestions-group">
+              {items.map((item) => (
+                <SuggestionCard key={item.id} item={item} onUse={onUse} />
+              ))}
+            </div>
+            {/*
+              Döngü için ikinci kopya. Sadece görsel: ekran okuyucu atlar (aria-hidden) ve
+              içindeki butonlara Tab ile gidilmez (inert); yoksa her öneri iki kez okunurdu.
+            */}
+            {scrolls && (
+              <div className="cv-suggestions-group cv-suggestions-group-copy" aria-hidden="true" inert>
+                {items.map((item) => (
+                  <SuggestionCard key={item.id} item={item} onUse={onUse} />
+                ))}
+              </div>
+            )}
           </div>
-          {/*
-            Döngü için ikinci kopya. Sadece görsel: ekran okuyucu atlar (aria-hidden) ve
-            içindeki butonlara Tab ile gidilmez (inert); yoksa her öneri iki kez okunurdu.
-          */}
-          <div className="cv-suggestions-group cv-suggestions-group-copy" aria-hidden="true" inert>
-            {source.items.map((item) => (
-              <SuggestionCard key={item.reference} item={item} onUse={onUse} />
-            ))}
-          </div>
-        </div>
+        )}
       </div>
     </div>
   )
@@ -98,7 +152,7 @@ function SuggestionColumn({ source, onUse }: SuggestionColumnProps) {
 
 type SuggestionCardProps = {
   item: Suggestion
-  onUse: (description: string) => void
+  onUse: (suggestion: Suggestion) => void
 }
 
 /** Tek bir öneri kartı: etiket, numara, başlık, kısa bilgi ve "Görev yap". */
@@ -117,7 +171,7 @@ function SuggestionCard({ item, onUse }: SuggestionCardProps) {
           className="cv-suggestion-use"
           type="button"
           aria-label={`Görev yap: ${item.title}`}
-          onClick={() => onUse(item.description)}
+          onClick={() => onUse(item)}
         >
           {/* Yukarı ok */}
           <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">

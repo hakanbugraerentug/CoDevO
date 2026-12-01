@@ -1,0 +1,99 @@
+/* İçerik kartının üstündeki lacivert dal bandı. Değerler Bitmiş Görevler tasarımından (BitmisGorevler.dc.html). */
+
+/* Sığmazsa (flex-wrap) öğeler alt satıra iner; satırlar arası 10px, öğeler arası 14px. */
+.cv-branch-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 14px 20px;
+  background: linear-gradient(120deg, var(--brand-primary) 0%, var(--brand-primary-hover) 100%);
+  color: var(--text-on-brand);
+}
+
+/* tokens.css'te karşılığı yok; lacivert üstünde yarı saydam beyaz kutu (tasarımdaki değer). */
+.cv-branch-band-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.cv-branch-band-accent {
+  fill: var(--brand-accent);
+  stroke: var(--brand-accent);
+}
+
+.cv-branch-band-name {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cv-branch-band-overline {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--brand-primary-40);
+}
+
+.cv-branch-band-branch {
+  font-family: var(--completed-mono);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+/* "main'den ayrıldı" ve push durumu hapları. */
+.cv-branch-band-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  /* tokens.css'te karşılığı yok; tasarımdaki yarı saydam beyaz. */
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+  color: var(--brand-primary-20);
+}
+
+.cv-branch-band-mono {
+  font-family: var(--completed-mono);
+}
+
+/* Push bittiyse hap dolu yeşil ya da kırmızı olur ve yazı kalınlaşır. */
+.cv-branch-band-push-ok,
+.cv-branch-band-push-err {
+  color: var(--text-on-brand);
+  font-weight: 700;
+}
+
+.cv-branch-band-push-ok {
+  background: var(--success);
+}
+
+.cv-branch-band-push-err {
+  background: var(--danger);
+}
+
+.cv-branch-band-spacer {
+  flex-grow: 1;
+}
+
+/* tokens.css'te karşılığı yok; tasarımdaki koyu yarı saydam zemin. */
+.cv-branch-band-command {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  font-family: var(--completed-mono);
+  font-size: 12px;
+}

@@ -1,0 +1,309 @@
+/* Bir adımın (commit'in) ayrıntısı. Değerler Bitmiş Görevler tasarımından (BitmisGorevler.dc.html). */
+
+/* Üst blok: başlık satırı, commit bilgisi ve dosya çipleri. */
+.cv-commit-top {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* DESIGN.md'deki .overline: küçük, kalın, aralıklı büyük harf. */
+.cv-commit-overline {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+/* ---- Başlık satırı ---- */
+
+/* Sığmazsa (flex-wrap) butonlar başlığın altına iner. */
+.cv-commit-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.cv-commit-heading {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cv-commit-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+.cv-commit-nav {
+  display: flex;
+  gap: 8px;
+}
+
+/* İkincil buton (DESIGN.md'deki .btn-secondary). */
+.cv-commit-nav-button {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  color: var(--text-primary);
+  font: 600 13px var(--font);
+  cursor: pointer;
+}
+
+.cv-commit-nav-button:hover:not(:disabled) {
+  background: var(--surface-sunken);
+  border-color: var(--border-strong);
+}
+
+.cv-commit-nav-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---- Commit bilgisi kutusu ---- */
+
+.cv-commit-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.cv-commit-agent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Lacivert daire; içindeki logo çizgisi rengini currentColor'dan alır. */
+.cv-commit-agent-avatar {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+}
+
+.cv-commit-agent-accent-fill {
+  fill: var(--brand-accent);
+}
+
+.cv-commit-agent-accent-stroke {
+  stroke: var(--brand-accent);
+}
+
+.cv-commit-agent-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.cv-commit-agent-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.cv-commit-agent-badge {
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--brand-primary-subtle);
+  color: var(--brand-primary);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 18px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.cv-commit-agent-email {
+  font-family: var(--completed-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+/* Committer / tarih ve commit / görevi veren sütunları. */
+.cv-commit-meta {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+
+.cv-commit-meta b {
+  color: var(--text-primary);
+}
+
+.cv-commit-label {
+  color: var(--text-tertiary);
+}
+
+.cv-commit-hash {
+  font-family: var(--completed-mono);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cv-commit-spacer {
+  flex-grow: 1;
+}
+
+.cv-commit-totals {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+/* ---- Dosya çipleri ---- */
+
+.cv-commit-files {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cv-commit-files-label {
+  margin-right: 4px;
+}
+
+.cv-commit-file-chip {
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+}
+
+/* global.css'teki a:hover rengini ezer; çipin yazısı lacivert kalır. */
+.cv-commit-file-chip:hover {
+  border-color: var(--brand-primary-40);
+  background: var(--canvas);
+  color: var(--text-primary);
+}
+
+.cv-commit-file-chip svg {
+  color: var(--brand-primary-60);
+}
+
+.cv-commit-file-chip-path {
+  font-family: var(--completed-mono);
+  font-size: 12px;
+}
+
+.cv-commit-file-chip .cv-completed-adds,
+.cv-commit-file-chip .cv-completed-dels {
+  font-size: 11px;
+}
+
+/* Küçük ikincil buton (DESIGN.md'deki .btn-secondary + .btn-sm). */
+.cv-commit-toggle-all {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  color: var(--text-primary);
+  font: 600 12px var(--font);
+  cursor: pointer;
+}
+
+.cv-commit-toggle-all:hover {
+  background: var(--surface-sunken);
+  border-color: var(--border-strong);
+}
+
+/* ---- Başarısız adım ---- */
+
+.cv-commit-failure {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 20px 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--completed-danger-border);
+  border-radius: var(--radius-md);
+  background: var(--completed-danger-subtle);
+}
+
+/* İkondaki kırmızı daire rengini currentColor'dan alır. */
+.cv-commit-failure-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+/* pre-wrap: test çıktısındaki satır sonları korunur, uzun satırlar kutuya sığacak şekilde kırılır. */
+.cv-commit-failure-log {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--completed-danger-border);
+  border-radius: 6px;
+  background: var(--canvas);
+  font: 400 12px/20px var(--completed-mono);
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+
+/* ---- Değişiklik yok ---- */
+
+.cv-commit-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 64px 20px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.cv-commit-empty svg {
+  color: var(--brand-primary-40);
+}
+
+/* ---- Diff listesi ---- */
+
+.cv-commit-diffs {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px 20px;
+}

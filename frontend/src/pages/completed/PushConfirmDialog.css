@@ -1,0 +1,158 @@
+/* Push onay penceresi. Değerler Bitmiş Görevler tasarımından (BitmisGorevler.dc.html). */
+
+.cv-push-confirm-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+/* Turuncu-sarı zeminde uyarı üçgeni. */
+.cv-push-confirm-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  background: var(--completed-warning-subtle);
+  color: var(--warning);
+}
+
+.cv-push-confirm-heading {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cv-push-confirm-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.cv-push-confirm-text {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.cv-push-confirm-mono {
+  font-family: var(--completed-mono);
+}
+
+.cv-push-confirm-label {
+  color: var(--text-secondary);
+}
+
+/* ---- Özet ve uyarı kutuları ---- */
+
+.cv-push-confirm-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* İkondaki turuncu daire rengini currentColor'dan alır; metin lacivert kalır. */
+.cv-push-confirm-unreviewed {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--completed-warning-border);
+  border-radius: 10px;
+  background: var(--completed-warning-subtle);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.cv-push-confirm-unreviewed svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--warning);
+}
+
+/* ---- Onay kutusu ---- */
+
+/* Tüm kutu tıklanabilir (label); işaretlenince lacivert çerçeve ve açık lacivert zemin. */
+.cv-push-confirm-ack {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--canvas);
+  cursor: pointer;
+}
+
+.cv-push-confirm-ack-checked {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary-subtle);
+}
+
+/* accent-color: tarayıcının kendi onay kutusu lacivert işaretlenir. */
+.cv-push-confirm-checkbox {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 2px 0 0;
+  accent-color: var(--brand-primary);
+}
+
+/* ---- Butonlar ---- */
+
+.cv-push-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* İkincil buton (DESIGN.md'deki .btn-secondary). */
+.cv-push-confirm-secondary {
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  color: var(--text-primary);
+  font: 600 14px var(--font);
+  cursor: pointer;
+}
+
+.cv-push-confirm-secondary:hover {
+  background: var(--surface-sunken);
+  border-color: var(--border-strong);
+}
+
+/* Birincil buton. Kutu işaretlenmeden basılamaz; o sırada soluk lacivert. */
+.cv-push-confirm-primary {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+  font: 600 14px var(--font);
+  cursor: pointer;
+}
+
+.cv-push-confirm-primary:hover:not(:disabled) {
+  background: var(--brand-primary-hover);
+}
+
+.cv-push-confirm-primary:disabled {
+  background: var(--brand-primary-40);
+  cursor: not-allowed;
+}

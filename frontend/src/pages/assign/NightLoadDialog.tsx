@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Modal, { ModalCloseButton } from '../../components/Modal'
-import { CALMEST_SLOT, LOAD_LEVEL_LABELS, NIGHT_HOURS, NIGHT_LOAD, QUEUED_TASK_COUNT, getLoadLevel } from './nightLoad'
+import { LOAD_LEVEL_LABELS, NIGHT_HOURS, getLoadLevel } from './nightLoad'
+import type { NightLoad } from './nightLoadApi'
 import './NightLoadDialog.css'
 
 /** Grafikte %100 doluluğun piksel yüksekliği (tasarımdaki değer). Sütun yüksekliği = doluluk × 1.6. */
@@ -9,6 +10,11 @@ const CHART_HEIGHT = 160
 type NightLoadDialogProps = {
   /** Pencere açılırken seçili olan başlangıç saatinin sırası (NIGHT_HOURS içinde). */
   initialSlot: number
+  /**
+   * Bu gecenin doluluğu (backend'den). null ise okunamadı: sütunlar boş çizilir, bir uyarı
+   * görünür; saat yine de seçilebilir.
+   */
+  nightLoad: NightLoad | null
   /** Yeni görevin seçilen saate ekleyeceği doluluk puanı (getTaskLoadPoints). */
   taskLoadPoints: number
   /** "… saatini kullan"a basılınca, seçilen saatin sırasıyla çağrılır. */
@@ -25,10 +31,12 @@ type NightLoadDialogProps = {
  * Burada seçim pencerenin içinde taslak olarak tutulur; ancak "… saatini kullan"a basınca uygulanır.
  * Değerler Görevlendir tasarımından (Gorevlendir.dc.html).
  */
-export default function NightLoadDialog({ initialSlot, taskLoadPoints, onConfirm, onClose }: NightLoadDialogProps) {
+export default function NightLoadDialog({ initialSlot, nightLoad, taskLoadPoints, onConfirm, onClose }: NightLoadDialogProps) {
   // Pencerede seçili saat (taslak). Pencere kapanınca kaybolur.
   const [selectedSlot, setSelectedSlot] = useState(initialSlot)
   const selectedTime = NIGHT_HOURS[selectedSlot]
+  // Doluluk okunamadıysa sütunlar %0 çizilir; etiketlerde "bilinmiyor" yazar.
+  const loads = nightLoad?.loads ?? NIGHT_HOURS.map(() => 0)
 
   return (
     <Modal labelledBy="cv-night-load-heading" onClose={onClose}>
@@ -49,7 +57,7 @@ export default function NightLoadDialog({ initialSlot, taskLoadPoints, onConfirm
           </h2>
           <span className="cv-night-load-subtitle">20:00 – 05:00 · ajan kapasitesi kullanımı</span>
         </div>
-        <span className="cv-night-load-queue">{QUEUED_TASK_COUNT} görev kuyrukta</span>
+        {nightLoad !== null && <span className="cv-night-load-queue">{nightLoad.queuedCount} görev kuyrukta</span>}
         <ModalCloseButton onClick={onClose} />
       </div>
 
@@ -62,18 +70,32 @@ export default function NightLoadDialog({ initialSlot, taskLoadPoints, onConfirm
         </div>
 
         <div className="cv-night-load-bars" role="group" aria-label="Başlangıç saati seçimi">
-          {NIGHT_LOAD.map((load, slot) => {
+          {loads.map((load, slot) => {
             const hour = NIGHT_HOURS[slot]
             const level = getLoadLevel(load)
             const selected = slot === selectedSlot
+            // Dilimi bitmiş saat: seçilebilir ama görev bir sonraki geceye yazılır; soluk çizilir.
+            const passed = nightLoad?.passed[slot] ?? false
             // Seçili saatin sütununa yeni görevin ekleyeceği doluluk eklenir; toplam %100'ü geçmez.
             const added = selected ? Math.min(taskLoadPoints, 100 - load) : 0
-            const label = `${hour} · %${load} dolu · ${LOAD_LEVEL_LABELS[level]}${selected ? ' · seçili başlangıç' : ''}`
+            const loadText = nightLoad === null ? 'doluluk bilinmiyor' : `%${load} dolu · ${LOAD_LEVEL_LABELS[level]}`
+            const label =
+              `${hour} · ${loadText}` +
+              (passed ? ' · bu gece geçti, ertesi geceye yazılır' : '') +
+              (selected ? ' · seçili başlangıç' : '')
+
+            let className = 'cv-night-load-bar'
+            if (selected) {
+              className += ' cv-night-load-bar-selected'
+            }
+            if (passed) {
+              className += ' cv-night-load-bar-passed'
+            }
 
             return (
               <button
                 key={hour}
-                className={selected ? 'cv-night-load-bar cv-night-load-bar-selected' : 'cv-night-load-bar'}
+                className={className}
                 type="button"
                 aria-pressed={selected}
                 aria-label={label}
@@ -128,10 +150,17 @@ export default function NightLoadDialog({ initialSlot, taskLoadPoints, onConfirm
           <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
           <path d="M12 7v5l3 2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
-        <span>
-          Başlangıç <strong>{selectedTime}</strong> · en sakin saat {NIGHT_HOURS[CALMEST_SLOT]}. Saati değiştirmek için bir
-          sütuna tıklayın.
-        </span>
+        {nightLoad === null ? (
+          <span>
+            Başlangıç <strong>{selectedTime}</strong> · bu gecenin doluluğu okunamadı. Saati yine de bir sütuna tıklayarak
+            seçebilirsiniz.
+          </span>
+        ) : (
+          <span>
+            Başlangıç <strong>{selectedTime}</strong> · en sakin saat {NIGHT_HOURS[nightLoad.calmestSlot]}. Saati değiştirmek
+            için bir sütuna tıklayın.
+          </span>
+        )}
       </div>
 
       <div className="cv-night-load-actions">

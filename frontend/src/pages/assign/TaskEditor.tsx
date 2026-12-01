@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NIGHT_HOURS, NIGHT_LOAD, getLoadLevel } from './nightLoad'
+import { NIGHT_HOURS, getLoadLevel } from './nightLoad'
 import ToggleSwitch from './ToggleSwitch'
 import './TaskEditor.css'
 
@@ -14,10 +14,14 @@ type TaskEditorProps = {
   onSplitNowChange: (splitNow: boolean) => void
   /** Seçili başlangıç saatinin sırası (NIGHT_HOURS içinde). */
   startSlot: number
+  /** Bu gecenin saat saat doluluğu (mini grafik). null: henüz okunmadı ya da okunamadı; çubuklar en kısa boyda. */
+  loads: number[] | null
   /** "Başlangıç" butonuna basılınca çağrılır; yoğunluk grafiği penceresi açılır. */
   onOpenStartTime: () => void
   /** "Kuyruğa ekle"ye basılınca, metin boş değilse çağrılır. */
   onSubmit: () => void
+  /** Görev gönderiliyorken true; "Kuyruğa ekle" kapanır ve "Ekleniyor…" yazar. */
+  submitting: boolean
   /** "Benim yerime görev öner" butonunun rozetinde gösterilen öneri sayısı. */
   suggestionCount: number
   /** "Benim yerime görev öner"e basılınca çağrılır; öneri penceresi açılır. */
@@ -39,8 +43,10 @@ export default function TaskEditor({
   splitNow,
   onSplitNowChange,
   startSlot,
+  loads,
   onOpenStartTime,
   onSubmit,
+  submitting,
   suggestionCount,
   onOpenSuggestions,
   highlightCount,
@@ -134,12 +140,12 @@ export default function TaskEditor({
       )}
 
       <div className="cv-task-editor-actions">
-        <button className="cv-task-editor-submit" type="button" onClick={submit}>
+        <button className="cv-task-editor-submit" type="button" onClick={submit} disabled={submitting}>
           {/* Liste ve artı */}
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 6h12M4 12h12M4 18h8M18 15v6M15 18h6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
           </svg>
-          Kuyruğa ekle · {startTime}
+          {submitting ? 'Ekleniyor…' : `Kuyruğa ekle · ${startTime}`}
         </button>
 
         {/* Başlangıç saati ve gecenin doluluğunu gösteren mini grafik; basınca yoğunluk grafiği penceresi açılır. */}
@@ -158,7 +164,7 @@ export default function TaskEditor({
           Başlangıç {startTime}
           {/* Her saat için bir çubuk: yüksekliği doluluğa göre, rengi seviyeye göre; seçili saat turuncu. */}
           <span className="cv-task-editor-minichart" aria-hidden="true">
-            {NIGHT_LOAD.map((load, slot) => (
+            {(loads ?? NIGHT_HOURS.map(() => 0)).map((load, slot) => (
               <span
                 key={NIGHT_HOURS[slot]}
                 className={

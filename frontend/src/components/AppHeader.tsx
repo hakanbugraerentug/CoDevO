@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import Logo from './Logo'
 import './AppHeader.css'
 
@@ -14,6 +15,11 @@ type AppHeaderProps = {
   pageTitle?: string
   /** Proje adına tıklanınca çağrılır (bir üst seviyeye dönmek için). */
   onProjectClick?: () => void
+  /**
+   * Sağ tarafta, zilden ve avatardan önce gösterilen sayfaya özel içerik
+   * (ör. Bitmiş Görevler'deki "2 tamamlandı · 1 başarısız" hapları). Verilmezse hiçbir şey çizilmez.
+   */
+  extra?: ReactNode
   /** Zildeki rozette gösterilen bildirim sayısı. Verilmezse zil gösterilmez. */
   notificationCount?: number
   /** Zile tıklanınca çağrılır. */
@@ -48,6 +54,7 @@ export default function AppHeader({
   projectName,
   pageTitle,
   onProjectClick,
+  extra,
   notificationCount,
   onNotificationsClick,
   username,
@@ -94,6 +101,8 @@ export default function AppHeader({
 
       {/* Boşluk: sonraki öğeleri sağa iter. */}
       <div className="cv-app-header-spacer" />
+
+      {extra}
 
       {notificationCount !== undefined && (
         // aria-label, ekran okuyucuya rozetteki sayı yerine tam cümleyi okutur.

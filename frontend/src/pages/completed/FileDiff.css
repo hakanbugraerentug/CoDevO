@@ -1,0 +1,199 @@
+/* Tek dosyanın diff kutusu. Değerler Bitmiş Görevler tasarımından (BitmisGorevler.dc.html). */
+
+/*
+ * scroll-margin-top: dosya çipine tıklanıp buraya kaydırılınca kutu yapışkan üst barın
+ * (64px) altında kalmasın diye üstte 80px boşluk bırakılır.
+ */
+.cv-file-diff {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  scroll-margin-top: 80px;
+  animation: cv-completed-in 0.25s ease-out both;
+}
+
+/* ---- Başlık ---- */
+
+/* Alt çizgi sadece kod açıkken görünür (renk saydam başlar). */
+.cv-file-diff-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: none;
+  border-bottom: 1px solid transparent;
+  background: var(--surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cv-file-diff-head-open {
+  border-bottom-color: var(--border);
+}
+
+.cv-file-diff-head:hover {
+  background: var(--surface-sunken);
+}
+
+/* Kapalıyken ok sağa bakar. */
+.cv-file-diff-chevron {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  transform: rotate(-90deg);
+  transition: transform 0.15s;
+}
+
+.cv-file-diff-head-open .cv-file-diff-chevron {
+  transform: rotate(0deg);
+}
+
+.cv-file-diff-number {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--brand-primary-subtle);
+  color: var(--brand-primary);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.cv-file-diff-file-icon {
+  flex-shrink: 0;
+  color: var(--brand-primary-60);
+}
+
+/* Uzun yol tek satırda kalır, sığmayan kısmı "…" ile kesilir. */
+.cv-file-diff-path {
+  flex-grow: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--completed-mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cv-file-diff-new {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  background: var(--completed-success-subtle);
+  color: var(--success);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+/* Başlıktaki +/− sayıları 12px. */
+.cv-file-diff-head .cv-completed-adds,
+.cv-file-diff-head .cv-completed-dels {
+  font-size: 12px;
+}
+
+/* ---- Kod ---- */
+
+.cv-file-diff-code {
+  overflow-x: auto;
+  background: var(--canvas);
+  scrollbar-width: thin;
+  scrollbar-color: var(--brand-primary-20) transparent;
+}
+
+.cv-file-diff-lines {
+  min-width: max-content;
+  font: 400 13px/21px var(--completed-mono);
+}
+
+/*
+ * Bir satır: eski no | yeni no | işaret | kod. Satırın ve numara sütununun zemini satırın türüne
+ * göre değişir; numara sütunu zeminini --diff-gutter değişkeninden alır.
+ */
+.cv-diff-row {
+  display: flex;
+}
+
+.cv-diff-row:hover {
+  filter: brightness(0.97);
+}
+
+/* Değişmeyen (bağlam) satır. */
+.cv-diff-row-context {
+  --diff-gutter: var(--surface);
+  background: var(--canvas);
+  color: var(--text-secondary);
+}
+
+/* Hunk başlığı ("@@ -18,9 +19,12 @@ ..."). */
+.cv-diff-row-hunk {
+  /* tokens.css'te karşılığı yok; tasarımdaki numara sütunu rengi. */
+  --diff-gutter: #dbe2ef;
+  background: var(--brand-primary-subtle);
+  color: var(--text-secondary);
+}
+
+/* tokens.css'te karşılıkları yok; --success ve --danger'ın yarı saydam hâlleri (tasarımdaki değerler). */
+.cv-diff-row-add {
+  --diff-gutter: rgba(14, 128, 82, 0.18);
+  background: rgba(14, 128, 82, 0.1);
+  color: var(--text-primary);
+}
+
+.cv-diff-row-del {
+  --diff-gutter: rgba(200, 16, 46, 0.16);
+  background: rgba(200, 16, 46, 0.08);
+  color: var(--text-primary);
+}
+
+/* user-select: none → kod seçilip kopyalanırken numaralar ve işaretler kopyalanmaz. */
+.cv-diff-no {
+  width: 48px;
+  flex-shrink: 0;
+  padding-right: 8px;
+  background: var(--diff-gutter);
+  color: var(--text-tertiary);
+  text-align: right;
+  user-select: none;
+}
+
+.cv-diff-no-new {
+  border-right: 1px solid var(--border);
+}
+
+.cv-diff-sign {
+  width: 24px;
+  flex-shrink: 0;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-tertiary);
+  user-select: none;
+}
+
+.cv-diff-row-add .cv-diff-sign {
+  color: var(--success);
+}
+
+.cv-diff-row-del .cv-diff-sign {
+  color: var(--danger);
+}
+
+/* white-space: pre → koddaki girinti boşlukları olduğu gibi korunur. */
+.cv-diff-text {
+  padding-right: 24px;
+  white-space: pre;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-file-diff {
+    animation: none;
+  }
+
+  .cv-file-diff-chevron {
+    transition: none;
+  }
+}

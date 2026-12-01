@@ -1,0 +1,298 @@
+/* Adım şeridi (sayfanın ikinci sırası). Değerler Bitmiş Görevler tasarımından (BitmisGorevler.dc.html). */
+
+.cv-step-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+/* ---- Yanlardaki yuvarlak ok butonları ---- */
+
+.cv-step-strip-arrow {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--canvas);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+}
+
+.cv-step-strip-arrow:hover:not(:disabled) {
+  background: var(--surface-sunken);
+  border-color: var(--border-strong);
+}
+
+/* İlk adımda geri, Pushla aşamasında ileri oku soluklaşır. */
+.cv-step-strip-arrow:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ---- Pencere ve şerit ---- */
+
+/*
+ * Pencere taşan kartları gizler. mask-image: soldan ve sağdan 90px'lik bölümde kartlar
+ * saydamdan görünüre doğru solar; böylece şeridin devam ettiği anlaşılır.
+ * padding-bottom: alttaki üçgene yer açar.
+ */
+.cv-step-strip-window {
+  position: relative;
+  flex-grow: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 6px 0 12px;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 90px,
+    #000 calc(100% - 90px),
+    transparent 100%
+  );
+}
+
+/* Kenarlıklarla çizilen, yukarı bakan 14px × 7px'lik üçgen; pencerenin alt ortasında. */
+.cv-step-strip-pointer {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  margin-left: -7px;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 7px solid var(--brand-primary);
+}
+
+/*
+ * Şerit: kartlar yan yana. margin-left: 50% → şerit pencerenin ortasından başlar;
+ * StepStrip.tsx onu transform ile seçili kartın ortası kadar sola kaydırır.
+ */
+.cv-step-strip-track {
+  display: flex;
+  align-items: stretch;
+  width: max-content;
+  margin-left: 50%;
+  transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Kartlar arasındaki 20px'lik çizgi. Genişlik StepStrip.tsx'teki LINK_WIDTH ile aynı olmalı. */
+.cv-step-strip-link {
+  flex: 0 0 20px;
+  align-self: center;
+  height: 2px;
+  background: var(--brand-primary-20);
+}
+
+/* Başarısız adıma giden çizgi açık kırmızı. */
+.cv-step-strip-link-failed {
+  background: var(--completed-danger-border);
+}
+
+/* Pushla sekmesine giden kesik çizgi: push edildiyse yeşil, değilse açık turuncu. */
+.cv-step-strip-push-link {
+  flex: 0 0 20px;
+  align-self: center;
+  height: 0;
+  /* tokens.css'te karşılığı yok; tasarımdaki açık turuncu. */
+  border-top: 2px dashed #ffb59c;
+}
+
+.cv-step-strip-push-link-ok {
+  border-top-color: var(--success);
+}
+
+/* ---- Adım kartı ---- */
+
+/* Genişlik StepStrip.tsx'teki STEP_WIDTH ile aynı olmalı. */
+.cv-step-tab {
+  flex: 0 0 auto;
+  width: 236px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--canvas);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    box-shadow 0.12s,
+    color 0.12s;
+}
+
+.cv-step-tab:not([aria-selected='true']):hover {
+  border-color: var(--brand-primary-40);
+}
+
+.cv-step-tab-failed {
+  border-color: var(--completed-danger-border);
+}
+
+/* Seçili kart lacivert; içindeki yazılar açık renge döner (aşağıdaki kurallar). */
+.cv-step-tab[aria-selected='true'] {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  box-shadow: var(--completed-selected-shadow);
+  color: var(--text-on-brand);
+}
+
+/* Soldaki numara dairesi. */
+.cv-step-tab-number {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--brand-primary-subtle);
+  color: var(--brand-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cv-step-tab[aria-selected='true'] .cv-step-tab-number {
+  background: var(--canvas);
+}
+
+/* Başarısız adımın dairesi, seçili olsa da olmasa da kırmızı. */
+.cv-step-tab-failed .cv-step-tab-number,
+.cv-step-tab-failed[aria-selected='true'] .cv-step-tab-number {
+  background: var(--danger);
+  color: var(--text-on-brand);
+}
+
+/* min-width: 0 → uzun başlık kartı genişletmez, "…" ile kesilir. */
+.cv-step-tab-text {
+  flex-grow: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cv-step-tab-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+/* Alt satır: hash · dosya sayısı, sağda +eklenen −silinen. */
+.cv-step-tab-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+.cv-step-tab[aria-selected='true'] .cv-step-tab-sub {
+  color: var(--brand-primary-20);
+}
+
+.cv-step-tab-hash {
+  font-family: var(--completed-mono);
+}
+
+.cv-step-tab-spacer {
+  flex-grow: 1;
+}
+
+/* Lacivert zeminde okunsun diye sayıların açık tonları. tokens.css'te karşılıkları yok; tasarımdaki değerler. */
+.cv-step-tab[aria-selected='true'] .cv-step-tab-adds {
+  color: #7ee2b8;
+}
+
+.cv-step-tab[aria-selected='true'] .cv-step-tab-dels {
+  color: #ffb4bf;
+}
+
+/* ---- Pushla sekmesi ---- */
+
+/* Bekliyorken açık turuncu zemin ve kesik turuncu kenarlık. */
+.cv-push-tab {
+  align-items: center;
+  /* tokens.css'te karşılığı yok; tasarımdaki çok açık turuncu. */
+  background: #fff3ee;
+  border-color: var(--brand-accent);
+}
+
+.cv-push-tab-idle {
+  border-style: dashed;
+}
+
+.cv-push-tab-ok {
+  background: var(--completed-success-subtle);
+  border-color: var(--success);
+}
+
+.cv-push-tab-err {
+  background: var(--completed-danger-subtle);
+  border-color: var(--danger);
+}
+
+/* Seçiliyken her durumda lacivert ve düz kenarlık (yukarıdaki genel seçili kuralını ezer). */
+.cv-push-tab[aria-selected='true'] {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  border-style: solid;
+}
+
+/* İkon dairesi: rengi push durumunu söyler. İçindeki beyaz ikon rengini currentColor'dan alır. */
+.cv-push-tab-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--brand-accent);
+  color: var(--text-on-brand);
+}
+
+.cv-push-tab-running .cv-push-tab-icon {
+  background: var(--brand-primary);
+}
+
+.cv-push-tab-ok .cv-push-tab-icon {
+  background: var(--success);
+}
+
+.cv-push-tab-err .cv-push-tab-icon {
+  background: var(--danger);
+}
+
+.cv-push-tab-label {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+/* ---- Hareketi azalt ---- */
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-step-strip-track {
+    transition: none;
+  }
+}

@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>CoDevO Bitmiş Görevler</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#003087}a:hover{color:#002569}
+.cv-tab,.cv-stab{transition:background .12s,border-color .12s,box-shadow .12s,color .12s}
+.cv-tab:hover{background:#f7f8fa !important}
+.cv-stab:hover{border-color:#99a9cb !important}
+.cv-btn:hover:not(:disabled){background:#002569 !important}
+.cv-btn:disabled{cursor:not-allowed}
+.cv-btn2:hover{background:#ebebee !important;border-color:#c5cbd6 !important}
+.cv-chip:hover{border-color:#99a9cb !important;background:#ffffff !important}
+.cv-x:hover{background:#ebebee !important}
+.cv-tab:focus-visible,.cv-stab:focus-visible,.cv-btn:focus-visible,.cv-btn2:focus-visible,.cv-fhead:focus-visible,.cv-chip:focus-visible,.cv-x:focus-visible{outline:2px solid #003087;outline-offset:2px}
+.cv-fhead:hover{background:#ebebee !important}
+.cv-line:hover{filter:brightness(.97)}
+.cv-code,.cv-strip{scrollbar-width:thin;scrollbar-color:#ccd2e1 transparent}
+.cv-in{animation:cv-in .25s ease-out both}
+.cv-window{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 90px,#000 calc(100% - 90px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 90px,#000 calc(100% - 90px),transparent 100%)}
+.cv-slide{transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.cv-arrow:disabled{cursor:default}
+.cv-backdrop{animation:cv-fadein .15s ease-out both}
+.cv-modal{animation:cv-modal-in .2s ease-out both}
+.cv-spin{animation:cv-rot .9s linear infinite;transform-origin:50% 50%}
+.cv-logline{animation:cv-in .2s ease-out both}
+.cv-pop{animation:cv-pop .35s cubic-bezier(.2,.8,.3,1.2) both}
+@keyframes cv-in{from{opacity:0;transform:translateY(6px)}}
+@keyframes cv-fadein{from{opacity:0}}
+@keyframes cv-modal-in{from{opacity:0;transform:translateY(12px) scale(.98)}}
+@keyframes cv-rot{to{transform:rotate(360deg)}}
+@keyframes cv-pop{from{opacity:0;transform:scale(.9)}}
+@media (prefers-reduced-motion: reduce){.cv-in,.cv-backdrop,.cv-modal,.cv-logline,.cv-pop{animation:none}.cv-slide{transition:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #f7f8fa; font: 400 14px/22px 'Nexa', 'Segoe UI', system-ui, -apple-system, sans-serif; color: #001a4a">
+
+  <header style="height: 64px; flex-shrink: 0; box-sizing: border-box; position: sticky; top: 0; z-index: 6; background: #ffffff; border-bottom: 1px solid #dde1e8; display: flex; align-items: center; gap: 12px; padding: 0 24px">
+    <a href="Anasayfa.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none">
+      <svg width="28" height="28" viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M 90.64 34.29 A 40 40 0 1 0 90.64 85.71" fill="none" stroke="#003087" stroke-width="12" stroke-linecap="square"></path>
+        <circle cx="60" cy="60" r="9" fill="#ff5620"></circle>
+        <circle cx="102" cy="60" r="10" fill="none" stroke="#ff5620" stroke-width="6"></circle>
+      </svg>
+      <span style="font-size: 20px; font-weight: 700; line-height: 28px; color: #003087">Co<span style="color: #ff5620">Dev</span>O</span>
+    </a>
+    <div style="width: 1px; height: 24px; background: #dde1e8"></div>
+    <nav aria-label="Konum" style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600">
+      <a href="Anasayfa.dc.html" style="color: #4b5468; text-decoration: none">[PROJE ADI]</a>
+      <span aria-hidden="true" style="color: #8a92a3">/</span>
+      <span style="color: #003087">Bitmiş Görevler</span>
+    </nav>
+    <div style="flex-grow: 1"></div>
+    <span style="display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 9999px; background: #ffffff; border: 1px solid #dde1e8; font-size: 12px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 9999px; background: #0e8052"></span>{{okCount}} tamamlandı</span>
+    <span style="display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 9999px; background: #ffffff; border: 1px solid #dde1e8; font-size: 12px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 9999px; background: #c8102e"></span>{{failCount}} başarısız</span>
+    <div aria-hidden="true" style="width: 32px; height: 32px; border-radius: 9999px; background: #e5eaf3; color: #003087; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">[AS]</div>
+  </header>
+
+  <!-- 1. sıra: GÖREV sekmeleri -->
+  <div style="background: #ffffff; border-bottom: 1px solid #dde1e8">
+    <div role="tablist" aria-label="Bitmiş görevler" class="cv-strip" style="display: flex; gap: 4px; padding: 0 24px; overflow-x: auto">
+      <sc-for list="{{tasks}}" as="t" hint-placeholder-count="3">
+        <button class="cv-tab" type="button" role="tab" aria-selected="{{t.selected}}" onClick="{{t.pick}}" style="flex: 0 0 auto; max-width: 400px; text-align: left; font: inherit; cursor: pointer; border: none; border-bottom: 3px solid {{t.line}}; background: {{t.bg}}; padding: 12px 16px 10px; display: flex; flex-direction: column; gap: 4px">
+          <span style="display: flex; align-items: center; gap: 8px">
+            <span style="width: 18px; height: 18px; flex-shrink: 0; border-radius: 9999px; background: {{t.dot}}; color: #ffffff; display: flex; align-items: center; justify-content: center">
+              <sc-if value="{{t.ok}}" hint-placeholder-val="{{ true }}"><svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+              <sc-if value="{{t.failed}}" hint-placeholder-val="{{ false }}"><svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"></path></svg></sc-if>
+            </span>
+            <span style="min-width: 0; font-size: 14px; font-weight: 600; line-height: 20px; color: {{t.fg}}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{t.title}}</span>
+            <sc-if value="{{t.pushed}}" hint-placeholder-val="{{ false }}">
+              <span style="flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 9999px; background: #e7f3ee; color: #0e8052; font-size: 11px; font-weight: 700">
+                <svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="#0e8052" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>Push edildi
+              </span>
+            </sc-if>
+          </span>
+          <span style="display: flex; align-items: center; gap: 8px; padding-left: 26px; font-size: 12px; line-height: 16px; color: #4b5468">
+            <span>{{t.time}}</span><span aria-hidden="true">·</span><span>{{t.stepCount}} adım</span>
+            <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 600; color: #0e8052">+{{t.adds}}</span>
+            <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 600; color: #c8102e">−{{t.dels}}</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- 2. sıra: ALT GÖREV sekmeleri — seçili adım hep ortada -->
+  <div style="background: #f7f8fa; border-bottom: 1px solid #dde1e8; display: flex; align-items: center; gap: 8px; padding: 10px 16px">
+    <button class="cv-btn2 cv-arrow" type="button" onClick="{{prev}}" disabled="{{atFirst}}" aria-label="Önceki adım" style="width: 40px; height: 40px; flex-shrink: 0; border: 1px solid #dde1e8; border-radius: 9999px; background: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: {{prevOpacity}}">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="#001a4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </button>
+    <div class="cv-window" style="position: relative; flex-grow: 1; min-width: 0; overflow: hidden; padding: 6px 0 12px">
+      <span aria-hidden="true" style="position: absolute; left: 50%; bottom: 0; width: 0; height: 0; margin-left: -7px; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 7px solid #003087"></span>
+      <div role="tablist" aria-label="Alt görevler" class="cv-slide" style="display: flex; align-items: stretch; width: max-content; margin-left: 50%; transform: translateX({{trackX}})">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+          <sc-if value="{{s.notFirst}}" hint-placeholder-val="{{ true }}">
+            <span aria-hidden="true" style="flex: 0 0 20px; align-self: center; height: 2px; background: {{s.link}}"></span>
+          </sc-if>
+          <button class="cv-stab" type="button" role="tab" aria-selected="{{s.selected}}" onClick="{{s.pick}}" style="flex: 0 0 auto; width: 236px; text-align: left; font: inherit; color: inherit; cursor: pointer; padding: 8px 12px; border-radius: 10px; border: 1px solid {{s.border}}; background: {{s.bg}}; box-shadow: {{s.shadow}}; display: flex; gap: 10px; align-items: flex-start">
+            <span style="width: 24px; height: 24px; flex-shrink: 0; border-radius: 9999px; background: {{s.numBg}}; color: {{s.numFg}}; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">
+              <sc-if value="{{s.failed}}" hint-placeholder-val="{{ false }}"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"></path></svg></sc-if>
+              <sc-if value="{{s.ok}}" hint-placeholder-val="{{ true }}">{{s.n}}</sc-if>
+            </span>
+            <span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 13px; font-weight: 600; line-height: 18px; color: {{s.fg}}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{s.title}}</span>
+              <span style="display: flex; align-items: center; gap: 6px; font-size: 11px; line-height: 16px; color: {{s.sub}}">
+                <span style="font-family: 'JetBrains Mono', ui-monospace, monospace">{{s.hash}}</span>
+                <span>· {{s.fileCount}} dosya</span>
+                <span style="flex-grow: 1"></span>
+                <sc-if value="{{s.hasChanges}}" hint-placeholder-val="{{ true }}">
+                  <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 600; color: {{s.addFg}}">+{{s.adds}}</span>
+                  <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 600; color: {{s.delFg}}">−{{s.dels}}</span>
+                </sc-if>
+              </span>
+            </span>
+          </button>
+        </sc-for>
+        <!-- Son aşama: Pushla -->
+        <span aria-hidden="true" style="flex: 0 0 20px; align-self: center; height: 0; border-top: 2px dashed {{pushTab.link}}"></span>
+        <button class="cv-stab" type="button" role="tab" aria-selected="{{pushTab.selected}}" onClick="{{goPush}}" style="flex: 0 0 auto; width: 236px; text-align: left; font: inherit; cursor: pointer; padding: 8px 12px; border-radius: 10px; border: 1px {{pushTab.borderStyle}} {{pushTab.border}}; background: {{pushTab.bg}}; box-shadow: {{pushTab.shadow}}; display: flex; gap: 10px; align-items: center">
+          <span style="width: 24px; height: 24px; flex-shrink: 0; border-radius: 9999px; background: {{pushTab.iconBg}}; display: flex; align-items: center; justify-content: center">
+            <svg class="{{pushTab.iconClass}}" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="{{pushTab.iconPath}}" fill="none" stroke="{{pushTab.iconFg}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </span>
+          <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <span style="font-size: 13px; font-weight: 700; line-height: 18px; color: {{pushTab.fg}}">{{pushTab.label}}</span>
+            <span style="font-size: 11px; line-height: 16px; color: {{pushTab.sub}}">{{pushTab.sublabel}}</span>
+          </span>
+        </button>
+      </div>
+    </div>
+    <button class="cv-btn2 cv-arrow" type="button" onClick="{{next}}" disabled="{{atLast}}" aria-label="Sonraki adım" style="width: 40px; height: 40px; flex-shrink: 0; border: 1px solid #dde1e8; border-radius: 9999px; background: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: {{nextOpacity}}">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="#001a4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </button>
+  </div>
+
+  <main style="flex-grow: 1; width: 100%; box-sizing: border-box; padding: 20px 24px 32px">
+    <section aria-labelledby="cv-d-h" class="cv-in" style="background: #ffffff; border: 1px solid #dde1e8; border-radius: 12px; box-shadow: 0 1px 2px rgba(0, 26, 74, 0.06); overflow: hidden">
+
+      <!-- Dal bandı -->
+      <div style="padding: 14px 20px; background: linear-gradient(120deg, #003087 0%, #002569 100%); color: #ffffff; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px">
+        <span style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px; background: rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5" fill="none" stroke="#ffffff" stroke-width="2"></circle><circle cx="6" cy="19" r="2.5" fill="none" stroke="#ffffff" stroke-width="2"></circle><circle cx="18" cy="8" r="2.5" fill="#ff5620" stroke="#ff5620" stroke-width="2"></circle><path d="M6 7.5v9M18 10.5c0 4-6 3-11 6" fill="none" stroke="#ffffff" stroke-width="2"></path></svg>
+        </span>
+        <span style="display: flex; flex-direction: column; min-width: 0">
+          <span style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #99a9cb">Yeni dal</span>
+          <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 16px; font-weight: 600; line-height: 22px; color: #ffffff">{{task.branch}}</span>
+        </span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 9999px; background: rgba(255,255,255,0.12); font-size: 12px; color: #ccd2e1">
+          <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="#ccd2e1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="font-family: 'JetBrains Mono', ui-monospace, monospace">main</span>’den ayrıldı
+        </span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 9999px; background: {{band.bg}}; font-size: 12px; font-weight: {{band.weight}}; color: {{band.fg}}">
+          <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="{{band.icon}}" fill="none" stroke="{{band.fg}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>{{band.text}}
+        </span>
+        <span style="flex-grow: 1"></span>
+        <span style="display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 6px; background: rgba(0,0,0,0.25); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #ffffff">git checkout {{task.branch}}</span>
+      </div>
+
+      <sc-if value="{{isCommit}}" hint-placeholder-val="{{ true }}">
+      <!-- Commit bilgisi + adım başlığı -->
+      <div style="padding: 16px 20px; border-bottom: 1px solid #dde1e8; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+          <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #8a92a3">Adım {{step.n}} / {{stepTotal}}</span>
+            <h1 id="cv-d-h" style="margin: 0; font-size: 24px; font-weight: 700; line-height: 32px">{{step.title}}</h1>
+          </div>
+          <div style="display: flex; gap: 8px">
+            <button class="cv-btn2" type="button" onClick="{{prev}}" disabled="{{atFirst}}" aria-label="Önceki adım" style="height: 36px; padding: 0 12px; border: 1px solid #dde1e8; border-radius: 8px; background: #ffffff; color: #001a4a; font: 600 13px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; opacity: {{prevOpacity}}">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="#001a4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>Önceki
+            </button>
+            <button class="cv-btn2" type="button" onClick="{{next}}" aria-label="Sonraki adım" style="height: 36px; padding: 0 12px; border: 1px solid #dde1e8; border-radius: 8px; background: #ffffff; color: #001a4a; font: 600 13px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 6px">
+              {{nextLabel}}<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="#001a4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 12px 14px; border-radius: 10px; background: #f7f8fa; border: 1px solid #dde1e8">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span aria-hidden="true" style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 9999px; background: #003087; display: flex; align-items: center; justify-content: center">
+              <svg width="22" height="22" viewBox="0 0 120 120"><path d="M 90.64 34.29 A 40 40 0 1 0 90.64 85.71" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="square"></path><circle cx="60" cy="60" r="9" fill="#ff5620"></circle><circle cx="102" cy="60" r="10" fill="none" stroke="#ff5620" stroke-width="6"></circle></svg>
+            </span>
+            <span style="display: flex; flex-direction: column">
+              <span style="display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; line-height: 20px">codevo
+                <span style="height: 18px; padding: 0 6px; border-radius: 4px; background: #e5eaf3; color: #003087; font-size: 10px; font-weight: 700; line-height: 18px; letter-spacing: .5px; text-transform: uppercase">Ajan</span>
+              </span>
+              <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; line-height: 16px; color: #4b5468">codevo@[ALAN-ADI]</span>
+            </span>
+          </div>
+          <div style="display: flex; flex-direction: column; font-size: 12px; line-height: 18px; color: #4b5468">
+            <span><span style="color: #8a92a3">Committer</span> <b style="color: #001a4a">codevo</b> · <span style="color: #8a92a3">Author</span> <b style="color: #001a4a">codevo</b></span>
+            <span><span style="color: #8a92a3">Tarih</span> {{step.date}}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; font-size: 12px; line-height: 18px; color: #4b5468">
+            <span><span style="color: #8a92a3">commit</span> <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #001a4a; font-weight: 600">{{step.hash}}</span></span>
+            <span><span style="color: #8a92a3">Görevi veren</span> {{task.requester}}</span>
+          </div>
+          <span style="flex-grow: 1"></span>
+          <span style="display: flex; align-items: center; gap: 10px; font-size: 13px">
+            <span>{{step.fileCount}} dosya</span>
+            <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 600; color: #0e8052">+{{step.adds}}</span>
+            <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 600; color: #c8102e">−{{step.dels}}</span>
+          </span>
+        </div>
+
+        <sc-if value="{{step.hasFiles}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+            <span style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #8a92a3; margin-right: 4px">Bu commit’te değişen dosyalar</span>
+            <sc-for list="{{files}}" as="f" hint-placeholder-count="2">
+              <a class="cv-chip" href="#{{f.anchor}}" style="display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid #dde1e8; background: #f7f8fa; text-decoration: none; color: #001a4a">
+                <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="#6680b5" stroke-width="2" stroke-linejoin="round"></path></svg>
+                <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px">{{f.path}}</span>
+                <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; color: #0e8052">+{{f.adds}}</span>
+                <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; color: #c8102e">−{{f.dels}}</span>
+              </a>
+            </sc-for>
+            <span style="flex-grow: 1"></span>
+            <button class="cv-btn2" type="button" onClick="{{toggleAll}}" style="height: 28px; padding: 0 10px; border: 1px solid #dde1e8; border-radius: 8px; background: #ffffff; color: #001a4a; font: 600 12px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer">{{toggleAllLabel}}</button>
+          </div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{step.failed}}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="margin: 16px 20px 0; padding: 12px 14px; border-radius: 8px; background: #fbe7ea; border: 1px solid #f0b8c1; display: flex; flex-direction: column; gap: 8px">
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #c8102e">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#c8102e"></circle><path d="M8 8l8 8M16 8l-8 8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path></svg>{{step.failTitle}}
+          </span>
+          <pre style="margin: 0; padding: 10px 12px; border-radius: 6px; background: #ffffff; border: 1px solid #f0b8c1; font: 400 12px/20px 'JetBrains Mono', ui-monospace, monospace; color: #001a4a; white-space: pre-wrap">{{step.log}}</pre>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{step.noChanges}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 64px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: #4b5468">
+          <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="#99a9cb" stroke-width="1.8"></circle><path d="M16.5 16.5L21 21" stroke="#99a9cb" stroke-width="1.8" stroke-linecap="round"></path></svg>
+          <span style="font-size: 14px; line-height: 22px">{{step.emptyText}}</span>
+        </div>
+      </sc-if>
+
+      <div style="padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+        <sc-for list="{{files}}" as="f" hint-placeholder-count="2">
+          <div id="{{f.anchor}}" class="cv-in" style="border: 1px solid #dde1e8; border-radius: 10px; overflow: hidden; scroll-margin-top: 80px">
+            <button class="cv-fhead" type="button" onClick="{{f.toggle}}" aria-expanded="{{f.expanded}}" style="width: 100%; font: inherit; color: inherit; cursor: pointer; border: none; border-bottom: 1px solid {{f.headBorder}}; background: #f7f8fa; padding: 10px 14px; display: flex; align-items: center; gap: 10px; text-align: left">
+              <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" style="transform: rotate({{f.rot}}); transition: transform .15s"><path d="M6 9l6 6 6-6" fill="none" stroke="#4b5468" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              <span style="height: 20px; min-width: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 9999px; background: #e5eaf3; color: #003087; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center">{{f.idx}}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="#6680b5" stroke-width="2" stroke-linejoin="round"></path><path d="M14 3v4h4" fill="none" stroke="#6680b5" stroke-width="2"></path></svg>
+              <span style="flex-grow: 1; min-width: 0; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{f.path}}</span>
+              <sc-if value="{{f.isNew}}" hint-placeholder-val="{{ false }}"><span style="height: 20px; padding: 0 8px; border-radius: 9999px; background: #e7f3ee; color: #0e8052; font-size: 11px; font-weight: 700; line-height: 20px">Yeni dosya</span></sc-if>
+              <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 600; color: #0e8052">+{{f.adds}}</span>
+              <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 600; color: #c8102e">−{{f.dels}}</span>
+            </button>
+            <sc-if value="{{f.open}}" hint-placeholder-val="{{ true }}">
+              <div class="cv-code" style="overflow-x: auto; background: #ffffff">
+                <div style="min-width: max-content; font: 400 13px/21px 'JetBrains Mono', ui-monospace, monospace">
+                  <sc-for list="{{f.lines}}" as="l" hint-placeholder-count="10">
+                    <div class="cv-line" style="display: flex; background: {{l.bg}}">
+                      <span style="width: 48px; flex-shrink: 0; padding-right: 8px; box-sizing: border-box; text-align: right; color: #8a92a3; background: {{l.gutter}}; user-select: none">{{l.oldNo}}</span>
+                      <span style="width: 48px; flex-shrink: 0; padding-right: 8px; box-sizing: border-box; text-align: right; color: #8a92a3; background: {{l.gutter}}; user-select: none; border-right: 1px solid #dde1e8">{{l.newNo}}</span>
+                      <span style="width: 24px; flex-shrink: 0; text-align: center; font-weight: 700; color: {{l.signColor}}; user-select: none">{{l.sign}}</span>
+                      <span style="white-space: pre; padding-right: 24px; color: {{l.fg}}">{{l.code}}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+      </sc-if>
+
+      <!-- SON AŞAMA: PUSHLA -->
+      <sc-if value="{{isPush}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 20px; display: flex; flex-direction: column; gap: 18px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+            <span style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 12px; background: #ffe5dc; display: flex; align-items: center; justify-content: center">
+              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6" fill="none" stroke="#ff5620" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path><path d="M4 20h16" stroke="#003087" stroke-width="2.4" stroke-linecap="round"></path></svg>
+            </span>
+            <div style="flex: 1 1 320px; display: flex; flex-direction: column">
+              <span style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #8a92a3">Son aşama</span>
+              <h1 id="cv-d-h" style="margin: 0; font-size: 24px; font-weight: 700; line-height: 32px">Pushla</h1>
+              <span style="font-size: 14px; line-height: 22px; color: #4b5468">{{commitCount}} commit uzak depodaki aynı isimli dala gönderilecek. Ana dala dokunulmaz.</span>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; background: #f7f8fa; border: 1px solid #dde1e8; font-size: 13px">
+            <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 600">{{task.branch}}</span>
+            <svg width="20" height="12" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6h28M23 1l5 5-5 5" fill="none" stroke="#ff5620" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 600">origin/{{task.branch}}</span>
+            <span style="flex-grow: 1"></span>
+            <span style="color: #4b5468">Uzak depo</span>
+            <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; padding: 2px 8px; border-radius: 6px; background: #ffffff; border: 1px solid #dde1e8">[REPO-URL]</span>
+          </div>
+
+          <sc-if value="{{taskFailed}}" hint-placeholder-val="{{ false }}">
+            <div role="alert" style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 10px; background: #fbe7ea; border: 1px solid #f0b8c1; font-size: 13px; line-height: 20px">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="10" fill="#c8102e"></circle><path d="M12 7v6" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path><circle cx="12" cy="16.5" r="1.3" fill="#ffffff"></circle></svg>
+              <span><b style="color: #c8102e">Bu görevde testler başarısız oldu.</b> Push etmeden önce başarısız adımı ve test çıktısını gözden geçirin.</span>
+            </div>
+          </sc-if>
+
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; align-items: center; gap: 12px">
+              <span style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #8a92a3">İnceleme durumu</span>
+              <span style="flex-grow: 1; height: 6px; border-radius: 9999px; background: #ebebee; overflow: hidden"><span style="display: block; height: 6px; width: {{reviewPct}}; background: {{reviewColor}}; border-radius: 9999px; transition: width .3s"></span></span>
+              <span style="font-size: 13px; font-weight: 600; color: {{reviewColor}}">{{reviewedCount}}/{{reviewTotal}} commit incelendi</span>
+            </div>
+            <div style="border: 1px solid #dde1e8; border-radius: 10px; overflow: hidden">
+              <sc-for list="{{reviewRows}}" as="r" hint-placeholder-count="4">
+                <div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid {{r.divider}}">
+                  <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #4b5468; width: 64px">{{r.hash}}</span>
+                  <span style="flex-grow: 1; min-width: 0; font-size: 13px; line-height: 20px">{{r.n}}. {{r.title}}</span>
+                  <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 600; color: #0e8052">+{{r.adds}}</span>
+                  <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 600; color: #c8102e">−{{r.dels}}</span>
+                  <span style="display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 9999px; background: {{r.badgeBg}}; color: {{r.badgeFg}}; font-size: 11px; font-weight: 700; white-space: nowrap">{{r.badge}}</span>
+                  <sc-if value="{{r.canReview}}" hint-placeholder-val="{{ false }}">
+                    <button class="cv-btn2" type="button" onClick="{{r.go}}" style="height: 28px; padding: 0 10px; border: 1px solid #dde1e8; border-radius: 8px; background: #ffffff; color: #003087; font: 600 12px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer">İncele</button>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <sc-if value="{{push.idle}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 4px">
+              <button class="cv-btn" type="button" onClick="{{openConfirm}}" aria-haspopup="dialog" style="height: 44px; padding: 0 20px; border: none; border-radius: 8px; background: #003087; color: #ffffff; font: 700 15px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 1px 2px rgba(0, 26, 74, 0.08)">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path><path d="M4 20h16" stroke="#ff5620" stroke-width="2.4" stroke-linecap="round"></path></svg>Pushla
+              </button>
+              <span style="font-size: 13px; line-height: 20px; color: #4b5468">Göndermeden önce kod değişikliklerini okuduğunuzu onaylamanız istenecek.</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{push.hasLog}}" hint-placeholder-val="{{ false }}">
+            <div class="cv-pop" role="status" style="border-radius: 12px; overflow: hidden; border: 1px solid {{push.border}}">
+              <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: {{push.headBg}}">
+                <span style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 9999px; background: {{push.iconBg}}; display: flex; align-items: center; justify-content: center">
+                  <sc-if value="{{push.running}}" hint-placeholder-val="{{ false }}"><svg class="cv-spin" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3"></circle><path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"></path></svg></sc-if>
+                  <sc-if value="{{push.ok}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+                  <sc-if value="{{push.err}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"></path></svg></sc-if>
+                </span>
+                <span style="flex-grow: 1; display: flex; flex-direction: column">
+                  <span style="font-size: 16px; font-weight: 700; line-height: 24px; color: {{push.titleFg}}">{{push.title}}</span>
+                  <span style="font-size: 13px; line-height: 20px; color: #4b5468">{{push.sub}}</span>
+                </span>
+                <sc-if value="{{push.err}}" hint-placeholder-val="{{ false }}">
+                  <button class="cv-btn2" type="button" onClick="{{openConfirm}}" style="height: 36px; padding: 0 14px; border: 1px solid #dde1e8; border-radius: 8px; background: #ffffff; color: #001a4a; font: 600 13px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer">Tekrar dene</button>
+                </sc-if>
+              </div>
+              <div style="background: #0c0f16; padding: 12px 16px; font: 400 12px/20px 'JetBrains Mono', ui-monospace, monospace; min-height: 60px">
+                <sc-for list="{{push.lines}}" as="pl" hint-placeholder-count="4">
+                  <div class="cv-logline" style="white-space: pre-wrap; color: {{pl.c}}">{{pl.t}}</div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </section>
+  </main>
+
+  <!-- Onay penceresi -->
+  <sc-if value="{{confirmOpen}}" hint-placeholder-val="{{ false }}">
+    <div class="cv-backdrop" onClick="{{closeConfirm}}" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 30; background: rgba(0, 26, 74, 0.45); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <section role="alertdialog" aria-modal="true" aria-labelledby="cv-cf-h" aria-describedby="cv-cf-d" class="cv-modal" onClick="{{stop}}" style="width: 100%; max-width: 520px; max-height: calc(100dvh - 32px); overflow-y: auto; box-sizing: border-box; background: #ffffff; border-radius: 16px; box-shadow: 0 24px 64px rgba(0, 26, 74, 0.28); padding: 28px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; align-items: flex-start; gap: 14px">
+          <span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; background: #fdf1de; display: flex; align-items: center; justify-content: center">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20z" fill="none" stroke="#b86e00" stroke-width="2" stroke-linejoin="round"></path><path d="M12 10v4" stroke="#b86e00" stroke-width="2.2" stroke-linecap="round"></path><circle cx="12" cy="17" r="1.2" fill="#b86e00"></circle></svg>
+          </span>
+          <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px">
+            <h2 id="cv-cf-h" style="margin: 0; font-size: 20px; font-weight: 700; line-height: 28px">Değişiklikleri iyice anladınız mı?</h2>
+            <p id="cv-cf-d" style="margin: 0; font-size: 14px; line-height: 22px; color: #4b5468">Lütfen kod değişikliklerini okumadan pushlamayın. Push edilen commit’ler uzak depoda ekibin göreceği hale gelir ve buradan geri alınamaz.</p>
+          </div>
+          <button class="cv-x" type="button" aria-label="Kapat" onClick="{{closeConfirm}}" style="width: 32px; height: 32px; flex-shrink: 0; border: none; border-radius: 8px; background: #f7f8fa; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#001a4a" stroke-width="2.2" stroke-linecap="round"></path></svg></button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 10px; background: #f7f8fa; border: 1px solid #dde1e8; font-size: 13px; line-height: 20px">
+          <span><span style="color: #4b5468">Dal</span> <b style="font-family: 'JetBrains Mono', ui-monospace, monospace">{{task.branch}}</b> → <b style="font-family: 'JetBrains Mono', ui-monospace, monospace">origin</b></span>
+          <span><span style="color: #4b5468">Gönderilecek</span> <b>{{commitCount}} commit</b> · <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #0e8052; font-weight: 600">+{{taskAdds}}</span> <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #c8102e; font-weight: 600">−{{taskDels}}</span></span>
+        </div>
+
+        <sc-if value="{{hasUnreviewed}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 10px; background: #fdf1de; border: 1px solid #f3d3a0; font-size: 13px; line-height: 20px">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="10" fill="#b86e00"></circle><path d="M12 7v6" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path><circle cx="12" cy="16.5" r="1.3" fill="#ffffff"></circle></svg>
+            <span><b>{{unreviewedCount}} commit’i henüz açmadınız:</b> {{unreviewedList}}</span>
+          </div>
+        </sc-if>
+
+        <label for="cv-ack" style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 10px; border: 1px solid {{ackBorder}}; background: {{ackBg}}; cursor: pointer; font-size: 14px; line-height: 22px">
+          <input id="cv-ack" type="checkbox" checked="{{ack}}" onChange="{{toggleAck}}" style="width: 18px; height: 18px; margin: 2px 0 0; accent-color: #003087; flex-shrink: 0">
+          <span>Tüm kod değişikliklerini okudum, anladım ve <b>{{task.branch}}</b> dalının uzak depoya gönderilmesini onaylıyorum.</span>
+        </label>
+
+        <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px">
+          <button class="cv-btn2" type="button" onClick="{{reviewFirst}}" style="height: 40px; padding: 0 14px; border: 1px solid #dde1e8; border-radius: 8px; background: #ffffff; color: #001a4a; font: 600 14px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer">Vazgeç, önce inceleyeyim</button>
+          <button class="cv-btn" type="button" onClick="{{doPush}}" disabled="{{ackMissing}}" style="height: 40px; padding: 0 16px; border: none; border-radius: 8px; background: {{confirmBg}}; color: #ffffff; font: 600 14px 'Nexa', 'Segoe UI', system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 8px">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>Evet, pushla
+          </button>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { t: 0, s: 1, closed: {}, visited: { '0-1': true }, push: {}, confirmOpen: false, ack: false };
+    this.timers = [];
+  }
+  componentWillUnmount() { this.timers.forEach((x) => clearTimeout(x)); }
+  go(t, i) {
+    const visited = Object.assign({}, this.state.visited);
+    visited[t + '-' + i] = true;
+    this.setState({ t: t, s: i, visited: visited });
+  }
+  runPush(t, task) {
+    const fail = task.status !== 'ok';
+    const b = task.branch;
+    const W = '#f3f5f9', G = '#34d399', R = '#f87171', M = '#7a8494';
+    const lines = fail ? [
+      { t: '$ git push origin ' + b, c: M },
+      { t: 'Enumerating objects: 11, done.', c: W },
+      { t: 'Writing objects: 100% (6/6), 1.02 KiB | 1.02 MiB/s, done.', c: W },
+      { t: 'remote: error: CI kontrolleri başarısız (2 test)', c: R },
+      { t: 'To [REPO-URL]', c: W },
+      { t: ' ! [remote rejected] ' + b + ' -> ' + b + ' (pre-receive hook declined)', c: R },
+      { t: "error: failed to push some refs to '[REPO-URL]'", c: R }
+    ] : [
+      { t: '$ git push origin ' + b, c: M },
+      { t: 'Enumerating objects: 23, done.', c: W },
+      { t: 'Counting objects: 100% (23/23), done.', c: W },
+      { t: 'Writing objects: 100% (14/14), 2.31 KiB | 2.31 MiB/s, done.', c: W },
+      { t: 'To [REPO-URL]', c: W },
+      { t: ' * [new branch]      ' + b + ' -> ' + b, c: G }
+    ];
+    const setPush = (p) => { const push = Object.assign({}, this.state.push); push[t] = p; this.setState({ push: push }); };
+    setPush({ status: 'running', lines: [] });
+    lines.forEach((ln, i) => {
+      this.timers.push(setTimeout(() => {
+        const curP = this.state.push[t] || { lines: [] };
+        setPush({ status: 'running', lines: curP.lines.concat([ln]) });
+      }, 350 + i * 420));
+    });
+    this.timers.push(setTimeout(() => {
+      const curP = this.state.push[t] || { lines: [] };
+      setPush({ status: fail ? 'err' : 'ok', lines: curP.lines, at: '25 Kas 2026 · 09:' + (10 + t) });
+    }, 350 + lines.length * 420 + 200));
+  }
+  renderVals() {
+    // Örnek veri: her satırın ilk karakteri ' ' (bağlam), '+' (eklenen), '-' (silinen), '@' (hunk başlığı)
+    const TASKS = [
+      { title: 'Oturum zaman aşımında yönlendirme (TFS #4821)', branch: 'codevo/2026-11-25-0100', day: '25 Kas 2026', start: 300, time: 'Bu gece · 01:00', requester: '[Ad Soyad]', status: 'ok', steps: [
+        { title: 'Bağlamı yükle: CODEVO.md ve ilgili dosyaları incele', hash: '3f1c9a2', files: [] },
+        { title: 'Oturum süresi kontrolünü düzelt', hash: '8b27d4e', files: [
+          { path: 'backend/app/auth/session.py', lines: [
+            '@@ -1,5 +1,6 @@',
+            ' from fastapi import HTTPException, Request',
+            '+from datetime import datetime',
+            ' from .store import store',
+            ' ',
+            ' ',
+            '@@ -18,9 +19,12 @@ def get_current_session(request: Request):',
+            '     token = request.cookies.get("session")',
+            '     if not token:',
+            '         raise HTTPException(status_code=401)',
+            '-    session = store.get(token)',
+            '-    return session',
+            '+    session = store.get(token)',
+            '+    if session is None or session.expires_at < datetime.utcnow():',
+            '+        store.delete(token)',
+            '+        raise HTTPException(status_code=401, detail="session_expired")',
+            '+    return session',
+            ' ',
+            ' ',
+            ' def refresh_session(token: str):'
+          ] },
+          { path: 'backend/app/auth/store.py', lines: [
+            '@@ -14,6 +14,9 @@ class SessionStore:',
+            '     def get(self, token):',
+            '         return self._data.get(token)',
+            ' ',
+            '+    def delete(self, token):',
+            '+        self._data.pop(token, None)',
+            '+',
+            '     def put(self, token, **fields):',
+            '         self._data[token] = Session(**fields)'
+          ] },
+          { path: 'backend/app/config.py', lines: [
+            '@@ -7,4 +7,4 @@ class Settings(BaseSettings):',
+            '     app_name: str = "codevo-demo"',
+            '-    session_ttl_minutes: int = 600',
+            '+    session_ttl_minutes: int = 60',
+            '     log_level: str = "INFO"'
+          ] }
+        ] },
+        { title: 'İstemcide 401 yanıtında giriş sayfasına yönlendir', hash: 'c41e07b', files: [
+          { path: 'frontend/src/api/client.js', lines: [
+            '@@ -9,8 +9,17 @@ const client = axios.create({',
+            '   withCredentials: true,',
+            ' });',
+            ' ',
+            '-export default client;',
+            '+client.interceptors.response.use(',
+            '+  (res) => res,',
+            '+  (err) => {',
+            '+    if (err.response?.status === 401) {',
+            '+      window.location.assign("/login?reason=expired");',
+            '+    }',
+            '+    return Promise.reject(err);',
+            '+  }',
+            '+);',
+            '+',
+            '+export default client;'
+          ] },
+          { path: 'frontend/src/pages/Login.jsx', lines: [
+            '@@ -12,7 +12,12 @@ export default function Login() {',
+            '   const [user, setUser] = useState("");',
+            '+  const expired = new URLSearchParams(location.search).get("reason") === "expired";',
+            ' ',
+            '   return (',
+            '     <form onSubmit={submit}>',
+            '+      {expired && (',
+            '+        <p className="form-error">Oturumunuzun süresi doldu, tekrar giriş yapın.</p>',
+            '+      )}',
+            '       <label htmlFor="user">Kullanıcı adı</label>'
+          ] }
+        ] },
+        { title: 'Birim testlerini yaz', hash: 'e9a5310', files: [
+          { path: 'backend/tests/test_session.py', isNew: true, lines: [
+            '@@ -0,0 +1,13 @@',
+            '+from datetime import datetime, timedelta',
+            '+import pytest',
+            '+from fastapi import HTTPException',
+            '+from app.auth.session import get_current_session',
+            '+',
+            '+',
+            '+def test_expired_session_returns_401(fake_request, store):',
+            '+    store.put("t1", expires_at=datetime.utcnow() - timedelta(minutes=1))',
+            '+    req = fake_request(cookies={"session": "t1"})',
+            '+    with pytest.raises(HTTPException) as exc:',
+            '+        get_current_session(req)',
+            '+    assert exc.value.detail == "session_expired"',
+            '+    assert store.get("t1") is None'
+          ] },
+          { path: 'backend/tests/conftest.py', lines: [
+            '@@ -1,4 +1,10 @@',
+            ' import pytest',
+            '+from app.auth.store import SessionStore',
+            ' ',
+            ' ',
+            '+@pytest.fixture',
+            '+def store():',
+            '+    return SessionStore()',
+            '+',
+            '+',
+            ' @pytest.fixture'
+          ] }
+        ] },
+        { title: 'Değişiklikleri özetle, Görev Raporu’na ekle', hash: '1d0b6fe', files: [
+          { path: 'docs/CHANGELOG.md', lines: [
+            '@@ -1,4 +1,8 @@',
+            ' # Değişiklik günlüğü',
+            ' ',
+            '+## [Yayınlanmadı]',
+            '+- Süresi dolan oturumlar artık 401 `session_expired` döndürüyor.',
+            '+- İstemci 401 yanıtında giriş sayfasına yönlendiriyor.',
+            '+',
+            ' ## 1.4.0',
+            ' - Rapor ekranı yenilendi.'
+          ] }
+        ] }
+      ] },
+      { title: 'Rapor servisine sayfalama ekle (TFS #4790)', branch: 'codevo/2026-11-24-0215', day: '24 Kas 2026', start: 375, time: 'Dün · 02:15', requester: 'Otonom gece modu', status: 'ok', steps: [
+        { title: 'Liste uç noktasına sayfalama parametreleri ekle', hash: '5aa0c13', files: [
+          { path: 'backend/app/routers/reports.py', lines: [
+            '@@ -22,7 +22,12 @@ router = APIRouter(prefix="/reports")',
+            ' @router.get("/")',
+            '-def list_reports(db: Session = Depends(get_db)):',
+            '-    return db.query(Report).all()',
+            '+def list_reports(',
+            '+    page: Pagination = Depends(),',
+            '+    db: Session = Depends(get_db),',
+            '+):',
+            '+    q = db.query(Report).order_by(Report.created_at.desc())',
+            '+    return paginate(q, page.page, page.size)',
+            ' ',
+            ' ',
+            ' @router.get("/{report_id}")'
+          ] },
+          { path: 'backend/app/utils/paginate.py', isNew: true, lines: [
+            '@@ -0,0 +1,7 @@',
+            '+def paginate(query, page: int, size: int):',
+            '+    total = query.count()',
+            '+    items = query.offset((page - 1) * size).limit(size).all()',
+            '+    return {',
+            '+        "items": items, "page": page, "size": size,',
+            '+        "total": total,',
+            '+    }'
+          ] }
+        ] },
+        { title: 'Sorgu parametrelerini doğrula', hash: '0e7f2b9', files: [
+          { path: 'backend/app/schemas/pagination.py', isNew: true, lines: [
+            '@@ -0,0 +1,6 @@',
+            '+from pydantic import BaseModel, Field',
+            '+',
+            '+',
+            '+class Pagination(BaseModel):',
+            '+    page: int = Field(1, ge=1)',
+            '+    size: int = Field(20, ge=1, le=100)'
+          ] }
+        ] },
+        { title: 'API dokümantasyonunu güncelle', hash: 'b3d81e4', files: [
+          { path: 'docs/api/reports.md', lines: [
+            '@@ -5,4 +5,7 @@',
+            ' ## GET /reports',
+            '-Tüm raporları döndürür.',
+            '+Raporları sayfalı döndürür.',
+            '+',
+            '+- `page` (varsayılan 1)',
+            '+- `size` (varsayılan 20, en fazla 100)'
+          ] }
+        ] }
+      ] },
+      { title: 'Bağımlılık güvenlik güncellemesi (Security ajanı)', branch: 'codevo/2026-11-23-2330', day: '23 Kas 2026', start: 210, time: 'Pzt · 23:30', requester: 'Security ajanı', status: 'fail', steps: [
+        { title: 'Bağımlılık sürümlerini yükselt', hash: '7c2e5d0', files: [
+          { path: 'backend/requirements.txt', lines: [
+            '@@ -3,6 +3,6 @@',
+            ' fastapi==0.110.0',
+            '-pydantic==1.10.13',
+            '-requests==2.28.1',
+            '+pydantic==2.6.4',
+            '+requests==2.31.0',
+            ' uvicorn==0.29.0'
+          ] },
+          { path: 'backend/requirements-dev.txt', lines: [
+            '@@ -1,3 +1,3 @@',
+            '-pytest==7.2.0',
+            '+pytest==8.1.1',
+            ' httpx==0.27.0'
+          ] }
+        ] },
+        { title: 'Kırılan çağrıları yeni sürüme uyarla', hash: 'a91f4c7', files: [
+          { path: 'backend/app/schemas/report.py', lines: [
+            '@@ -10,6 +10,6 @@ class Report(BaseModel):',
+            '     title: str',
+            '     created_at: datetime',
+            ' ',
+            '-    class Config:',
+            '-        orm_mode = True',
+            '+    model_config = ConfigDict(from_attributes=True)'
+          ] },
+          { path: 'backend/app/schemas/user.py', lines: [
+            '@@ -8,5 +8,4 @@ class User(BaseModel):',
+            '     email: str',
+            ' ',
+            '-    class Config:',
+            '-        orm_mode = True',
+            '+    model_config = ConfigDict(from_attributes=True)'
+          ] }
+        ] },
+        { title: 'Testleri çalıştır ve sonuçları doğrula', hash: '—', failed: true, failTitle: '2 test başarısız oldu, adım durduruldu',
+          log: 'FAILED tests/test_reports.py::test_export_csv - AttributeError: \'Report\' object has no attribute \'dict\'\nFAILED tests/test_reports.py::test_export_pdf - AttributeError: \'Report\' object has no attribute \'dict\'\n2 failed, 41 passed in 6.12s', files: [] }
+      ] }
+    ];
+
+    const s = this.state;
+    const task = TASKS[s.t];
+    const nSteps = task.steps.length;
+    const stepIdx = Math.min(s.s, nSteps);          // nSteps = Pushla aşaması
+    const isPush = stepIdx === nSteps;
+    const curIdx = Math.min(stepIdx, nSteps - 1);
+    const pad = (n) => (n < 10 ? '0' : '') + n;
+    const clock = (mins) => { const x = ((20 * 60 + mins) % 1440 + 1440) % 1440; return pad(Math.floor(x / 60)) + ':' + pad(x % 60); };
+    const stepTime = (tk, i) => clock(tk.start + i * 7 + 2);
+
+    const countFile = (f) => {
+      let a = 0, d = 0;
+      f.lines.forEach((l) => { if (l[0] === '+') a++; else if (l[0] === '-') d++; });
+      return { a: a, d: d };
+    };
+    const countStep = (st) => st.files.reduce((acc, f) => { const c = countFile(f); return { a: acc.a + c.a, d: acc.d + c.d }; }, { a: 0, d: 0 });
+    const firstWithFiles = (tk) => { const i = tk.steps.findIndex((x) => x.files.length); return i < 0 ? 0 : i; };
+
+    const okCount = TASKS.filter((x) => x.status === 'ok').length;
+    const tasks = TASKS.map((tk, i) => {
+      const sel = i === s.t;
+      const tot = tk.steps.reduce((acc, st) => { const c = countStep(st); return { a: acc.a + c.a, d: acc.d + c.d }; }, { a: 0, d: 0 });
+      const ok = tk.status === 'ok';
+      const p = s.push[i];
+      return {
+        title: tk.title, time: tk.time, stepCount: tk.steps.length, adds: tot.a, dels: tot.d,
+        ok: ok, failed: !ok, dot: ok ? '#0e8052' : '#c8102e',
+        pushed: !!(p && p.status === 'ok'),
+        bg: sel ? '#e5eaf3' : 'transparent', line: sel ? '#003087' : 'transparent',
+        fg: sel ? '#003087' : '#001a4a',
+        selected: sel ? 'true' : 'false',
+        pick: () => this.go(i, firstWithFiles(tk))
+      };
+    });
+
+    const steps = task.steps.map((st, i) => {
+      const c = countStep(st);
+      const cur = i === stepIdx;
+      const failed = !!st.failed;
+      return {
+        n: i + 1, title: st.title, hash: st.hash, adds: c.a, dels: c.d, fileCount: st.files.length,
+        notFirst: i > 0, link: failed ? '#f0b8c1' : '#ccd2e1',
+        hasChanges: st.files.length > 0,
+        ok: !failed, failed: failed,
+        numBg: failed ? '#c8102e' : cur ? '#ffffff' : '#e5eaf3',
+        numFg: failed ? '#ffffff' : '#003087',
+        bg: cur ? '#003087' : '#ffffff', border: cur ? '#003087' : (failed ? '#f0b8c1' : '#dde1e8'),
+        shadow: cur ? '0 6px 16px rgba(0,48,135,.22)' : 'none',
+        fg: cur ? '#ffffff' : '#001a4a', sub: cur ? '#ccd2e1' : '#4b5468',
+        addFg: cur ? '#7ee2b8' : '#0e8052', delFg: cur ? '#ffb4bf' : '#c8102e',
+        selected: cur ? 'true' : 'false',
+        pick: () => this.go(s.t, i)
+      };
+    });
+
+    // Push durumu
+    const p = s.push[s.t] || { status: 'idle', lines: [] };
+    const UP = 'M12 19V5M5 12l7-7 7 7', CHECK = 'M5 12.5l4.5 4.5L19 7.5', XX = 'M6 6l12 12M18 6L6 18', SPIN = 'M21 12a9 9 0 0 0-9-9';
+    const PT = {
+      idle:    { label: 'Pushla', sublabel: 'Son aşama', icon: UP, iconBg: '#ff5620', iconFg: '#ffffff' },
+      running: { label: 'Gönderiliyor…', sublabel: 'git push', icon: SPIN, iconBg: '#003087', iconFg: '#ffffff', spin: true },
+      ok:      { label: 'Push edildi', sublabel: 'origin’de', icon: CHECK, iconBg: '#0e8052', iconFg: '#ffffff' },
+      err:     { label: 'Push hatası', sublabel: 'Tekrar deneyin', icon: XX, iconBg: '#c8102e', iconFg: '#ffffff' }
+    }[p.status];
+    const pushTab = {
+      label: PT.label, sublabel: PT.sublabel, iconPath: PT.icon, iconBg: PT.iconBg, iconFg: PT.iconFg, iconClass: PT.spin ? 'cv-spin' : '',
+      selected: isPush ? 'true' : 'false',
+      bg: isPush ? '#003087' : (p.status === 'ok' ? '#e7f3ee' : p.status === 'err' ? '#fbe7ea' : '#fff3ee'),
+      border: isPush ? '#003087' : (p.status === 'ok' ? '#0e8052' : p.status === 'err' ? '#c8102e' : '#ff5620'),
+      borderStyle: p.status === 'idle' && !isPush ? 'dashed' : 'solid',
+      shadow: isPush ? '0 6px 16px rgba(0,48,135,.22)' : 'none',
+      fg: isPush ? '#ffffff' : '#001a4a', sub: isPush ? '#ccd2e1' : '#4b5468',
+      link: p.status === 'ok' ? '#0e8052' : '#ffb59c'
+    };
+    const band = p.status === 'ok'
+      ? { text: 'Push edildi · origin/' + task.branch, icon: CHECK, bg: '#0e8052', fg: '#ffffff', weight: '700' }
+      : p.status === 'err'
+        ? { text: 'Push başarısız · uzak depo reddetti', icon: XX, bg: '#c8102e', fg: '#ffffff', weight: '700' }
+        : p.status === 'running'
+          ? { text: 'Gönderiliyor…', icon: UP, bg: 'rgba(255,255,255,0.12)', fg: '#ccd2e1', weight: '500' }
+          : { text: 'Push edilmedi · ana dala dokunulmadı', icon: 'M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3', bg: 'rgba(255,255,255,0.12)', fg: '#ccd2e1', weight: '500' };
+
+    // İnceleme
+    const commitSteps = task.steps.map((st, i) => ({ st: st, i: i })).filter((x) => x.st.files.length > 0);
+    const isVisited = (i) => !!s.visited[s.t + '-' + i];
+    const reviewedCount = commitSteps.filter((x) => isVisited(x.i)).length;
+    const reviewTotal = commitSteps.length;
+    const unreviewed = commitSteps.filter((x) => !isVisited(x.i));
+    const reviewRows = task.steps.map((st, i) => {
+      const c = countStep(st);
+      const has = st.files.length > 0;
+      const seen = isVisited(i);
+      const failed = !!st.failed;
+      return {
+        n: i + 1, title: st.title, hash: st.hash, adds: c.a, dels: c.d, divider: i === 0 ? 'transparent' : '#dde1e8',
+        badge: failed ? '✕ Başarısız' : !has ? 'Değişiklik yok' : seen ? '✓ İncelendi' : '! İncelenmedi',
+        badgeBg: failed ? '#fbe7ea' : !has ? '#f7f8fa' : seen ? '#e7f3ee' : '#fdf1de',
+        badgeFg: failed ? '#c8102e' : !has ? '#4b5468' : seen ? '#0e8052' : '#b86e00',
+        canReview: has && !seen,
+        go: () => this.go(s.t, i)
+      };
+    });
+    const taskTot = task.steps.reduce((acc, st) => { const c = countStep(st); return { a: acc.a + c.a, d: acc.d + c.d }; }, { a: 0, d: 0 });
+
+    const cur = task.steps[curIdx];
+    const cc = countStep(cur);
+    const keyOf = (fi) => s.t + '-' + curIdx + '-' + fi;
+    const anyOpen = cur.files.some((f, fi) => !s.closed[keyOf(fi)]);
+    const files = isPush ? [] : cur.files.map((f, fi) => {
+      const key = keyOf(fi);
+      const open = !s.closed[key];
+      const c = countFile(f);
+      let o = 0, n = 0;
+      const lines = f.lines.map((raw) => {
+        const k = raw[0];
+        if (k === '@') {
+          const m = /-(\d+)(?:,\d+)? \+(\d+)/.exec(raw);
+          if (m) { o = parseInt(m[1], 10); n = parseInt(m[2], 10); }
+          return { bg: '#e5eaf3', gutter: '#dbe2ef', sign: '', signColor: '#4b5468', oldNo: '…', newNo: '…', code: raw, fg: '#4b5468' };
+        }
+        const code = raw.slice(1);
+        if (k === '+') { const r = { bg: 'rgba(14,128,82,0.10)', gutter: 'rgba(14,128,82,0.18)', sign: '+', signColor: '#0e8052', oldNo: '', newNo: n, code: code, fg: '#001a4a' }; n++; return r; }
+        if (k === '-') { const r = { bg: 'rgba(200,16,46,0.08)', gutter: 'rgba(200,16,46,0.16)', sign: '−', signColor: '#c8102e', oldNo: o, newNo: '', code: code, fg: '#001a4a' }; o++; return r; }
+        const r = { bg: '#ffffff', gutter: '#f7f8fa', sign: '', signColor: '#8a92a3', oldNo: o, newNo: n, code: code, fg: '#4b5468' }; o++; n++; return r;
+      });
+      return {
+        idx: fi + 1, anchor: 'f-' + key,
+        path: f.path, isNew: !!f.isNew, adds: c.a, dels: c.d, lines: lines,
+        open: open, expanded: open ? 'true' : 'false', rot: open ? '0deg' : '-90deg', headBorder: open ? '#dde1e8' : 'transparent',
+        toggle: () => { const closed = Object.assign({}, this.state.closed); closed[key] = open; this.setState({ closed: closed }); }
+      };
+    });
+
+    const PH = {
+      running: { title: 'Gönderiliyor…', sub: task.branch + ' → origin', headBg: '#e5eaf3', iconBg: '#003087', titleFg: '#003087', border: '#99a9cb' },
+      ok:      { title: 'Push edildi', sub: 'origin/' + task.branch + ' · ' + (p.at || '') + ' · codevo', headBg: '#e7f3ee', iconBg: '#0e8052', titleFg: '#0e8052', border: '#9fd3bb' },
+      err:     { title: 'Push başarısız', sub: 'Uzak depo değişiklikleri reddetti. Ayrıntılar aşağıda.', headBg: '#fbe7ea', iconBg: '#c8102e', titleFg: '#c8102e', border: '#f0b8c1' },
+      idle:    { title: '', sub: '', headBg: '#ffffff', iconBg: '#ffffff', titleFg: '#001a4a', border: '#dde1e8' }
+    }[p.status];
+
+    const lastIdx = nSteps; // Pushla dahil
+    return {
+      tasks: tasks,
+      okCount: okCount,
+      failCount: TASKS.length - okCount,
+      task: { branch: task.branch, requester: task.requester },
+      taskFailed: task.status !== 'ok',
+      steps: steps,
+      stepTotal: nSteps,
+      isPush: isPush,
+      isCommit: !isPush,
+      pushTab: pushTab,
+      band: band,
+      step: {
+        n: curIdx + 1, title: cur.title, hash: cur.hash, fileCount: cur.files.length, adds: cc.a, dels: cc.d,
+        date: task.day + ' · ' + stepTime(task, curIdx),
+        hasFiles: cur.files.length > 0,
+        failed: !!cur.failed, failTitle: cur.failTitle || '', log: cur.log || '',
+        noChanges: cur.files.length === 0 && !cur.failed,
+        emptyText: 'Bu adımda kod değişikliği yok; ajan yalnızca kodu inceledi.'
+      },
+      files: files,
+      trackX: '-' + (stepIdx * 256 + 118) + 'px',
+      toggleAllLabel: anyOpen ? 'Tümünü daralt' : 'Tümünü genişlet',
+      toggleAll: () => {
+        const closed = Object.assign({}, this.state.closed);
+        cur.files.forEach((f, fi) => { closed[keyOf(fi)] = anyOpen; });
+        this.setState({ closed: closed });
+      },
+      atFirst: stepIdx === 0, atLast: stepIdx === lastIdx,
+      prevOpacity: stepIdx === 0 ? '0.45' : '1', nextOpacity: stepIdx === lastIdx ? '0.45' : '1',
+      nextLabel: stepIdx === nSteps - 1 ? 'Pushla aşaması' : 'Sonraki',
+      prev: () => this.go(s.t, Math.max(0, stepIdx - 1)),
+      next: () => this.go(s.t, Math.min(lastIdx, stepIdx + 1)),
+      goPush: () => this.go(s.t, nSteps),
+
+      commitCount: reviewTotal,
+      taskAdds: taskTot.a, taskDels: taskTot.d,
+      reviewRows: reviewRows,
+      reviewedCount: reviewedCount, reviewTotal: reviewTotal,
+      reviewPct: (reviewTotal ? Math.round(reviewedCount / reviewTotal * 100) : 100) + '%',
+      reviewColor: reviewedCount === reviewTotal ? '#0e8052' : '#b86e00',
+      hasUnreviewed: unreviewed.length > 0,
+      unreviewedCount: unreviewed.length,
+      unreviewedList: unreviewed.map((x) => (x.i + 1) + '. ' + x.st.title).join(' · '),
+
+      push: Object.assign({
+        idle: p.status === 'idle', running: p.status === 'running', ok: p.status === 'ok', err: p.status === 'err',
+        hasLog: p.status !== 'idle', lines: p.lines
+      }, PH),
+
+      confirmOpen: s.confirmOpen,
+      ack: s.ack,
+      ackMissing: !s.ack,
+      ackBg: s.ack ? '#e5eaf3' : '#ffffff', ackBorder: s.ack ? '#003087' : '#dde1e8',
+      confirmBg: s.ack ? '#003087' : '#99a9cb',
+      openConfirm: () => this.setState({ confirmOpen: true, ack: false }),
+      closeConfirm: () => this.setState({ confirmOpen: false }),
+      stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
+      toggleAck: () => this.setState({ ack: !this.state.ack }),
+      reviewFirst: () => {
+        this.setState({ confirmOpen: false });
+        if (unreviewed.length) this.go(s.t, unreviewed[0].i);
+      },
+      doPush: () => {
+        if (!this.state.ack) return;
+        this.setState({ confirmOpen: false });
+        this.runPush(s.t, task);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

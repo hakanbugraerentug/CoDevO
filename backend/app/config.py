@@ -26,5 +26,33 @@ class Settings(BaseSettings):
     mongo_port: int
     mongo_db_name: str
 
+    # Proje klasörlerinin kökü. Her proje <workspaces_dir>/<proje_id>/ altında kendi
+    # klasörünü alır (repo klonu, MCP ayarı, skill'ler). Mutlak yol yazılmalı; göreli bir yol
+    # uvicorn'un başlatıldığı klasöre göre çözülür.
+    workspaces_dir: Path
+
+    # Şirketin Codebeamer API adresi, ör. https://codebeamer.sirket.com/cb/api.
+    # Bütün projeler aynı sunucuyu kullanır; projede yalnızca kullanıcı adı ve şifre tutulur.
+    # Codebeamer MCP'sine CB_URL olarak verilir.
+    codebeamer_url: str
+
+    # Görevlendir'deki gece saatlerinin saat dilimi (IANA adı, ör. Europe/Istanbul). Kullanıcının
+    # seçtiği "01:00" bu saat dilimine göre gerçek bir zamana çevrilir (app/processes/night.py).
+    timezone: str
+
+    # Görevi alt görevlere bölen Claude Code'un yolu (app/processes/splitter.py). Mutlak yol
+    # yazılmalı; uvicorn'un PATH'i ~/.local/bin'i içermeyebilir.
+    claude_bin: str
+
+    # Bölme bu kadar saniyede bitmezse claude -p durdurulur; görev adımsız kuyruğa girer.
+    claude_split_timeout_seconds: int
+
+    # Gece yoğunluğu (app/processes/night_load.py): aynı anda kaç görev çalışabilir. Bir saatin
+    # kapasitesi 60 × bu sayı dakikadır.
+    agent_parallel_runs: int
+
+    # Adımları henüz belli olmayan (bölünmemiş) bir görevin tahmini süresi, dakika.
+    default_task_minutes: int
+
 
 settings = Settings()

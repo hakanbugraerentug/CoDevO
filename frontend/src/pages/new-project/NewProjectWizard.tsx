@@ -176,12 +176,12 @@ export default function NewProjectWizard({ origin, username, onClose, onCreated 
       modules[question.id] = choice
     }
 
-    // GEÇİCİ: PAT (tfsPat) ankette soruluyor ama gönderilmiyor; POST /api/projects entegrasyon
-    // bilgisi almıyor (backend/app/projects/router.py). Entegrasyon endpoint'i gelince gönderilecek.
+    // PAT ile backend repoyu klonlar; repo adresi TFS biçimindeyse TFS entegrasyonu da bununla kurulur.
     const request: ProjectCreateRequest = {
       title: name.trim(),
       git_repo_name: repoName,
       git_url: gitUrl.trim(),
+      pat: tfsPat.trim(),
       modules,
     }
 

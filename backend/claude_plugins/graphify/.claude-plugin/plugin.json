@@ -1,0 +1,5 @@
+{
+  "name": "codevo-graphify",
+  "description": "CoDevO: Claude'un repodaki graphify kod grafiğini kullanmasını sağlayan kural ve hook'lar.",
+  "version": "1.0.0"
+}

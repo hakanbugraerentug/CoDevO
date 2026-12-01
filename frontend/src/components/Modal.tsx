@@ -6,8 +6,11 @@ type ModalProps = {
   labelledBy: string
   /** Esc'ye ya da bulanık arka plana basılınca çağrılır. Pencereyi kapatmak (çizmemek) sayfanın işi. */
   onClose: () => void
-  /** md: en fazla 760px, satırlar arası 16px. lg: en fazla 1080px, 20px. Varsayılan md. */
-  size?: 'md' | 'lg'
+  /**
+   * sm: en fazla 520px, satırlar arası 16px. md: en fazla 760px, 16px. lg: en fazla 1080px, 20px.
+   * Varsayılan md.
+   */
+  size?: 'sm' | 'md' | 'lg'
   children: ReactNode
 }
 

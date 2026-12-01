@@ -1,0 +1,131 @@
+/* Bitmiş Görevler sayfasının genel düzeni. Değerler Bitmiş Görevler tasarımından (BitmisGorevler.dc.html). */
+
+/*
+ * Bu sayfadaki bileşenlerin ortak kullandığı, tokens.css'te karşılığı olmayan tasarım değerleri.
+ * Değişkenler sayfanın içindeki her elemana (onay penceresi dahil) miras geçer.
+ */
+.cv-completed-page {
+  /* Kod, hash ve dal adları için yazı tipi. */
+  --completed-mono: 'JetBrains Mono', ui-monospace, monospace;
+  /* Durum renklerinin açık zeminleri ve kenarlıkları. */
+  --completed-success-subtle: #e7f3ee;
+  --completed-danger-subtle: #fbe7ea;
+  --completed-danger-border: #f0b8c1;
+  --completed-warning-subtle: #fdf1de;
+  --completed-warning-border: #f3d3a0;
+  /* Seçili adım kartının lacivert gölgesi. */
+  --completed-selected-shadow: 0 6px 16px rgba(0, 48, 135, 0.22);
+
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+
+/* İçerik tam genişlikte; kartın etrafında boşluk. */
+.cv-completed-main {
+  flex-grow: 1;
+  width: 100%;
+  padding: 20px 24px 32px;
+}
+
+/* overflow: hidden → lacivert dal bandı kartın yuvarlak köşelerinden taşmasın. */
+.cv-completed-card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--canvas);
+  box-shadow: var(--shadow-xs);
+  animation: cv-completed-in 0.25s ease-out both;
+}
+
+/* ---- Üst bardaki durum hapları ("2 tamamlandı", "1 başarısız") ---- */
+
+.cv-completed-pill {
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--canvas);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cv-completed-pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+
+.cv-completed-pill-dot-ok {
+  background: var(--success);
+}
+
+.cv-completed-pill-dot-fail {
+  background: var(--danger);
+}
+
+/* Dar ekranda üst bara sığmıyorlar; aynı bilgi görev sekmelerindeki ikonlarda da var. */
+@media (width <= 720px) {
+  .cv-completed-pill {
+    display: none;
+  }
+}
+
+/* ---- Sayfanın her yerinde kullanılan küçük parçalar ---- */
+
+/* "+12" (eklenen) ve "−3" (silinen) satır sayıları. Yazı boyutu bulunduğu yerden gelir. */
+.cv-completed-adds,
+.cv-completed-dels {
+  font-family: var(--completed-mono);
+  font-weight: 600;
+}
+
+.cv-completed-adds {
+  color: var(--success);
+}
+
+.cv-completed-dels {
+  color: var(--danger);
+}
+
+/* Dönen ikon (push gönderilirken). */
+.cv-completed-spin {
+  transform-origin: 50% 50%;
+  animation: cv-completed-rotate 0.9s linear infinite;
+}
+
+/* ---- Animasyonlar ---- */
+
+/* 6px aşağıdan saydam başlayıp yerine oturur. */
+@keyframes cv-completed-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Hafif küçük ve saydam başlayıp biraz büyüyerek yerine oturur (push log'u). */
+@keyframes cv-completed-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes cv-completed-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* İşletim sisteminde "hareketi azalt" açıksa giriş animasyonu yok. Dönen ikon durumu anlattığı için kalır. */
+@media (prefers-reduced-motion: reduce) {
+  .cv-completed-card {
+    animation: none;
+  }
+}

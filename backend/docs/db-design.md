@@ -3,8 +3,7 @@
 MongoDB üzerindeki collection'ların yapısı ve bu yapının arkasındaki kararlar.
 Bağlantı ayarları `backend/.env`'den gelir (veritabanı: `MONGO_DB_NAME`, şu an `codevo`).
 
-Durum: `projects`, `project_modules` ve `notifications` kararlaştırıldı. `processes` için
-yalnızca projeyle ilişkisi belli; iç yapısı sonra tasarlanacak.
+Durum: `projects`, `project_modules`, `notifications` ve `processes` kararlaştırıldı.
 
 ---
 
@@ -66,6 +65,7 @@ küçük tutulur. Modüllerin kendi verileri burada **değil**, `project_modules
 | `modules` | object | Her modül id'si için `{ enabled: bool }`. 7 modülün hepsi her zaman bulunur. Oluşturulurken anketten türetilir. |
 | `tfs` | object | TFS entegrasyonu (aşağıda). |
 | `codebeamer` | object | Codebeamer entegrasyonu (aşağıda). |
+| `night_mode` | object | Otonom gece modu: `{ enabled: bool }`. İlk ayarlanana kadar dokümanda yoktur; yoksa açık sayılır (bkz. "Otonom gece modu nasıl ayarlanır"). |
 | `created_at` | datetime | Proje oluşturulma zamanı. |
 | `created_by` | str | Projeyi oluşturan kullanıcı adı (isteğin `Authorization` başlığından). |
 | `updated_at` | datetime | Proje bilgisinin son değiştiği zaman. |
@@ -83,25 +83,35 @@ Her iki entegrasyonda da bağlantı durumu üç değerli bir `status` alanıyla 
 
 `checked_at`, bağlantının en son kontrol edildiği zamandır; hiç kontrol edilmediyse `null`.
 
-Proje oluşturulurken entegrasyon bilgisi alınmaz: ikisi de `status: "off"` ile başlar ve diğer
-bütün alanları `null` olur. TFS ayarları `PUT /api/projects/{id}/tfs` ile girilir (bkz. "TFS nasıl
-ayarlanır"); Codebeamer'ın endpoint'i henüz yok.
+TFS, proje oluşturulurken anketteki repo adresinden ve PAT'ten kurulur (bkz. "Proje nasıl
+oluşturulur"); sonradan `PUT /api/projects/{id}/tfs` ile değiştirilebilir. Codebeamer `status: "off"`
+ile başlar; kullanıcı adı ve şifre `PUT /api/projects/{id}/codebeamer` ile girilir. Codebeamer
+sunucusunun adresi projede tutulmaz: bütün projeler `.env`'deki `CODEBEAMER_URL`'yi kullanır.
+
+Bu iki entegrasyonun bilgileri, projenin Claude'u için MCP ayarına da yazılır
+(`<proje klasörü>/claude/mcp.json`, bkz. `backend/docs/workspace.md`).
 
 `tfs` alanlarının anlamı:
 - `url`: TFS / Azure DevOps **proje** adresi, ör. `https://dev.azure.com/herentug0208/MyChess` ya da
   `https://tfs02.aselsan.com.tr/tfs/<koleksiyon>/<proje>`. Repo adresi değildir; repo adresi `git_url`'dedir.
 - `title`: Proje adı (`MyChess`). Kullanıcıdan alınmaz, `url`'in son parçasından çıkarılır. MCP
-  ayarında `AZURE_DEVOPS_DEFAULT_PROJECT` olarak kullanılacak.
-- `pat`: Personal Access Token.
+  ayarında `AZURE_DEVOPS_DEFAULT_PROJECT` olarak kullanılır.
+- `pat`: Personal Access Token. Repoya erişim (klon) de bununla yapılır. Repo adresi TFS biçiminde
+  değilse `url` ve `title` `null`, `status` `off` kalır ama `pat` yine saklanır.
 
 | `tfs` alanı | Tip | | `codebeamer` alanı | Tip |
 |---|---|---|---|---|
 | `status` | "ok" \| "off" \| "err" | | `status` | "ok" \| "off" \| "err" |
 | `url` | str \| null | | `username` | str \| null |
 | `title` | str \| null | | `password` | str \| null |
-| `pat` | str \| null | | `project_id` | str \| null |
-| `checked_at` | datetime \| null | | `tracker_id` | str \| null |
+| `pat` | str \| null | | `project_id` | int \| null |
+| `checked_at` | datetime \| null | | `tracker_ids` | list[int] |
 | | | | `checked_at` | datetime \| null |
+
+`codebeamer.project_id` ve `tracker_ids`: Görevlendir'deki codeBeamer önerilerinin okunacağı
+codeBeamer projesi ve tracker'ları (ör. SGÖ, STT, YGÖ). Oluşturulurken `null` / `[]`; `PUT
+/api/projects/{id}/codebeamer/trackers` ile girilir. Eski projelerde tek tracker'lı şemadan kalan
+`tracker_id` alanı olabilir; okunmaz, tracker'lar ilk kez girilince silinir.
 
 **Kimlik bilgileri (GEÇİCİ):** `tfs.pat` ve `codebeamer.password` şimdilik **şifrelenmeden**
 saklanır. Buna karşılık:
@@ -119,13 +129,27 @@ seçeneklerinden birini işaretler. İstek gövdesi:
 {
   "title": "Proje Alfa",
   "git_repo_name": "proje-alfa",
-  "git_url": "https://tfs.../_git/proje-alfa",
+  "git_url": "https://tfs02.aselsan.com.tr/tfs/Koleksiyon/Proje/_git/proje-alfa",
+  "pat": "...",
   "modules": {
     "designer": "yes", "documenter": "no", "structurer": "ai", "tester": "yes",
     "deployer": "no", "security_reviewer": "ai", "analyzer": "yes"
   }
 }
 ```
+
+`pat` zorunludur: repo bununla klonlanır. İstek klon bitene kadar bekler (en fazla 5 dk):
+
+1. TFS ayarı repo adresinden türetilir: `.../<proje>/_git/<repo>` → proje adresi `.../<proje>`
+   (`project_url_from_git_url()`, `backend/app/projects/tfs.py`). Bağlantı `PUT .../tfs`'teki gibi
+   test edilir; `tfs` nesnesi `status`, `url`, `title`, `pat`, `checked_at` ile dolar. Adres bu
+   biçimde değilse TFS `off` kalır, `pat` yine saklanır.
+2. Repo `<WORKSPACES_DIR>/<proje_id>/repo`'ya klonlanır. `_id` bunun için DB'ye yazmadan önce
+   üretilir. Klon başarısızsa (yanlış PAT, ulaşılamayan adres, zaman aşımı) proje **kaydedilmez**,
+   klasör silinir ve **422** döner: `"Repo klonlanamadı: <sebep>"`.
+3. Kod grafiği üretilir (graphify) ve projenin Claude ayarları (`claude/mcp.json`, modül skill'leri)
+   yazılır. Ayrıntılar: `backend/docs/workspace.md`.
+4. Proje DB'ye yazılır. 2'den sonraki bir adım başarısız olursa da klasör silinir.
 
 7 modülün hepsi zorunludur. Seçim `enabled`'a şöyle çevrilir; seçimin kendisi DB'de saklanmaz:
 
@@ -141,7 +165,8 @@ Gövdede olmayan alanları sunucu doldurur:
 |---|---|
 | `allowed_users` | `[çağıran]` |
 | `created_by` | çağıran |
-| `tfs`, `codebeamer` | `status: "off"`, diğer alanlar `null` |
+| `tfs` | repo adresinden ve `pat`'ten (yukarıda 1. adım) |
+| `codebeamer` | `status: "off"`, diğer alanlar boş |
 | `created_at`, `updated_at` | oluşturma anı (UTC) |
 
 "Çağıran", isteğin `Authorization: Bearer <kullanıcı_adı>` başlığından okunur
@@ -210,11 +235,11 @@ Endpoint: `DELETE /api/projects/{id}` (`backend/app/projects/router.py`).
 - Yalnızca projeyi oluşturan (`created_by`) yapabilir. Diğer üyeler **403**, üye olmayanlar
   **404** alır.
 - Silme kalıcıdır (`delete_one`); geri alınamaz. Başarılıysa **204**, cevap gövdesi yok.
-- Projenin bildirimleri de silinir (`notifications.delete_many({ project_id })`). Önce proje
-  silinir; bildirim silme yarıda kalsa bile geride kalanlara kimse ulaşamaz, çünkü erişim
-  proje üzerinden.
-- **GEÇİCİ:** Projeye bağlı diğer kayıtlar (`processes`, `project_modules`) ve klonlanan
-  proje klasörü oluştukça onların da silinmesi gerekecek.
+- Projenin bildirimleri ve görevleri de silinir (`notifications` / `processes`
+  `.delete_many({ project_id })`). Önce proje silinir; bu adımlar yarıda kalsa bile geride
+  kalanlara kimse ulaşamaz, çünkü erişim proje üzerinden.
+- **GEÇİCİ:** Projeye bağlı diğer kayıtlar (`project_modules`) ve klonlanan proje klasörü
+  oluştukça onların da silinmesi gerekecek.
 
 ### Modül nasıl açılır / kapatılır
 
@@ -223,7 +248,26 @@ Endpoint: `PATCH /api/projects/{id}/modules/{module_id}` (`backend/app/projects/
 - Projedeki herkes yapabilir.
 - `module_id` 7 modülden biri olmalı (bkz. "Modüller"); değilse **422**.
 - Yalnızca `modules.<module_id>.enabled` ve `updated_at` değişir; diğer modüller olduğu gibi kalır.
+- Proje klasöründeki modül skill'leri yeniden yazılır: açılan modülün skill'i eklenir, kapananınki
+  silinir (bkz. `backend/docs/workspace.md`).
 - Cevap, projenin güncellenmiş hali (`ProjectOut`).
+
+```json
+{ "enabled": false }
+```
+
+### Otonom gece modu nasıl ayarlanır
+
+Endpoint: `PUT /api/projects/{id}/night_mode` (`backend/app/projects/router.py`).
+Görevlendir'deki "Otonom gece modu" kartı.
+
+- Projedeki herkes yapabilir.
+- `night_mode` nesnesi yazılır ve `updated_at` yenilenir. Cevap, projenin güncellenmiş hali
+  (`ProjectOut`); `night_mode` her projede döner.
+- Alan proje oluşturulurken yazılmaz. Dokümanda yoksa API onu **açık** (`enabled: true`) döner;
+  tasarımda da açık başlar.
+- **GEÇİCİ:** Ayar yalnızca saklanıyor. Kapalıyken görevlerin ne olacağı görev çalıştırıcısı
+  yazılırken kararlaştırılacak.
 
 ```json
 { "enabled": false }
@@ -243,10 +287,50 @@ Adres ayrıştırma ve bağlantı testi: `backend/app/projects/tfs.py`.
 - Test başarısız olsa da ayarlar kaydedilir ve `status: "err"` olur.
 - `tfs` nesnesinin tamamı yeniden yazılır: `status`, `url`, `title` (adresten), `pat`, `checked_at`
   (test anı). `updated_at` yenilenir.
+- Proje klasöründeki MCP ayarı (`claude/mcp.json`, azure-devops) yeni adres ve PAT'le yeniden yazılır.
 - Cevap `ProjectOut`; `tfs` için yalnızca `status` döner, PAT dönmez.
 
 ```json
 { "url": "https://dev.azure.com/herentug0208/MyChess", "pat": "..." }
+```
+
+### Codebeamer nasıl ayarlanır
+
+Endpoint: `PUT /api/projects/{id}/codebeamer` (`backend/app/projects/router.py`).
+Bağlantı testi: `backend/app/projects/codebeamer.py`.
+
+- Projedeki herkes yapabilir. Gövde: kullanıcı adı ve şifre. Sunucu adresi sorulmaz; `.env`'deki
+  `CODEBEAMER_URL` kullanılır (ör. `https://codebeamer.sirket.com/cb/api`).
+- Bağlantı `check_connection()` ile test edilir: `GET {CODEBEAMER_URL}/v3/projects`, kullanıcı adı ve
+  şifre Basic auth ile gider (MCP'nin `list_projects` aracıyla aynı istek). Yalnızca "200 ve JSON"
+  cevabı `ok` sayılır; yanlış şifre (401), zaman aşımı (10 sn) ya da ağ hatası `err` olur.
+- Test başarısız olsa da bilgiler kaydedilir ve `status: "err"` olur (TFS'teki gibi).
+- Yalnızca `codebeamer.status`, `username`, `password`, `checked_at` ve `updated_at` değişir
+  (`$set` ile alan alan). `codebeamer` nesnesinin diğer alanları (Codebeamer projesi ve tracker
+  seçimi) kendi endpoint'inden gelir; nesne baştan yazılsaydı onlar silinirdi.
+- Proje klasöründeki MCP ayarına `codebeamer` sunucusu eklenir ya da güncellenir.
+- Cevap `ProjectOut`; `codebeamer` için yalnızca `status` döner, şifre dönmez.
+
+```json
+{ "username": "hakan", "password": "..." }
+```
+
+### Codebeamer tracker'ları nasıl seçilir
+
+Endpoint: `PUT /api/projects/{id}/codebeamer/trackers` (`backend/app/projects/router.py`).
+Kontrol: `check_trackers()` (`backend/app/suggestions/codebeamer.py`).
+
+- Projedeki herkes yapabilir. Gövde: codeBeamer proje numarası ve en az bir tracker numarası.
+- Önce kullanıcı adı ve şifre girilmiş olmalı (`PUT .../codebeamer`); yoksa **409**.
+- O bilgilerle codeBeamer'da kontrol edilir: `GET /v3/projects/{project_id}` (proje var mı) ve
+  `GET /v3/projects/{project_id}/trackers` (tracker'lar bu projede mi). Proje yoksa ya da bir
+  tracker o projede değilse **422** ve hangisi olduğu yazar. codeBeamer'a ulaşılamazsa **502**.
+- Yalnızca `codebeamer.project_id`, `codebeamer.tracker_ids` ve `updated_at` değişir; eski
+  `tracker_id` alanı silinir (`$unset`).
+- Cevap `ProjectOut`. Arayüzde bu ayarın ekranı yok; şimdilik Swagger / curl ile.
+
+```json
+{ "project_id": 4, "tracker_ids": [201, 202, 203] }
 ```
 
 ### Örnek doküman
@@ -278,8 +362,8 @@ Adres ayrıştırma ve bağlantı testi: `backend/app/projects/tfs.py`.
     status: "off",
     username: "...",
     password: "...",
-    project_id: "...",
-    tracker_id: "...",
+    project_id: 4,
+    tracker_ids: [201, 202, 203],
     checked_at: null
   },
   created_at: ISODate("..."),
@@ -460,19 +544,308 @@ db.notifications.aggregate([
 
 ---
 
-## `processes` (taslak)
+## `processes`
 
-Şu an yalnızca projeyle ilişkisi kararlaştırıldı:
+Bir doküman = Görevlendir'den verilen bir görev. Görev, CoDevO'nun gece `claude -p` ile sırayla
+yürüteceği alt görevlere (`sub_tasks`) bölünür. Görevlendir ve Bitmiş Görevler ekranları bu
+collection'ı gösterir. Projenin içinde id dizisi olarak tutulmaz; her görev kendi `project_id`'sini
+taşır.
 
-- Projenin içinde id dizisi olarak **tutulmaz**; her kayıt kendi `project_id`'sini taşır.
-- `project_id` üzerinde indeks olacak.
-- Görevlendir ve Bitmiş Görevler ekranları `processes`'i gösterir.
+### Alanlar
 
-```js
-{ _id, project_id, module_id: "...", status: "...", started_at, ... }
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `_id` | ObjectId | Görevin kimliği. |
+| `project_id` | ObjectId | Ait olduğu proje (`projects._id`). |
+| `description` | str | Kullanıcının yazdığı görev metni. Boş olamaz. |
+| `split_now` | bool | "Hemen alt görevlere ayır" seçimi. `true`: görev eklenir eklenmez bölünür. `false`: gece, çalışmadan önce bölünür. |
+| `status` | str | Görevin durumu (aşağıda). |
+| `start_at` | datetime | Planlanan başlangıç (UTC). Kullanıcının seçtiği gece saatinden hesaplanır (aşağıda). |
+| `sub_tasks` | list[object] | Alt görevler, yürütülecekleri sırayla. Bölünene kadar boştur (`[]`). |
+| `source` | object \| null | Görev bir öneriden geldiyse kaynağı: `{ type, ref }`, ör. `{ type: "tfs", ref: "#4821" }`. `type`: `tfs`, `codebeamer` ya da `agents`. Elle yazıldıysa `null`. |
+| `split_error` | str \| null | Hemen bölme başarısız olduysa nedeni. Bölme başarılıysa ya da hiç denenmediyse `null`. |
+| `created_by` | str | Görevi ekleyen kullanıcı adı. |
+| `created_at` | datetime | Eklenme zamanı. |
+| `updated_at` | datetime | Son değişiklik zamanı. |
+
+### Alt görevler: `sub_tasks`
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `number` | int | 1'den başlayan sıra numarası. |
+| `title` | str | Kısa başlık, ör. "Oturum kontrolünü düzelt". |
+| `minutes` | int | Tahmini süre (dakika). Gece yoğunluğu bundan hesaplanır. |
+| `status` | str | `pending`, `running`, `done` ya da `failed`. Bölününce hepsi `pending`. |
+
+Alt görevler ayrı bir collection'da değil, görevin içinde durur: sayıları sınırlıdır (en fazla 12)
+ve her zaman görevle birlikte okunup yazılır. "Büyüyen listeler ayrı collection'da" kuralı sınırsız
+büyüyen listeler içindir. Çalıştırıcı yazılınca adımlara commit, log gibi alanlar eklenecek.
+
+### Durumlar: `status`
+
+| `status` | Anlamı |
+|---|---|
+| `splitting` | `claude -p` görevi şu an adımlara bölüyor. Yalnızca `split_now: true` ile eklenen görevlerde olur. |
+| `queued` | Kuyrukta, başlangıç saatini bekliyor. `sub_tasks` boşsa çalışmadan önce bölünecek. |
+| `running` | Çalıştırıcı yürütüyor. *(Çalıştırıcı henüz yok.)* |
+| `done` | Bütün adımlar bitti. |
+| `failed` | Yürütme hata ile bitti. |
+| `cancelled` | Kullanıcı iptal etti. Kayıt silinmez. |
+
+```
+split_now: true   →  splitting ──(adımlar yazıldı ya da bölme başarısız)──→  queued
+split_now: false  →  queued
+queued → running → done | failed      (çalıştırıcı)
+splitting | queued → cancelled        (iptal)
 ```
 
-İç alanları bu collection ele alındığında tasarlanacak.
+**Bekleyen görev:** durumu `splitting` ya da `queued` olan görev. Gece yoğunluğu ve kuyruk sayısı
+bekleyen görevlerden hesaplanır.
+
+### Gece ve başlangıç saati
+
+- Gece 20:00'de başlar, 05:00'te biter. Seçilebilen saatler: `20:00`, `21:00`, …, `04:00` (9 saat).
+  Her saat bir saatlik dilimdir: `01:00` → 01:00–02:00.
+- Saatler `.env`'deki `TIMEZONE`'a göredir (ör. `Europe/Istanbul`); DB'de UTC saklanır.
+- **Bu gece:** şu an 05:00'ten önceyse dün 20:00'de başlamış gece (hâlâ içindeyiz), değilse bugün
+  20:00'de başlayacak gece.
+- Seçilen saat, bu gecenin o saati olur. O saatin dilimi bitmişse (ör. 02:30'da `01:00` seçildi) bir
+  sonraki gecenin aynı saati olur. Dilim hâlâ sürüyorsa (02:30'da `02:00`) bu gecenin saati kalır;
+  görev ilk fırsatta başlar.
+- Hesap tek yerdedir: `backend/app/processes/night.py`.
+
+### Görev nasıl eklenir
+
+Endpoint: `POST /api/projects/{id}/processes` (`backend/app/processes/router.py`).
+Görevlendir'deki "Kuyruğa ekle" butonu.
+
+```json
+{
+  "description": "Oturum zaman aşımında kullanıcıyı giriş sayfasına yönlendir.",
+  "split_now": true,
+  "start_hour": "01:00",
+  "source": { "type": "tfs", "ref": "#4821" }
+}
+```
+
+- Projedeki herkes yapabilir (erişim kontrolü: `find_project_for_user()`, değilse **404**).
+- `source` isteğe bağlıdır; yalnızca görev bir öneriden geldiyse gönderilir.
+- Boş `description`, 9 saatten biri olmayan `start_hour` ya da tanınmayan `source.type` **422**.
+- `start_at`, `start_hour`'dan hesaplanır (yukarıdaki kural). `created_by` çağırandır.
+- `split_now: false` → görev `queued` olarak kaydedilir, `sub_tasks` boştur; gece bölünecek.
+- `split_now: true` → görev `splitting` olarak kaydedilir ve cevap hemen döner; bölme arka planda
+  sürer (aşağıda).
+- Cevap **201** ve kaydedilen görev (`ProcessOut`): `_id` → `id`, `project_id` string.
+- Görev eklemek projenin `updated_at`'ini değiştirmez.
+
+### Hemen bölme: `claude -p`
+
+Kod: `backend/app/processes/splitter.py`.
+
+- POST cevabı gönderildikten sonra FastAPI'nin `BackgroundTasks`'ı ile çalışır; istek Claude'u
+  beklemez.
+- `claude -p` görev metnini alır; adımları `--json-schema` ile tanımlı bir JSON olarak döner:
+  en fazla 12 adım, her biri başlık ve tahmini dakika. Cevap ayrıca Pydantic ile denetlenir.
+- **Nerede çalışır:** Projenin klonu (`<WORKSPACES_DIR>/<id>/repo`) varsa orada, yalnızca okuma
+  araçlarıyla (`Read`, `Grep`, `Glob`); yoksa boş bir geçici klasörde hiç araç olmadan. Her iki
+  durumda da kullanıcının Claude ayarları (MCP, hook, plugin) yüklenmez (`--strict-mcp-config`,
+  `--setting-sources ""`).
+- **Başarılıysa:** `sub_tasks` yazılır (hepsi `pending`), `status: "queued"`.
+- **Başarısızsa** (claude çalışmadı, hata döndü, `CLAUDE_SPLIT_TIMEOUT_SECONDS` içinde bitmedi,
+  cevap şemaya uymadı): `status: "queued"`, `sub_tasks` boş, neden `split_error`'da. Görev
+  kaybolmaz; gece, çalışmadan önce tekrar bölünür.
+- Sonuç yalnızca görev hâlâ `splitting` ise yazılır (`update_one` koşulunda `status`); bu arada
+  iptal edilen görevin üstüne yazılmaz.
+- **Sunucu bölme sürerken kapanırsa:** açılışta `splitting`'de kalan görevler `queued`'a çekilir,
+  `split_error`'a "yarıda kaldı" yazılır (`recover_interrupted_splits`, `main.py`). GEÇİCİ: Tek
+  sunucu süreci varsayılıyor.
+- Ayarlar `.env`'de: `CLAUDE_BIN` (mutlak yol), `CLAUDE_SPLIT_TIMEOUT_SECONDS`.
+
+### Görevler nasıl okunur
+
+- `GET /api/projects/{id}/processes` — projenin görevleri, en son eklenen en üstte
+  (`created_at` azalan). `?status=` ile süzülür; birden çok verilebilir:
+  `?status=done&status=failed`. Tanınmayan durum **422**. Sayfalama yok (GEÇİCİ).
+- `GET /api/projects/{id}/processes/{pid}` — tek görev. Görevlendir, bölmenin bitip bitmediğini
+  bununla sorar.
+- İkisinde de erişim kontrolü `find_project_for_user()` ile yapılır. Görev başka bir projeninse,
+  yoksa ya da id bozuksa **404**: sorguda `project_id` de bulunur (`find_process()`).
+
+### Görev nasıl iptal edilir
+
+Endpoint: `POST /api/projects/{id}/processes/{pid}/cancel`. Gövde yok.
+
+- Projedeki herkes yapabilir. Görev bulunamazsa **404** (yukarıdaki kural).
+- Yalnızca bekleyen görev (`splitting`, `queued`) iptal edilir: `status: "cancelled"`. Kayıt silinmez.
+- Çalışan, bitmiş ya da zaten iptal edilmiş görev **409**.
+- Güncellemenin koşulunda durum da vardır: okuma ile yazma arasında görev çalışmaya başlamışsa
+  iptal edilmez. Bölme sürerken iptal edilen görevin bölme sonucu yazılmaz.
+- Cevap: görevin güncellenmiş hali (`ProcessOut`).
+- Arayüzde iptal butonu yok (tasarımda yok); şimdilik Swagger / curl ile.
+
+### Gece yoğunluğu nasıl hesaplanır
+
+Endpoint: `GET /api/night-load` (`backend/app/processes/night_load.py`). Görevlendir'deki yoğunluk
+grafiği, "Başlangıç" butonundaki mini grafik, "N görev kuyrukta" ve varsayılan başlangıç saati.
+
+- Ajanlar bütün projelerde ortak olduğu için yoğunluk sunucuya aittir; adres proje altında değil.
+  Bütün projelerin görevleri sayılır ama cevapta yalnızca sayılar vardır (görev metni yok).
+  Giriş yapmış herkes görebilir.
+- Sayılan görevler: bekleyen (`splitting`, `queued`) ve `start_at`'i bu gecenin içinde
+  (20:00–05:00) olanlar. Sorgu `(status, start_at)` indeksini kullanır.
+- Her görev `start_at`'ten itibaren tahmini süresi kadar yer kaplar: adımların `minutes` toplamı;
+  adımlar henüz yoksa `.env`'deki `DEFAULT_TASK_MINUTES`. Bu aralığın her saatle kesişen kısmı o
+  saate yazılır; 05:00'ten sonrası sayılmaz.
+- Bir saatin kapasitesi `60 × AGENT_PARALLEL_RUNS` dakikadır. Doluluk = iş / kapasite, yüzde;
+  %100'ü aşan %100 gösterilir.
+- **En sakin saat:** dilimi bitmemiş saatlerden doluluğu en düşük olan; eşitlikte erken olan.
+- **GEÇİCİ:** Basit bir tahmin: görevler birbirini beklemez, üst üste biner. Gerçek zamanlamayı
+  görev çalıştırıcısı yapacak.
+
+```json
+{
+  "night_start": "2026-12-01T17:00:00Z",
+  "capacity_minutes": 60,
+  "default_task_minutes": 30,
+  "queued_count": 4,
+  "calmest_hour": "21:00",
+  "hours": [
+    { "hour": "20:00", "start": "2026-12-01T17:00:00Z", "load": 0, "passed": true },
+    { "hour": "01:00", "start": "2026-12-01T22:00:00Z", "load": 100, "passed": false }
+  ]
+}
+```
+
+`hours` her zaman 9 saatin hepsini sırayla içerir (örnekte kısaltıldı). `passed`: saatin dilimi
+bitti; bu saati seçen görev bir sonraki geceye yazılır.
+
+### Örnek doküman
+
+```js
+{
+  _id: ObjectId("..."),
+  project_id: ObjectId("..."),
+  description: "Oturum zaman aşımında kullanıcıyı giriş sayfasına yönlendir ve testlerini yaz.",
+  split_now: true,
+  status: "queued",
+  start_at: ISODate("2026-12-01T22:00:00Z"),   // 02.12 01:00, İstanbul
+  sub_tasks: [
+    { number: 1, title: "Oturum kontrolünü incele", minutes: 10, status: "pending" },
+    { number: 2, title: "Zaman aşımında yönlendirmeyi ekle", minutes: 20, status: "pending" },
+    { number: 3, title: "Birim testlerini yaz", minutes: 15, status: "pending" }
+  ],
+  source: { type: "tfs", ref: "#4821" },
+  split_error: null,
+  created_by: "hakan",
+  created_at: ISODate("..."),
+  updated_at: ISODate("...")
+}
+```
+
+### İndeksler
+
+- `project_id` — bir projenin görevleri (Görevlendir, Bitmiş Görevler).
+- `(status, start_at)` — gece yoğunluğu: bekleyen görevlerden bu gecenin aralığında başlayanlar.
+
+İkisi de `create_indexes()` içinde oluşturulur.
+
+---
+
+## `suggestions`
+
+Görevlendir'deki "Benim yerime görev öner" penceresinin üç sütunu üç kaynaktan gelir: TFS,
+codeBeamer ve ajanlar. **Yalnızca ajan önerileri DB'de saklanır** (bu collection). TFS ve
+codeBeamer önerileri her istekte o sistemden canlı okunur; kopyaları tutulmaz.
+
+### Öneriler nasıl döner
+
+Her kaynağın kendi endpoint'i vardır; biri yavaşsa ya da hata verirse diğerleri yine gelir.
+Üçü de aynı biçimde döner (`backend/app/suggestions/schemas.py`):
+
+```json
+{
+  "status": "ok",
+  "items": [
+    { "id": "...", "tag": "Security", "reference": "3 bağımlılık", "title": "...", "meta": "Yüksek", "description": "..." }
+  ]
+}
+```
+
+| `status` | Anlamı |
+|---|---|
+| `ok` | Öneriler okundu (liste boş olabilir). |
+| `off` | Kaynağın entegrasyonu projede ayarlı değil. |
+| `err` | Kaynak ayarlı ama okunamadı (bağlantı, yetki...). |
+
+- `description`: "Görev yap"a basılınca editöre yazılan görev metni.
+- Her kaynaktan en fazla 20 öneri döner.
+- Erişim kontrolü `find_project_for_user()` ile yapılır; üye olmayana **404**.
+
+### Ajan önerisi: alanlar
+
+Bir doküman = bir ajanın bir proje için yaptığı bir öneri.
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `_id` | ObjectId | Önerinin kimliği. |
+| `project_id` | ObjectId | Ait olduğu proje (`projects._id`). |
+| `agent` | str | Öneriyi yapan ajan: 7 modül id'sinden biri (bkz. "Modüller"). Kartın etiketi bundan türetilir (`security_reviewer` → "Security"); saklanmaz. |
+| `reference` | str | Kısa bağlam, ör. "kapsam %58". Boş olamaz. |
+| `title` | str | Kart başlığı. Boş olamaz. |
+| `meta` | str | Kartın altındaki küçük bilgi, ör. "Yüksek". Boş olamaz. |
+| `description` | str | Görev metni. Boş olamaz. |
+| `created_at` | datetime | Eklenme zamanı. Sunucu doldurur. |
+
+### Ajan önerisi nasıl eklenir ve okunur
+
+- **Backend içinden:** ajan kodu `create_suggestion(db, project_id, agent, reference, title, meta,
+  description)` çağırır (`backend/app/suggestions/service.py`). Erişim kontrolü yapmaz.
+- **HTTP ile:** `POST /api/projects/{id}/suggestions/agents` (gövde: yukarıdaki alanlar, `_id`,
+  `project_id` ve `created_at` hariç). Şimdilik test ve elle ekleme için. Geçersiz `agent` ya da
+  boş metin **422**. Cevap **201** ve önerinin kartı.
+- **Okuma:** `GET /api/projects/{id}/suggestions/agents` — en yeni en üstte, en fazla 20.
+  `status` her zaman `ok`.
+- Proje silinince önerileri de silinir.
+- Ajanlar henüz yok; şimdilik öneriler yalnızca POST ile eklenebilir.
+
+### TFS önerileri
+
+Endpoint: `GET /api/projects/{id}/suggestions/tfs`. Kod: `list_open_work_items`
+(`backend/app/projects/tfs.py`) ve `list_tfs_suggestions` (`backend/app/suggestions/router.py`).
+
+- Projede `tfs.url` ya da `tfs.pat` yoksa `status: "off"`.
+- Projenin kayıtlı adresi ve PAT'iyle iki istek atılır: WIQL sorgusu (`POST {kurum}/{proje}/_apis/wit/wiql`)
+  açık work item'ların id'lerini, `GET {kurum}/_apis/wit/workitems?ids=...` alanlarını getirir.
+- **Açık:** durumu `Closed`, `Done`, `Removed`, `Resolved` olmayan. Son değişen 20 tanesi alınır,
+  önceliğe göre sıralanır (önceliği olmayan sona).
+- Alanlar tek tek istenmez (bütün alanlar gelir): şablonda olmayan bir alan istemek bütün isteği
+  hataya düşürür.
+- Kart: etiket iş tipi ("Bug", "Task"...), numara `#id`, alt bilgi "Öncelik N" (yoksa durum).
+  Görev metni: `TFS #id: başlık.` + açıklama (HTML'den düz metne, en fazla 500 karakter; Bug'larda
+  açıklama yoksa "Repro Steps").
+- TFS'e ulaşılamazsa, PAT yanlışsa ya da cevap "200 ve JSON" değilse `status: "err"`.
+
+### codeBeamer önerileri
+
+Endpoint: `GET /api/projects/{id}/suggestions/codebeamer`. Kod: `list_open_items`
+(`backend/app/suggestions/codebeamer.py`) ve `list_codebeamer_suggestions`
+(`backend/app/suggestions/router.py`).
+
+- Projede kullanıcı adı / şifre ya da `tracker_ids` yoksa `status: "off"`.
+- `.env`'deki `CODEBEAMER_URL` ile tek istek: `GET /v3/items/query?queryString=tracker.id IN (...)`
+  (cbQL). Cevap sürüme göre liste ya da `{ items: [...] }` olabilir; ikisi de okunur.
+- **Açık:** durumu `Closed`, `Done`, `Resolved`, `Rejected`, `Obsolete`, `Kapalı` olmayan (büyük/küçük
+  harf fark etmez). En fazla 20 madde. GEÇİCİ: Durum adları tracker ayarına göre değişir; gerçek
+  sunucuda görülünce liste güncellenecek. Tasarımdaki "TFS'te karşılığı yok / YGÖ eşlemesi eksik"
+  kuralı da henüz yok.
+- Kart: etiket tracker adının tireden önceki kısmı ("YGÖ - Yazılım Gereksinim Özellikleri" → "YGÖ"),
+  numara `#id`, alt bilgi madde durumu. Görev metni: `codeBeamer YGÖ #id: başlık.` + açıklama
+  (wiki işaretleri atılmış, en fazla 500 karakter).
+- codeBeamer'a ulaşılamazsa ya da cevap beklenmedikse `status: "err"`.
+
+### İndeksler
+
+- `project_id` — bir projenin önerileri. `create_indexes()` içinde oluşturulur.
 
 ---
 
@@ -491,7 +864,11 @@ db.notifications.aggregate([
 | Kimlik bilgileri şimdilik şifresiz | Bilinçli geçici karar. API'den hiç döndürülmeyerek sızma riski azaltılıyor. |
 | `title` benzersiz değil | Aynı adla birden çok proje oluşturulabilir. |
 | Anket seçimi `yes` / `no` / `ai`; `ai` şimdilik açık sayılır | API'nin şekli AI gelince değişmesin; frontend etkilenmez. |
-| Entegrasyonlar oluşturulurken alınmaz | Ayar girme ve bağlantı testi ayrı bir adım; proje önce `off` ile başlar. |
+| TFS oluşturulurken repo adresinden ve PAT'ten kurulur | Klon için PAT zaten gerekiyor; proje adresi `.../<proje>/_git/<repo>`'dan türetilebildiği için kullanıcıya ayrıca sorulmaz. |
+| Codebeamer oluşturulurken alınmaz | Ayar girme ve bağlantı testi ayrı bir adım; `off` ile başlar. |
+| Codebeamer adresi `.env`'de (`CODEBEAMER_URL`), projede değil | Şirkette tek bir Codebeamer sunucusu var; projede yalnızca kullanıcı adı ve şifre tutulur. |
+| Proje oluşturma klonu bekler; klon başarısızsa proje kaydedilmez | Repo klasörü olmayan bir proje çalıştırılamaz; yanlış PAT hemen, anketteyken fark edilir. |
+| Klasör adı için `_id` DB'den önce üretilir (`ObjectId()`) | Klasör ve kayıt aynı kimliği taşır; klon başarısızsa DB'ye hiç yazılmaz. |
 | Çağıran `Authorization: Bearer` başlığından okunur | Keycloak'a geçince aynı başlıkta JWT gelecek; endpoint'ler değişmeyecek. |
 | Ayrı rol alanı yok; `created_by` sahip sayılır | Yalnızca oluşturana açık işler (silme, üye yönetimi) `created_by` ile ayırt edilebiliyor; `allowed_users` düz bir ad listesi olarak kalabildi. |
 | Üye listesi ayrı endpoint'le (`PUT .../allowed_users`) değişir | Proje bilgisini herkes, üyeleri yalnızca oluşturan değiştirebiliyor; farklı yetki kuralı, farklı endpoint. |
@@ -505,6 +882,15 @@ db.notifications.aggregate([
 | Bildirim oluşturma: fonksiyon + endpoint | Modüller backend içinden fonksiyonu çağırır; endpoint aynı kodu test / elle oluşturma için açar. |
 | Bildirimde erişim yoksa da 404 | Başka bir kullanıcının projesinin var olduğu sızmasın (`GET /api/projects/{id}` ile aynı kural). |
 | Okunmamış sayılar tek aggregation ile | Proje sayısı arttıkça sorgu sayısı artmasın. |
+| Alt görevler görevin içinde (`sub_tasks`) | Sayıları sınırlı (en fazla 12) ve hep görevle birlikte okunup yazılıyor; ayrı collection gereksiz sorgu getirirdi. |
+| Hemen bölme başarısız olursa görev adımsız kuyruğa girer | Görev kaybolmaz; "hemen bölme kapalı" seçilmiş gibi gece bölünür. |
+| Başlangıç saati backend'de hesaplanır, saat dilimi `.env`'de | "Bu gece" ve "saat geçtiyse ertesi gece" kuralı tek yerde; tarayıcının saatine bağlı değil. |
+| Gece yoğunluğu proje altında değil (`/api/night-load`) | Ajan kapasitesi sunucuya ait, bütün projeler paylaşıyor. Cevapta yalnızca sayılar var; başka projenin görevi görünmez. |
+| Gece modu alanı yoksa açık sayılır | Proje oluşturmaya dokunmadan eski ve yeni projeler aynı davranır; tasarımda da açık başlıyor. |
+| Yalnızca ajan önerileri saklanır | TFS ve codeBeamer'ın kaynağı zaten o sistemler; kopya tutulsa eskir. Ajan önerilerinin başka kaynağı yok. |
+| Her öneri kaynağının ayrı endpoint'i | Bir kaynak yavaşsa ya da hata verirse diğer sütunlar yine dolar. |
+| Öneri cevabında `status` (ok/off/err) | Sütun "bağlı değil" ile "okunamadı"yı boş listeden ayırabilsin. |
+| Ajan etiketi saklanmaz, `agent`'tan türetilir | Etiket adı değişirse eski kayıtlar da yeni adla görünür. |
 | Okunmamış sayılar yalnızca listede (`ProjectListItem`) | Frontend sayıları yalnızca proje listesinde kullanıyor; `ProjectOut`'a konsa projeyi döndüren her endpoint (TFS ayarı dahil) bildirim saymak zorunda kalırdı. |
 
 ---

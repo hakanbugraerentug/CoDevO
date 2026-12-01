@@ -6,7 +6,7 @@
 
 type ApiRequestOptions = {
   /** HTTP yöntemi. Verilmezse GET. */
-  method?: 'GET' | 'POST'
+  method?: 'GET' | 'POST' | 'PUT'
   /** İstek gövdesi. Verilirse JSON'a çevrilip gönderilir. */
   body?: unknown
 }

@@ -1,0 +1,421 @@
+/* Pushla aşaması. Değerler Bitmiş Görevler tasarımından (BitmisGorevler.dc.html). */
+
+.cv-push-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px;
+}
+
+/* DESIGN.md'deki .overline */
+.cv-push-stage-overline {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.cv-push-stage-mono {
+  font-family: var(--completed-mono);
+  font-weight: 600;
+}
+
+.cv-push-stage-spacer {
+  flex-grow: 1;
+}
+
+/* ---- Başlık ---- */
+
+.cv-push-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.cv-push-stage-emblem {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  background: var(--brand-accent-subtle);
+}
+
+/* Turuncu ve lacivert çizgiler (ikonlardaki ok, taban çizgisi). */
+.cv-push-stage-accent-stroke {
+  stroke: var(--brand-accent);
+}
+
+.cv-push-stage-brand-stroke {
+  stroke: var(--brand-primary);
+}
+
+.cv-push-stage-heading {
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+}
+
+.cv-push-stage-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+.cv-push-stage-subtitle {
+  color: var(--text-secondary);
+}
+
+/* ---- Dal → origin ---- */
+
+.cv-push-stage-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.cv-push-stage-remote-label {
+  color: var(--text-secondary);
+}
+
+/* Uzun adres kutuya sığmazsa kırılır. */
+.cv-push-stage-remote {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--canvas);
+  font-family: var(--completed-mono);
+  overflow-wrap: anywhere;
+}
+
+/* ---- Başarısız görev uyarısı ---- */
+
+/* İkondaki kırmızı daire rengini currentColor'dan alır; metin lacivert kalır. */
+.cv-push-stage-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--completed-danger-border);
+  border-radius: 10px;
+  background: var(--completed-danger-subtle);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.cv-push-stage-warning svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--danger);
+}
+
+.cv-push-stage-warning b {
+  color: var(--danger);
+}
+
+/* ---- İnceleme durumu ---- */
+
+.cv-push-stage-review {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Henüz incelenmemiş commit varsa çubuk ve yazı turuncu, hepsi incelendiyse yeşil. */
+.cv-push-stage-review-head {
+  --review-color: var(--warning);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cv-push-stage-review-done {
+  --review-color: var(--success);
+}
+
+.cv-push-stage-progress {
+  flex-grow: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--surface-sunken);
+}
+
+/* Genişlik (yüzde) PushStage.tsx'te verilir; değişince kayarak uzar. */
+.cv-push-stage-progress-fill {
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--review-color);
+  transition: width 0.3s;
+}
+
+.cv-push-stage-review-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--review-color);
+}
+
+.cv-push-stage-review-list {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* Satırlar arasında çizgi; ilk satırın üstünde yok. */
+.cv-push-stage-review-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+
+.cv-push-stage-review-row + .cv-push-stage-review-row {
+  border-top: 1px solid var(--border);
+}
+
+.cv-push-stage-review-hash {
+  width: 64px;
+  flex-shrink: 0;
+  font-family: var(--completed-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.cv-push-stage-review-title {
+  flex-grow: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.cv-push-stage-review-row .cv-completed-adds,
+.cv-push-stage-review-row .cv-completed-dels {
+  font-size: 12px;
+}
+
+.cv-push-stage-badge {
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cv-push-stage-badge-failed {
+  background: var(--completed-danger-subtle);
+  color: var(--danger);
+}
+
+.cv-push-stage-badge-none {
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.cv-push-stage-badge-seen {
+  background: var(--completed-success-subtle);
+  color: var(--success);
+}
+
+.cv-push-stage-badge-unseen {
+  background: var(--completed-warning-subtle);
+  color: var(--warning);
+}
+
+/* Küçük ikincil buton, lacivert yazılı. */
+.cv-push-stage-review-button {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  color: var(--brand-primary);
+  font: 600 12px var(--font);
+  cursor: pointer;
+}
+
+.cv-push-stage-review-button:hover {
+  background: var(--surface-sunken);
+  border-color: var(--border-strong);
+}
+
+/* ---- Pushla butonu ---- */
+
+.cv-push-stage-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+/* Büyük birincil buton (DESIGN.md'deki .btn-primary + .btn-lg). */
+.cv-push-stage-push-button {
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+  font: 700 15px var(--font);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+.cv-push-stage-push-button:hover {
+  background: var(--brand-primary-hover);
+}
+
+.cv-push-stage-action-note {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+
+/* ---- Push log'u ---- */
+
+/*
+ * Durum renkleri değişkenlerle verilir: --log-accent ikon dairesi ve başlık, --log-head başlık
+ * zemini, --log-border kenarlık. Kutu açılırken hafifçe büyüyerek belirir.
+ */
+.cv-push-log {
+  overflow: hidden;
+  border: 1px solid var(--log-border);
+  border-radius: var(--radius-lg);
+  animation: cv-completed-pop 0.35s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+}
+
+.cv-push-log-running {
+  --log-accent: var(--brand-primary);
+  --log-head: var(--brand-primary-subtle);
+  --log-border: var(--brand-primary-40);
+}
+
+.cv-push-log-ok {
+  --log-accent: var(--success);
+  --log-head: var(--completed-success-subtle);
+  /* tokens.css'te karşılığı yok; tasarımdaki açık yeşil kenarlık. */
+  --log-border: #9fd3bb;
+}
+
+.cv-push-log-err {
+  --log-accent: var(--danger);
+  --log-head: var(--completed-danger-subtle);
+  --log-border: var(--completed-danger-border);
+}
+
+.cv-push-log-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--log-head);
+}
+
+/* Beyaz ikon rengini currentColor'dan alır. */
+.cv-push-log-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--log-accent);
+  color: var(--text-on-brand);
+}
+
+.cv-push-log-heading {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.cv-push-log-title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--log-accent);
+}
+
+.cv-push-log-sub {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+
+/* İkincil buton (DESIGN.md'deki .btn-secondary). */
+.cv-push-log-retry {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  color: var(--text-primary);
+  font: 600 13px var(--font);
+  cursor: pointer;
+}
+
+.cv-push-log-retry:hover {
+  background: var(--surface-sunken);
+  border-color: var(--border-strong);
+}
+
+/* Terminal görünümü. tokens.css'te karşılığı yok; tasarımdaki koyu zemin (DESIGN.md'de koyu temanın --canvas'ı). */
+.cv-push-log-body {
+  min-height: 60px;
+  padding: 12px 16px;
+  background: #0c0f16;
+  font: 400 12px/20px var(--completed-mono);
+}
+
+/* Her yeni satır aşağıdan belirir. Renkler koyu zeminde okunacak tonlar; tasarımdaki değerler. */
+.cv-push-log-line {
+  white-space: pre-wrap;
+  animation: cv-completed-in 0.2s ease-out both;
+}
+
+.cv-push-log-line-command {
+  color: #7a8494;
+}
+
+.cv-push-log-line-plain {
+  color: #f3f5f9;
+}
+
+.cv-push-log-line-success {
+  color: #34d399;
+}
+
+.cv-push-log-line-error {
+  color: #f87171;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-push-log,
+  .cv-push-log-line {
+    animation: none;
+  }
+
+  .cv-push-stage-progress-fill {
+    transition: none;
+  }
+}

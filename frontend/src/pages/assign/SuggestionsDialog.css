@@ -163,6 +163,28 @@
   padding-bottom: 10px;
 }
 
+/* Az öneri varsa şerit kaymaz (tek kopya çizilir). */
+.cv-suggestions-track-static {
+  animation: none;
+}
+
+/* Kaymayan sütunda solma maskesi yok; sığmazsa kullanıcı kendisi kaydırır. */
+.cv-suggestions-viewport-static {
+  overflow-y: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* Kart yerine gösterilen mesaj: yükleniyor, okunamadı, bağlı değil, öneri yok. */
+.cv-suggestions-message {
+  margin: 0;
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text-secondary);
+}
+
 /* Şerit yarısı kadar, yani bir kopya kadar yukarı kayar. */
 @keyframes cv-suggestions-scroll {
   from {

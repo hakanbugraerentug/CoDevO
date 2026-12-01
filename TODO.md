@@ -32,6 +32,15 @@ Bilerek ertelediğimiz, geçici bir çözümle geçtiğimiz ya da "sonra değiş
   anahtarla şifrelemek (`cryptography` kütüphanesi, Fernet).
 - [ ] **Kimlik bilgileri projeye mi kullanıcıya mı ait?** Şimdilik projede tutuluyor. PAT ve
   Codebeamer hesabı kişiye aitse `users` tarafına taşınmalı.
+- [ ] **Proje klasöründeki `mcp.json`'da PAT ve şifre düz metin**
+  (`backend/app/workspace/mcp_config.py`, `write_mcp_config`). Dosya izni 600, repo dışında.
+  MCP sunucuları kimlik bilgisini ortam değişkeni olarak istediği için tamamen kaldırılamaz;
+  şifreleme gelince `claude -p` başlatılırken çözülüp verilebilir.
+- [ ] **caveman ve ponytail durumlarını `~/.claude/`'a yazıyor.** Bütün projelerin
+  `claude -p` çalıştırmaları aynı dosyaları paylaşıyor (`.caveman-sessions/`, `.ponytail-active`,
+  `ponytail-modes/`, `ponytail-statusline.sh`, `~/.config/ponytail/`). Kimlik bilgisi içermiyorlar.
+  Tam ayrım gerekirse proje başına `CLAUDE_CONFIG_DIR` verilebilir, ama o zaman Claude girişinin
+  de oraya taşınması gerekir. Ayrıntı: `backend/docs/workspace.md`.
 
 ## AI
 
@@ -53,7 +62,13 @@ Bilerek ertelediğimiz, geçici bir çözümle geçtiğimiz ya da "sonra değiş
 - [ ] **Proje silinince bazı bağlı kayıtlar kalıyor.** `DELETE /api/projects/{id}` proje
   dokümanını ve bildirimlerini siliyor (`backend/app/projects/router.py`, `delete_project`).
   Projeye bağlı `processes`, `project_modules` kayıtları ve klonlanan proje klasörü oluştukça
-  onlar da silinmeli.
+  onlar da silinmeli. Proje klasörü artık oluşuyor: `project_dir(id)`
+  (`backend/app/workspace/paths.py`); silinmesi `shutil.rmtree(project_dir(id))`.
+- [ ] **Bu özellikten önce oluşturulan projelerin klasörü yok.** Klon yalnızca
+  `POST /api/projects`'te yapılıyor; eski projeler için klon ve `claude/` klasörü kurulmadı.
+  Gerekirse bir kerelik bir betikle (PAT'leri DB'de) klonlanabilir.
+- [ ] **Repo adresi değişince klon güncellenmiyor.** `PATCH /api/projects/{id}` `git_url`'i
+  değiştirebiliyor ama `repo/` eski adresten klonlanmış kalıyor.
 - [ ] **Bildirim listesinde sayfalama yok.** `GET /api/projects/{id}/notifications` projenin
   bütün bildirimlerini tek seferde döndürüyor (`backend/app/notifications/router.py`,
   `list_project_notifications`). `created_at` sıralaması bellekte yapılıyor; yalnızca
@@ -73,13 +88,10 @@ Ayrıntılar: `backend/docs/db-design.md` → "Açık sorular".
   Görevlendir ve Bitmiş Görevler modül listesinden ayrılacak. Eşleme tablosu:
   `backend/docs/db-design.md` → "Modüller". Geçince backend'den gelen modülleri Türkçe id'lere
   çeviren `toModules` (`frontend/src/pages/projects/projectsApi.ts:64`) sadeleşecek.
-- [ ] **Anketteki PAT gönderilmiyor.** Yeni proje anketinin TFS adımı PAT'i soruyor ama
-  `POST /api/projects` entegrasyon bilgisi almıyor
-  (`frontend/src/pages/new-project/NewProjectWizard.tsx:179`). Backend hazır:
-  `PUT /api/projects/{id}/tfs` (`{ url, pat }`). Proje oluşturulduktan sonra bu endpoint
-  çağrılmalı. Dikkat: endpoint'in istediği `url` **proje** adresi (`https://dev.azure.com/kurum/proje`);
-  anket şu an yalnızca repo adresini soruyor. Ya ankete proje adresi eklenecek ya da repo
-  adresinden (`.../<proje>/_git/<repo>`) türetilecek.
+- [ ] **Anket, proje oluşturma hatasının sebebini göstermiyor.** `POST /api/projects` klon
+  başarısız olunca 422 ile sebebini döndürüyor (ör. "Repo klonlanamadı: Sunucu PAT'i kabul
+  etmedi..."), ama `apiRequest` (`frontend/src/api/apiRequest.ts`) cevabın gövdesini okumadığı
+  için anket hep "Proje oluşturulamadı" yazıyor.
 - [ ] **Proje kartında bildirim görselleri yok.** Okunmamış sayılar backend'den geliyor
   (`unread_notifications`, `frontend/src/pages/projects/projectsApi.ts`) ve üst bardaki zilde
   toplam olarak görünüyor; ama proje kartındaki görseller (turuncu çerçeve, zil, modül
@@ -103,30 +115,71 @@ Ayrıntılar: `backend/docs/db-design.md` → "Açık sorular".
 - [ ] **Dar ekranda üst bar taşıyor.** Modül sayfalarındaki "Proje adı / Sayfa" konum satırı
   (`frontend/src/components/AppHeader.tsx`) 360px gibi dar ekranlarda "Çıkış yap" butonunu ekran
   dışına itiyor; sayfa yatay kayıyor. Öneri: `AppHeader.css`'te konum satırına `min-width: 0` ve
-  adlara `text-overflow: ellipsis` (sığmayan ad "…" ile kesilir).
+  adlara `text-overflow: ellipsis` (sığmayan ad "…" ile kesilir). Bitmiş Görevler'deki
+  "tamamlandı / başarısız" hapları bu yüzden 720px'in altında gizleniyor
+  (`frontend/src/pages/completed/CompletedTasksPage.css`).
 
-## Görevlendir (şimdilik sadece arayüz)
+## Görevlendir
+
+Sayfa backend'e bağlı; görev ekleme, hemen bölme, gece modu ve gece yoğunluğu gerçek. Aşağıdakiler
+geçici ya da eksik.
+
+- [ ] **Otonom gece modu yalnızca saklanıyor** (`backend/app/projects/router.py`, `set_night_mode`).
+  Ayar projede tutuluyor ama hiçbir şeyi değiştirmiyor. Kapalıyken görevlerin ne olacağı (hemen mi
+  çalışır, bekler mi) ve açıkken "görev verilmese de en uygun görevi seçme" görev çalıştırıcısı
+  yazılırken kararlaştırılacak.
+- [ ] **Kuyruktaki görevler hiç çalışmıyor: görev çalıştırıcısı yok.** "Kuyruğa ekle" görevi
+  `processes`'e yazıyor ama onu saatinde alıp yürütecek kod yok; görevler `queued`'da kalır.
+  "Hemen alt görevlere ayır" kapalı eklenen ya da hemen bölmesi başarısız olan görevler (`sub_tasks`
+  boş) çalıştırıcı tarafından çalışmadan önce bölünecek.
+- [ ] **Aynı anda çalışan bölme sayısı sınırsız** (`backend/app/processes/splitter.py`,
+  `run_claude_split`). "Hemen alt görevlere ayır" açık her görev ayrı bir `claude -p` başlatır.
+  Kullanıcı sayısı artınca bir sınır (ör. `asyncio.Semaphore`) konmalı.
+- [ ] **Yarıda kalan bölmeler tek sunucu süreci varsayımıyla toparlanıyor**
+  (`backend/app/processes/splitter.py`, `recover_interrupted_splits`). Açılışta `splitting`'de kalan
+  bütün görevler `queued`'a çekiliyor. Birden çok worker ile çalışılırsa biri açılırken diğerinin
+  süren bölmesini de yarıda kalmış sayar.
+- [ ] **Alt görevler bölümü sadece bu sayfada eklenen son görevi gösteriyor**
+  (`frontend/src/pages/assign/SubtaskPanel.tsx`). Sayfadan çıkıp dönünce boş görünür. Aktif
+  görevlerin listesi (`GET /api/projects/{id}/processes?status=...`) için ayrı bir ekran/bölüm
+  tasarlanınca oradan gösterilecek.
+- [ ] **Ajan önerisi yazan ajan yok** (`backend/app/suggestions/service.py`, `create_suggestion`).
+  Ajanlar sütunu `suggestions` collection'ından okuyor ama oraya yazan bir ajan henüz yok; öneriler
+  şimdilik yalnızca `POST /api/projects/{id}/suggestions/agents` ile elle eklenebiliyor.
+- [ ] **codeBeamer önerilerinde "açık" kuralı tahmini** (`backend/app/suggestions/codebeamer.py`,
+  `CLOSED_STATUSES`). Kapalı sayılan durum adları (Closed, Done, Resolved...) gerçek sunucuda
+  görülmedi; tracker ayarına göre farklı olabilir. Tasarımdaki "TFS'te karşılığı yok / YGÖ
+  eşlemesi eksik" süzmesi de yok; şimdilik seçili tracker'lardaki bütün açık maddeler geliyor.
+- [ ] **codeBeamer tracker seçiminin arayüzü yok** (`PUT /api/projects/{id}/codebeamer/trackers`).
+  Önerilerin okunacağı codeBeamer projesi ve tracker numaraları şimdilik Swagger / curl ile
+  giriliyor. Bir proje ayarları ekranı tasarlanınca oraya eklenmeli.
+- [ ] **Gece yoğunluğu basit bir tahmin** (`backend/app/processes/night_load.py`). Her bekleyen
+  görev başlangıç saatinden itibaren tahmini süresi kadar yer kaplıyor; görevler birbirini
+  beklemiyor, üst üste biniyor. Henüz bölünmemiş görevin süresi `.env`'deki sabit
+  `DEFAULT_TASK_MINUTES`; yeni görevin grafikte ekleyeceği doluluk da bundan
+  (`frontend/src/pages/assign/nightLoad.ts`, `getTaskLoadPoints`). Gerçek zamanlamayı görev
+  çalıştırıcısı yapınca hesap ona göre değişecek.
+
+## Bitmiş Görevler (şimdilik sadece arayüz)
 
 Sayfa tasarımdaki gibi çalışıyor ama backend'e bağlı değil; aşağıdakiler sahte ya da kaydedilmiyor.
 
-- [ ] **Otonom gece modu kaydedilmiyor** (`frontend/src/pages/assign/AssignPage.tsx:35`). Açık/kapalı
-  bilgisi sadece sayfanın state'inde; sayfadan çıkınca kaybolur. Proje ayarı olarak backend'de
-  saklanmalı.
-- [ ] **"Kuyruğa ekle" görevi hiçbir yere göndermiyor** (`frontend/src/pages/assign/AssignPage.tsx:72`).
-  Sadece "Görev kuyruğa eklendi" toast'u çıkıyor. `processes` collection'ı ve görev oluşturma
-  endpoint'i gelince bağlanacak.
-- [ ] **Görev önerileri sahte** (`frontend/src/pages/assign/suggestions.ts`). TFS, codeBeamer ve
-  ajan önerilerinin hepsi tasarımdaki sabit örnekler (16 öneri). TFS / codeBeamer entegrasyonları
-  ve ajanların öneri backend'i gelince oradan gelecek.
-- [ ] **Gece yoğunluğu, kuyruk sayısı ve görevin ekleyeceği doluluk sahte**
-  (`frontend/src/pages/assign/nightLoad.ts`, `getTaskLoadPoints` dahil).
-  20:00–04:00 arasındaki doluluk yüzdeleri ve kuyrukta bekleyen görev sayısı (7, yeni görev
-  "Kuyruk #8") tasarımdaki sabit değerler. Ajan kuyruğu backend'i gelince oradan gelecek;
-  varsayılan başlangıç saati (en sakin saat) de buna göre değişir.
-- [ ] **Alt görevlere bölme temsili** (`frontend/src/pages/assign/splitTask.ts`). Metin cümle,
-  virgül ve "ve" bağlacından bölünüyor; adım süreleri başlık uzunluğundan türetilen anlamsız
-  değerler. Gerçek bölmeyi ve süre tahminini AI yapacak; `SubtaskPlan` şekli korunursa sadece bu
-  dosya değişir.
+- [ ] **Görevler, commit'ler ve diff'ler örnek veri** (`frontend/src/pages/completed/completedTasks.ts:70`,
+  tasarımdaki 3 görev). Görev çalıştırıcısı commit atmaya başlayınca
+  `GET /api/projects/{id}/processes?status=done&status=failed` (liste) ve
+  `GET .../processes/{pid}` (ayrıntı) bağlanacak. Commit hash'i, tarih ve diff satırları için
+  backend'de ayrıca bir alan ya da endpoint gerekecek. `CompletedTask` tipi korunursa
+  bileşenler değişmez.
+- [ ] **Push sahte** (`frontend/src/pages/completed/push.ts`, `startFakePush`). Git çıktısı ve
+  sonuç tasarımdaki sabit satırlar: başarısız görevin push'u reddedilir, başarılınınki kabul edilir.
+  Push endpoint'i, projenin kendi PAT'i ile ve yalnızca `codevo/...` dalına gönderecek şekilde
+  yazılınca bağlanacak.
+- [ ] **Ajan e-postası ve uzak depo adresi sabit** (`frontend/src/pages/completed/completedTasks.ts:58-62`,
+  `AGENT_EMAIL`, `REMOTE_URL`). E-posta görev çalıştırıcının commit ayarlarından, repo adresi
+  projenin `git_url` alanından gelmeli.
+- [ ] **İnceleme durumu kaydedilmiyor** (`frontend/src/pages/completed/CompletedTasksPage.tsx:58`).
+  Hangi commit'lerin açıldığı ve hangi dosyaların kapatıldığı sadece sayfanın state'inde; sayfadan
+  çıkınca sıfırlanır. Push onayındaki "henüz açmadınız" uyarısı da buna dayanıyor.
 
 ## Test
 
@@ -134,3 +187,8 @@ Sayfa tasarımdaki gibi çalışıyor ama backend'e bağlı değil; aşağıdaki
   Backend için bir test altyapısı (ör. `pytest`) kurulmalı.
 - [ ] **`/api/health`'in 503 dalı hiç denenmedi** (`backend/app/health/router.py:19-21`).
   MongoDB kapalıyken davranışı doğrulanmalı.
+- [ ] **TFS ve codeBeamer önerileri yalnızca taklit sunucularla denendi.** TFS önerileri
+  (`backend/app/projects/tfs.py`, `list_open_work_items`) küçük bir Azure DevOps taklidiyle,
+  codeBeamer önerileri ve tracker kontrolü (`backend/app/suggestions/codebeamer.py`)
+  `~/codebeamer-mcp/mock-server.mjs` ile denendi. Gerçek TFS (WIQL, `@project`) ve gerçek
+  codeBeamer'ın (`/v3/items/query` cevabının biçimi, durum adları) cevapları doğrulanmalı.

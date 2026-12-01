@@ -12,6 +12,8 @@ export type ProjectCreateRequest = {
   title: string
   git_repo_name: string
   git_url: string
+  /** Repoya erişim anahtarı (TFS PAT). Backend repoyu bununla klonlar; cevapta geri dönmez. */
+  pat: string
   /** 7 modülün hepsi için bir seçim. */
   modules: Record<BackendModuleId, ModuleChoice>
 }
