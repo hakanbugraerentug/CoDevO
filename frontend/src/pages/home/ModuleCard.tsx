@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { Link } from 'react-router'
 import ModuleIcon from './ModuleIcon'
 import type { HomeModule } from './modules'
 import './ModuleCard.css'
@@ -24,17 +25,17 @@ export default function ModuleCard({ module, index, onActiveChange }: ModuleCard
     animationDelay: `${(0.45 + index * 0.05).toFixed(2)}s`,
   }
 
-  return (
-    // Modül sayfaları henüz yok; href="#" geçici, router gelince gerçek adrese bağlanacak.
-    <a
-      className="cv-module-card"
-      href="#"
-      style={style}
-      onMouseEnter={() => onActiveChange(true)}
-      onMouseLeave={() => onActiveChange(false)}
-      onFocus={() => onActiveChange(true)}
-      onBlur={() => onActiveChange(false)}
-    >
+  // Üzerine gelme / odak olayları, kart link de olsa düz <a> da olsa aynı.
+  // {...activeHandlers} bu dört fonksiyonu tek tek prop olarak verir.
+  const activeHandlers = {
+    onMouseEnter: () => onActiveChange(true),
+    onMouseLeave: () => onActiveChange(false),
+    onFocus: () => onActiveChange(true),
+    onBlur: () => onActiveChange(false),
+  }
+
+  const content = (
+    <>
       <span className="cv-module-card-icon">
         <ModuleIcon id={module.id} />
       </span>
@@ -42,6 +43,24 @@ export default function ModuleCard({ module, index, onActiveChange }: ModuleCard
         <span className="cv-module-card-title">{module.title}</span>
         <span className="cv-module-card-subtitle">{module.subtitle}</span>
       </span>
+    </>
+  )
+
+  // Sayfası olan modül (şimdilik sadece Görevlendir) kendi adresine gider.
+  // <Link> sayfayı yeniden yüklemeden adres değiştirir; ekranda yine bir <a> olarak çizilir.
+  // to="assign" göreli bir yol: bulunulan /projects/<id> adresinin sonuna eklenir.
+  if (module.path !== undefined) {
+    return (
+      <Link className="cv-module-card" to={module.path} style={style} {...activeHandlers}>
+        {content}
+      </Link>
+    )
+  }
+
+  // Diğer modüllerin sayfası henüz yok; href="#" geçici.
+  return (
+    <a className="cv-module-card" href="#" style={style} {...activeHandlers}>
+      {content}
     </a>
   )
 }

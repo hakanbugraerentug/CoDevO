@@ -1,0 +1,21 @@
+/* Görevlendir sayfasının genel düzeni. Değerler Görevlendir tasarımından (Gorevlendir.dc.html). */
+
+/* Sayfa en az ekran yüksekliğinde olur; üst bar ve main alt alta dizilir. */
+.cv-assign-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+
+/* İçerik en fazla 1320px genişliğinde, yatayda ortalanır; bölümler arası 20px. */
+.cv-assign-main {
+  flex-grow: 1;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 24px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}

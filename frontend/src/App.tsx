@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router'
+import AssignPage from './pages/assign/AssignPage'
 import HomePage from './pages/home/HomePage'
 import LoginPage from './pages/login/LoginPage'
 import ProjectSelectPage from './pages/projects/ProjectSelectPage'
@@ -10,6 +11,7 @@ import type { ProjectRef } from './pages/projects/projects'
  *   /login                → Giriş
  *   /projects             → Proje Seçimi   (giriş yoksa → /login)
  *   /projects/:projectId  → Anasayfa       (giriş yoksa → /login, proje seçilmediyse → /projects)
+ *   /projects/:projectId/assign → Görevlendir (koruması anasayfayla aynı)
  *   diğer her yol         → /projects
  *
  * Giriş bilgisi ve seçili proje sadece bellekte (state) duruyor. Sayfa yenilenince ya da adres
@@ -71,6 +73,24 @@ export default function App() {
               username={username}
               projectName={selectedProject.name}
               onBackToProjects={() => navigate('/projects')}
+              onLogout={handleLogout}
+            />
+          )
+        }
+      />
+
+      <Route
+        path="/projects/:projectId/assign"
+        element={
+          username === null ? (
+            <Navigate to="/login" replace />
+          ) : selectedProject === null ? (
+            <Navigate to="/projects" replace />
+          ) : (
+            <AssignPage
+              username={username}
+              projectName={selectedProject.name}
+              onBackToProject={() => navigate(`/projects/${selectedProject.id}`)}
               onLogout={handleLogout}
             />
           )
