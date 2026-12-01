@@ -1,0 +1,282 @@
+/* "Bu gecenin yoğunluğu" penceresi. Değerler Görevlendir tasarımından (Gorevlendir.dc.html). */
+
+/* ---- Başlık satırı ---- */
+
+.cv-night-load-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/* Ay ikonu başlığın ilk satırıyla hizalansın diye 3px aşağıda. */
+.cv-night-load-head-icon {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--brand-primary);
+}
+
+.cv-night-load-heading {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* DESIGN.md'deki .heading-sm */
+.cv-night-load-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.cv-night-load-subtitle {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+/* "7 görev kuyrukta" hapı */
+.cv-night-load-queue {
+  height: 24px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  background: var(--brand-primary-subtle);
+  color: var(--brand-primary);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---- Grafik ---- */
+
+.cv-night-load-chart {
+  display: flex;
+  gap: 8px;
+}
+
+/*
+ * Dikey eksen: %100 en üstte, %0 en altta, aralarına eşit dağılmış.
+ * Yükseklik 178px: tasarımda 160px yazıyor ama 18px üst boşluk hariç (content-box); 160 + 18 = 178.
+ * 18px üst boşluk, sütunların üstündeki yüzde yazısına ayrılan yer.
+ */
+.cv-night-load-axis {
+  height: 178px;
+  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 11px;
+  line-height: 12px;
+  color: var(--text-tertiary);
+  text-align: right;
+}
+
+/*
+ * Sütunların alanı. Arka plandaki yatay çizgiler: 18px'ten başlayan 160px'lik bölgede her 40px'te
+ * (%25'te) bir 1px'lik çizgi. Çizgiyi repeating-linear-gradient çiziyor: 39px saydam, 1px renkli.
+ */
+.cv-night-load-bars {
+  flex-grow: 1;
+  height: 202px;
+  display: flex;
+  gap: 6px;
+  /* tokens.css'te karşılığı yok; tasarımdaki çok açık ızgara rengi. */
+  background: repeating-linear-gradient(to top, transparent 0, transparent 39px, #eef1f6 39px, #eef1f6 40px);
+  background-position: 0 18px;
+  background-size: 100% 160px;
+  background-repeat: no-repeat;
+}
+
+/* Dar ekranda sütunlar arası boşluk azalır; yoksa sütunlar yüzde yazısından dar kalıp taşar. */
+@media (width <= 600px) {
+  .cv-night-load-bars {
+    gap: 2px;
+  }
+}
+
+/* Her sütun bir buton: üstte sütunun kendisi, altta saat. */
+.cv-night-load-bar {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Sütun parçaları alttan yukarı dizilir (justify-content: flex-end). */
+.cv-night-load-bar-stack {
+  flex-grow: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.cv-night-load-bar-percent {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+/* Doluluk sütunu; yüksekliği TSX'te hesaplanır, değişince yumuşakça büyür/küçülür. */
+.cv-night-load-bar-fill {
+  width: 72%;
+  border-radius: 4px;
+  transition: height 0.3s;
+}
+
+/* Üstünde çizgili ek varsa sadece alt köşeler yuvarlak; ikisi tek sütun gibi görünür. */
+.cv-night-load-bar-fill-under {
+  border-radius: 0 0 4px 4px;
+}
+
+/* Üzerine gelince sütun biraz açılır. */
+.cv-night-load-bar:hover .cv-night-load-bar-fill {
+  filter: brightness(1.15);
+}
+
+/* Seviye renkleri (açıklamadaki kareler de bunları kullanır). */
+.cv-night-load-bar-fill-calm {
+  background: var(--brand-primary-40);
+}
+
+.cv-night-load-bar-fill-medium {
+  background: var(--brand-primary-60);
+}
+
+.cv-night-load-bar-fill-busy {
+  background: var(--brand-primary);
+}
+
+/* Yeni görevin eklediği doluluk: turuncu çapraz çizgili. */
+.cv-night-load-bar-added {
+  width: 72%;
+  border-radius: 4px 4px 0 0;
+  /* #ff7849 tokens.css'te yok; DESIGN.md'deki koyu tema --brand-accent'i (açık turuncu). */
+  background: repeating-linear-gradient(45deg, var(--brand-accent) 0, var(--brand-accent) 4px, #ff7849 4px, #ff7849 8px);
+  transition: height 0.3s;
+}
+
+.cv-night-load-bar-hour {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+/* ---- Seçili sütun: turuncu yazılar ve sütunun etrafında beyaz + turuncu halka ---- */
+
+.cv-night-load-bar-selected .cv-night-load-bar-percent,
+.cv-night-load-bar-selected .cv-night-load-bar-hour {
+  color: var(--brand-accent);
+}
+
+.cv-night-load-bar-selected .cv-night-load-bar-hour {
+  font-weight: 700;
+}
+
+.cv-night-load-bar-selected .cv-night-load-bar-fill {
+  box-shadow:
+    0 0 0 2px var(--canvas),
+    0 0 0 4px var(--brand-accent);
+}
+
+/* ---- Renk açıklaması ---- */
+
+.cv-night-load-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+.cv-night-load-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cv-night-load-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.cv-night-load-swatch-task {
+  background: var(--brand-accent);
+}
+
+/* ---- Bilgi kutusu ---- */
+
+.cv-night-load-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--brand-primary-subtle);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.cv-night-load-info-icon {
+  flex-shrink: 0;
+  color: var(--brand-primary);
+}
+
+/* ---- Butonlar ---- */
+
+.cv-night-load-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+/* İkincil buton (DESIGN.md'deki .btn-secondary). */
+.cv-night-load-cancel {
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  color: var(--text-primary);
+  font: 600 14px var(--font);
+  cursor: pointer;
+}
+
+.cv-night-load-cancel:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-sunken);
+}
+
+/* Birincil buton (DESIGN.md'deki .btn-primary). */
+.cv-night-load-confirm {
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+  font: 600 14px var(--font);
+  cursor: pointer;
+}
+
+.cv-night-load-confirm:hover {
+  background: var(--brand-primary-hover);
+}

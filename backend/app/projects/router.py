@@ -13,7 +13,16 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from app.db import get_db
 from app.fake_auth.dependencies import get_current_username
-from app.projects.schemas import AllowedUsersUpdate, ProjectCreate, ProjectOut, ProjectUpdate
+from app.projects.schemas import (
+    AllowedUsersUpdate,
+    ModuleId,
+    ModuleToggle,
+    ProjectCreate,
+    ProjectOut,
+    ProjectUpdate,
+    TfsSettings,
+)
+from app.projects.tfs import InvalidProjectUrl, check_connection, parse_project_url
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 
@@ -153,6 +162,77 @@ async def delete_project(
     # GEÇİCİ: Yalnızca proje dokümanı siliniyor. Projeye bağlı kayıtlar (notifications,
     # processes, project_modules) ve klonlanan proje klasörü oluştukça burada onlar da silinecek.
     await db.projects.delete_one({"_id": doc["_id"]})
+
+
+@router.patch("/{project_id}/modules/{module_id}")
+async def set_module_enabled(
+    project_id: str,
+    module_id: ModuleId,
+    body: ModuleToggle,
+    username: str = Depends(get_current_username),
+    db: AsyncDatabase = Depends(get_db),
+) -> ProjectOut:
+    """Bir modülü açar ya da kapatır. Projedeki herkes yapabilir."""
+    # module_id 7 modülden biri değilse FastAPI buraya gelmeden 422 döner (ModuleId bir Literal).
+    doc = await find_project_for_user(db, project_id, username)
+
+    # Nokta gösterimi ("modules.designer.enabled") yalnızca o alanı değiştirir; modules'taki
+    # diğer modüller olduğu gibi kalır. module_id yukarıda doğrulandığı için alan adına
+    # kullanıcıdan rastgele bir metin giremez.
+    updated = await db.projects.find_one_and_update(
+        {"_id": doc["_id"]},
+        {
+            "$set": {
+                f"modules.{module_id}.enabled": body.enabled,
+                "updated_at": datetime.now(timezone.utc),
+            }
+        },
+        return_document=ReturnDocument.AFTER,
+    )
+    return ProjectOut(id=str(updated["_id"]), **updated)
+
+
+@router.put("/{project_id}/tfs")
+async def set_tfs(
+    project_id: str,
+    body: TfsSettings,
+    username: str = Depends(get_current_username),
+    db: AsyncDatabase = Depends(get_db),
+) -> ProjectOut:
+    """TFS ayarlarını kaydeder ve bağlantıyı test eder. Projedeki herkes yapabilir."""
+    # Önce erişim kontrolü: üye olmayan biri sunucuya TFS isteği attıramasın.
+    doc = await find_project_for_user(db, project_id, username)
+
+    try:
+        org_url, tfs_project = parse_project_url(body.url)
+    except InvalidProjectUrl as e:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(e))
+
+    # En fazla TIMEOUT_SECONDS (tfs.py) kadar sürer. Test başarısız olsa da ayarlar kaydedilir:
+    # status "err" zaten "yapılandırılmış ama bağlantı hatalı" demek.
+    tfs_status = await check_connection(org_url, tfs_project, body.pat)
+    now = datetime.now(timezone.utc)
+
+    updated = await db.projects.find_one_and_update(
+        {"_id": doc["_id"]},
+        {
+            "$set": {
+                "tfs": {
+                    "status": tfs_status,
+                    "url": body.url,
+                    # Adresten çıkan proje adı; MCP'de AZURE_DEVOPS_DEFAULT_PROJECT olarak kullanılacak.
+                    "title": tfs_project,
+                    # GEÇİCİ: pat şifrelenmeden saklanıyor, şifrelenecek.
+                    "pat": body.pat,
+                    "checked_at": now,
+                },
+                "updated_at": now,
+            }
+        },
+        return_document=ReturnDocument.AFTER,
+    )
+    # ProjectOut'ta tfs için yalnızca status var; pat cevaba giremez.
+    return ProjectOut(id=str(updated["_id"]), **updated)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)

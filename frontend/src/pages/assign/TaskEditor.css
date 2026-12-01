@@ -1,0 +1,284 @@
+/* Görev editörü kartı. Değerler Görevlendir tasarımından (Gorevlendir.dc.html). */
+
+/* Beyaz kart; içindeki satırlar alt alta, aralarında 14px. min-width: 0 → uzun metin kartı genişletmez. */
+.cv-task-editor {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--canvas);
+  box-shadow: var(--shadow-xs);
+}
+
+/*
+ * Metin bir öneriden doldurulunca kart kısa bir turuncu halkayla parlar.
+ * İki eş animasyon (a / b) var; neden, TaskEditor.tsx'teki highlightClass yorumunda.
+ */
+.cv-task-editor-glow-a {
+  animation: cv-task-editor-glow-a 1.2s ease-out;
+}
+
+.cv-task-editor-glow-b {
+  animation: cv-task-editor-glow-b 1.2s ease-out;
+}
+
+/* 4px'lik açık turuncu halka, 1.2 sn'de kaybolur. */
+@keyframes cv-task-editor-glow-a {
+  from {
+    box-shadow: 0 0 0 4px var(--brand-accent-subtle);
+  }
+  to {
+    box-shadow: 0 0 0 0 var(--brand-accent-subtle);
+  }
+}
+
+@keyframes cv-task-editor-glow-b {
+  from {
+    box-shadow: 0 0 0 4px var(--brand-accent-subtle);
+  }
+  to {
+    box-shadow: 0 0 0 0 var(--brand-accent-subtle);
+  }
+}
+
+/* İşletim sisteminde "hareketi azalt" açıksa parlama yok. */
+@media (prefers-reduced-motion: reduce) {
+  .cv-task-editor-glow-a,
+  .cv-task-editor-glow-b {
+    animation: none;
+  }
+}
+
+/* ---- İkon renkleri (birden çok renkli ikonlar için) ---- */
+
+.cv-task-editor-stroke {
+  stroke: var(--brand-primary);
+}
+
+.cv-task-editor-accent-fill {
+  fill: var(--brand-accent);
+}
+
+.cv-task-editor-brand-fill {
+  fill: var(--brand-primary);
+}
+
+/* ---- Başlık satırı ---- */
+
+.cv-task-editor-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* DESIGN.md'deki .heading-sm */
+.cv-task-editor-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+/* Boşluk: sayaç ve öneri butonunu sağa iter. */
+.cv-task-editor-spacer {
+  flex-grow: 1;
+}
+
+.cv-task-editor-count {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-tertiary);
+}
+
+/* Açık turuncu "öneri" butonu. */
+.cv-task-editor-suggest {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 14px;
+  /* tokens.css'te karşılığı yok; tasarımdaki açık turuncu kenarlık. */
+  border: 1px solid #ffc4ad;
+  border-radius: var(--radius-md);
+  background: var(--brand-accent-subtle);
+  color: var(--text-primary);
+  font: 600 13px var(--font);
+  cursor: pointer;
+}
+
+.cv-task-editor-suggest:hover {
+  /* tokens.css'te karşılığı yok; tasarımdaki biraz koyu açık turuncu. */
+  background: #ffd5c6;
+}
+
+/* Öneri sayısı: turuncu yuvarlak rozet. */
+.cv-task-editor-suggest-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--brand-accent);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* ---- Metin alanı ---- */
+
+/*
+ * resize: vertical → kullanıcı alanı sadece aşağı doğru büyütebilir.
+ * font: textarea tarayıcının yazı tipini kullanmasın diye açıkça veriliyor (global.css sadece button ve input için yapıyor).
+ */
+.cv-task-editor-text {
+  width: 100%;
+  min-height: 168px;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  color: var(--text-primary);
+  font: 400 14px/22px var(--font);
+}
+
+/* Odakta global çerçeve yerine lacivert kenarlık ve açık mavi halka (DESIGN.md → form elemanları). */
+.cv-task-editor-text:focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--brand-primary-subtle);
+  outline: none;
+}
+
+/* ---- "Alt görevlere ayır" satırı ---- */
+
+.cv-task-editor-split {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.cv-task-editor-split-label {
+  flex-grow: 1;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+/* ---- Hata ---- */
+
+.cv-task-editor-error {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--danger);
+}
+
+/* ---- Butonlar ---- */
+
+/* Sığmazsa butonlar alt satıra iner. */
+.cv-task-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Birincil buton (DESIGN.md'deki .btn-primary). */
+.cv-task-editor-submit {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+  font: 600 14px var(--font);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+.cv-task-editor-submit:hover {
+  background: var(--brand-primary-hover);
+}
+
+/* "Başlangıç" butonu: ikincil buton görünümünde; içinde saat, mini grafik ve aşağı ok. */
+.cv-task-editor-start {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  color: var(--text-primary);
+  font: 600 14px var(--font);
+  cursor: pointer;
+}
+
+.cv-task-editor-start:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-sunken);
+}
+
+/* Mini grafik: çubuklar alttan hizalı, solunda ince ayırıcı çizgi. */
+.cv-task-editor-minichart {
+  height: 18px;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 0 6px;
+  border-left: 1px solid var(--border);
+}
+
+/* Çubuğun yüksekliği TaskEditor.tsx'te dolulukten hesaplanıyor; rengi aşağıdaki seviye sınıflarından. */
+.cv-task-editor-minibar {
+  width: 3px;
+  border-radius: 1px;
+}
+
+.cv-task-editor-minibar-calm {
+  background: var(--brand-primary-40);
+}
+
+.cv-task-editor-minibar-medium {
+  background: var(--brand-primary-60);
+}
+
+.cv-task-editor-minibar-busy {
+  background: var(--brand-primary);
+}
+
+.cv-task-editor-minibar-selected {
+  background: var(--brand-accent);
+}
+
+.cv-task-editor-chevron {
+  stroke: var(--text-secondary);
+}
+
+/* İkincil buton (DESIGN.md'deki .btn-secondary). */
+.cv-task-editor-clear {
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  color: var(--text-primary);
+  font: 600 14px var(--font);
+  cursor: pointer;
+}
+
+.cv-task-editor-clear:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-sunken);
+}

@@ -42,6 +42,9 @@ async def create_indexes(client: AsyncMongoClient) -> None:
     # "Bu kullanıcının projeleri" sorgusu için (GET /api/projects).
     await db.projects.create_index("allowed_users")
 
+    # Okunmamış bildirim sayıları için (project_id: {$in: [...]}, GET /api/projects).
+    await db.notifications.create_index("project_id")
+
 
 def get_db(request: Request) -> AsyncDatabase:
     # İstemciyi lifespan app.state'e koydu; buradan veritabanını seçip veriyoruz.

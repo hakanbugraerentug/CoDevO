@@ -24,6 +24,11 @@ ModuleChoice = Literal["yes", "no", "ai"]
 # Entegrasyon durumu: ok = bağlı, off = yapılandırılmamış, err = bağlantı hatalı.
 IntegrationStatus = Literal["ok", "off", "err"]
 
+# 7 modülün id'leri; ModuleChoices ve ProjectModules'taki alan adlarıyla aynı.
+ModuleId = Literal[
+    "designer", "documenter", "structurer", "tester", "deployer", "security_reviewer", "analyzer"
+]
+
 
 # ---------- İstek (girdi) ----------
 
@@ -64,6 +69,24 @@ class AllowedUsersUpdate(BaseModel):
     """PUT /api/projects/{id}/allowed_users isteğinin gövdesi: üye listesinin tamamı."""
 
     allowed_users: list[NonEmptyStr]
+
+
+class ModuleToggle(BaseModel):
+    """PATCH /api/projects/{id}/modules/{module_id} isteğinin gövdesi."""
+
+    enabled: bool
+
+
+class TfsSettings(BaseModel):
+    """
+    PUT /api/projects/{id}/tfs isteğinin gövdesi.
+
+    url: TFS / Azure DevOps proje adresi, ör. https://dev.azure.com/kurum/proje
+         (repo adresi değil; repo adresi projenin git_url alanında).
+    """
+
+    url: NonEmptyStr
+    pat: NonEmptyStr
 
 
 # ---------- Cevap (çıktı) ----------

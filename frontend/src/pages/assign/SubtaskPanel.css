@@ -1,0 +1,344 @@
+/* Alt görevler / kuyruk bölümü. Değerler Görevlendir tasarımından (Gorevlendir.dc.html). */
+
+/* overflow: hidden → lacivert başlık şeridi kartın yuvarlak köşelerinden taşmasın. */
+.cv-subtask-panel {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--canvas);
+  box-shadow: var(--shadow-xs);
+}
+
+/* ---- İkon renkleri ---- */
+
+.cv-subtask-panel-head-stroke {
+  stroke: var(--text-on-brand);
+}
+
+.cv-subtask-panel-accent-fill {
+  fill: var(--brand-accent);
+}
+
+/* ---- Lacivert başlık şeridi ---- */
+
+/* Sığmazsa (flex-wrap) sağdaki not alt satıra iner. */
+.cv-subtask-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 24px;
+  background: linear-gradient(120deg, var(--brand-primary) 0%, var(--brand-primary-hover) 100%);
+  color: var(--text-on-brand);
+}
+
+/* DESIGN.md'deki .heading-sm */
+.cv-subtask-panel-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+/* "6 adım" hapı: lacivert üstünde yarı saydam beyaz. */
+.cv-subtask-panel-count {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  /* tokens.css'te karşılığı yok; tasarımdaki yarı saydam beyaz. */
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+/* Boşluk: sağdaki notu sağa iter. */
+.cv-subtask-panel-spacer {
+  flex-grow: 1;
+}
+
+.cv-subtask-panel-note {
+  font-size: 12px;
+  color: var(--brand-primary-20);
+}
+
+/* Dal adı gibi teknik metin, kod yazı tipiyle. */
+.cv-subtask-panel-note-mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* ---- Lacivert kutuda halka ikonu (ana görev şeridi ve kuyruk kartı) ---- */
+
+.cv-subtask-panel-emblem {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--brand-primary);
+}
+
+.cv-subtask-panel-emblem-sm {
+  width: 28px;
+  height: 28px;
+}
+
+/* ---- Ana görev şeridi (anahtar açıkken) ---- */
+
+.cv-subtask-panel-main {
+  padding: 20px 24px 8px;
+}
+
+.cv-subtask-panel-main-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--brand-primary-20);
+  border-radius: 10px;
+  background: var(--brand-primary-subtle);
+}
+
+/* Tek satır; sığmayan kısım "…" ile kesilir. min-width: 0 olmadan flex içinde kesme çalışmaz. */
+.cv-subtask-panel-main-task {
+  flex-grow: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.cv-subtask-panel-main-time {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* ---- Adım listesi (zaman çizelgesi) ---- */
+
+/* En fazla 380px; daha uzun liste kaydırılır. İnce, açık renkli kaydırma çubuğu (Firefox ve yeni Chrome). */
+.cv-subtask-panel-scroll {
+  max-height: 380px;
+  overflow-y: auto;
+  padding: 0 24px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--brand-primary-20) transparent;
+}
+
+/*
+ * Soldaki 34px'lik boşluk dikey çizgiye ve noktalara yer açar.
+ * position: relative → dikey çizgi (::before) listeye göre konumlanır.
+ */
+.cv-subtask-panel-steps {
+  position: relative;
+  margin: 0;
+  padding: 4px 0 0 34px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Adımları birbirine bağlayan dikey çizgi; son adımın ortasında biter. */
+.cv-subtask-panel-steps::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 0;
+  bottom: 22px;
+  width: 2px;
+  background: var(--brand-primary-20);
+}
+
+/*
+ * Her adım bir beyaz satır; belirirken 8px yukarıdan kayarak gelir (gecikmesi TSX'te).
+ * flex-wrap: dar ekranda saat ve commit hapı alt satıra iner (tasarımda yok; yoksa başlık ezilir).
+ */
+.cv-subtask-panel-step {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--canvas);
+  animation: cv-subtask-panel-row-in 0.35s ease-out both;
+}
+
+/* Dikey çizgiden satıra uzanan yatay kol. */
+.cv-subtask-panel-step::before {
+  content: '';
+  position: absolute;
+  left: -21px;
+  top: 50%;
+  width: 20px;
+  height: 2px;
+  background: var(--brand-primary-20);
+}
+
+/* Çizginin üstündeki halka: ilk adımda turuncu, diğerlerinde açık lacivert. */
+.cv-subtask-panel-step::after {
+  content: '';
+  position: absolute;
+  left: -26px;
+  top: calc(50% - 5px);
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--brand-primary-60);
+  border-radius: var(--radius-full);
+  background: var(--canvas);
+}
+
+.cv-subtask-panel-step:first-child::after {
+  border-color: var(--brand-accent);
+}
+
+.cv-subtask-panel-step-number {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--brand-primary-subtle);
+  color: var(--brand-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/*
+ * flex: 1 1 160px → başlık en az 160px yer ister, kalanı doldurur. Bu kadar yer kalmazsa
+ * yanındaki saat ve commit hapı alt satıra iner. min-width: 0 → uzun başlık kendi içinde kırılır.
+ */
+.cv-subtask-panel-step-title {
+  flex: 1 1 160px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.cv-subtask-panel-step-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.cv-subtask-panel-step-time-icon {
+  stroke: var(--text-tertiary);
+}
+
+/*
+ * "commit 3" hapı, kod yazı tipiyle.
+ * Yükseklik 24px: tasarımda 22px yazıyor ama kenarlık hariç (content-box); 22 + 2×1 kenarlık = 24.
+ */
+.cv-subtask-panel-step-commit {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+/* ---- Kuyruk kartı (anahtar kapalıyken) ---- */
+
+.cv-subtask-panel-body {
+  padding: 20px 24px;
+}
+
+/* Belirirken 8px yukarıdan kayarak gelir. */
+.cv-subtask-panel-queue {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--brand-primary-20);
+  border-radius: 10px;
+  background: var(--brand-primary-subtle);
+  animation: cv-subtask-panel-row-in 0.35s ease-out both;
+}
+
+/* min-width: 0 + overflow-wrap → uzun görev metni kartı taşırmadan alt satırlara kırılır. */
+.cv-subtask-panel-queue-task {
+  flex-grow: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+/* Beyaz hap: kuyruktaki sıra ve başlangıç saati. */
+.cv-subtask-panel-queue-badge {
+  height: 24px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  background: var(--canvas);
+  color: var(--brand-primary);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---- Boş durum ---- */
+
+.cv-subtask-panel-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.cv-subtask-panel-empty-stroke {
+  stroke: var(--brand-primary-40);
+}
+
+.cv-subtask-panel-empty-fill {
+  fill: var(--brand-primary-40);
+}
+
+.cv-subtask-panel-empty-text {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+/* ---- Animasyon ---- */
+
+/* "to" yazılmadığı için öğenin normal hâline varır. */
+@keyframes cv-subtask-panel-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* İşletim sisteminde "hareketi azalt" açıksa animasyon yok. */
+@media (prefers-reduced-motion: reduce) {
+  .cv-subtask-panel-step,
+  .cv-subtask-panel-queue {
+    animation: none;
+  }
+}

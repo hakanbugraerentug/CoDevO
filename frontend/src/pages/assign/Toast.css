@@ -1,0 +1,46 @@
+/* Kısa bildirim (toast). Değerler Görevlendir tasarımından (Gorevlendir.dc.html). */
+
+/* position: fixed → sayfa kaydırılsa da ekranın sağ altında durur. */
+.cv-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-lg);
+  /* Koyu lacivert zemin: metin rengiyle aynı ton. */
+  background: var(--text-primary);
+  color: var(--text-on-brand);
+  font-size: 14px;
+  line-height: 22px;
+  /* tokens.css'te karşılığı yok; tasarımdaki gölge. */
+  box-shadow: 0 12px 32px rgba(0, 26, 74, 0.25);
+  animation: cv-toast-in 0.3s ease-out both;
+}
+
+.cv-toast-check-circle {
+  /* tokens.css'te karşılığı yok; koyu zeminde iyi görünen açık yeşil (DESIGN.md'deki koyu tema --success). */
+  fill: #34d399;
+}
+
+.cv-toast-check-mark {
+  stroke: var(--text-primary);
+}
+
+/* 12px aşağıdan, saydamdan belirir. */
+@keyframes cv-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* İşletim sisteminde "hareketi azalt" açıksa toast animasyonsuz görünür. */
+@media (prefers-reduced-motion: reduce) {
+  .cv-toast {
+    animation: none;
+  }
+}

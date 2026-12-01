@@ -1,0 +1,306 @@
+/* "Benim yerime görev öner" penceresi. Değerler Görevlendir tasarımından (Gorevlendir.dc.html). */
+
+/* ---- Başlık ---- */
+
+/* Sığmazsa (flex-wrap) açıklama alt satıra iner. */
+.cv-suggestions-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.cv-suggestions-head-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  background: var(--brand-accent-subtle);
+}
+
+.cv-suggestions-accent-fill {
+  fill: var(--brand-accent);
+}
+
+.cv-suggestions-brand-fill {
+  fill: var(--brand-primary);
+}
+
+/* flex: 1 1 320px → başlık en az 320px yer ister, kalanı doldurur. */
+.cv-suggestions-heading {
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* DESIGN.md'deki .heading-lg */
+.cv-suggestions-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+.cv-suggestions-subtitle {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text-secondary);
+}
+
+/* X butonu başlığın ilk satırıyla hizalı, ortada değil. */
+.cv-suggestions-close {
+  align-self: flex-start;
+}
+
+/* ---- Sütunlar ---- */
+
+/* Her sütun en az 300px; sığdığı kadar yan yana, sığmazsa alt alta. min(…, 100%): dar ekranda taşmaz. */
+.cv-suggestions-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 16px;
+}
+
+.cv-suggestions-column {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--brand-primary-subtle) 0%, var(--surface) 100%);
+}
+
+.cv-suggestions-column-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--canvas);
+}
+
+/* Kaynağın renkli karosu; içindeki ikon beyaz (currentColor). Renk aşağıda kaynağa göre. */
+.cv-suggestions-source-tile {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  color: var(--text-on-brand);
+}
+
+.cv-suggestions-source-text {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.cv-suggestions-source-name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.cv-suggestions-source-subtitle {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+.cv-suggestions-source-count {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  background: var(--brand-primary-subtle);
+  color: var(--brand-primary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+/*
+ * Kartların kaydığı pencere. Üstte ve altta 40px'lik bölgede kartlar saydamlaşarak kaybolur:
+ * mask-image siyah olan yerleri gösterir, saydam olan yerleri gizler.
+ */
+.cv-suggestions-viewport {
+  position: relative;
+  height: 440px;
+  /* Üst boşluk kayan şeritte değil burada; yoksa şeridin yarısı bir kopyadan uzun olur, döngü sıçrar. */
+  padding-top: 12px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+}
+
+/* İki kopyayı taşıyan şerit; süresi TSX'te kaynağa göre veriliyor. */
+.cv-suggestions-track {
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px;
+  animation: cv-suggestions-scroll linear infinite;
+}
+
+/* Üzerine gelince ya da klavyeyle içindeki bir butona gelince sütun durur. */
+.cv-suggestions-viewport:hover .cv-suggestions-track,
+.cv-suggestions-viewport:focus-within .cv-suggestions-track {
+  animation-play-state: paused;
+}
+
+/*
+ * Bir kopya. Kartlar arası 10px; kopyanın altında da 10px boşluk var ki iki kopya arası
+ * kartlar arasıyla aynı olsun ve şeridin yarısı tam bir kopya etsin (döngü atlamadan döner).
+ */
+.cv-suggestions-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 10px;
+}
+
+/* Şerit yarısı kadar, yani bir kopya kadar yukarı kayar. */
+@keyframes cv-suggestions-scroll {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+/* ---- Öneri kartı ---- */
+
+.cv-suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--canvas);
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.cv-suggestion:hover {
+  border-color: var(--brand-primary-40);
+  box-shadow: var(--shadow-lg);
+}
+
+.cv-suggestion-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Tür etiketi; renkleri aşağıda kaynağa göre. */
+.cv-suggestion-tag {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.cv-suggestion-reference {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.cv-suggestion-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.cv-suggestion-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cv-suggestion-meta {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+/* Lacivert çerçeveli küçük buton; üzerine gelince dolar. */
+.cv-suggestion-use {
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--brand-primary);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  color: var(--brand-primary);
+  font: 600 12px var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cv-suggestion-use:hover {
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+}
+
+/* ---- Kaynak renkleri: karo ve etiket ---- */
+
+.cv-suggestions-source-tfs .cv-suggestions-source-tile {
+  background: var(--brand-primary);
+}
+
+.cv-suggestions-source-tfs .cv-suggestion-tag {
+  background: var(--brand-primary-subtle);
+  color: var(--brand-primary);
+}
+
+.cv-suggestions-source-codebeamer .cv-suggestions-source-tile {
+  background: var(--support-teal);
+}
+
+.cv-suggestions-source-codebeamer .cv-suggestion-tag {
+  /* tokens.css'te karşılığı yok; tasarımdaki açık ve koyu camgöbeği. */
+  background: #e0f1f2;
+  color: #055a61;
+}
+
+.cv-suggestions-source-agents .cv-suggestions-source-tile {
+  background: var(--brand-accent);
+}
+
+.cv-suggestions-source-agents .cv-suggestion-tag {
+  background: var(--brand-accent-subtle);
+  /* tokens.css'te karşılığı yok; açık turuncu zeminde okunan koyu turuncu. */
+  color: #9a3412;
+}
+
+/*
+ * İşletim sisteminde "hareketi azalt" açıksa sütunlar kaymaz; kullanıcı kendisi kaydırır.
+ * Döngü için çizilen ikinci kopyaya da gerek kalmaz.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .cv-suggestions-track {
+    animation: none;
+  }
+
+  .cv-suggestions-viewport {
+    overflow-y: auto;
+  }
+
+  .cv-suggestions-group-copy {
+    display: none;
+  }
+}
