@@ -4,6 +4,7 @@ Bildirimlerin veri modelleri (Pydantic şemaları).
 - NotificationCreate: Yeni bildirimin girdisi. Hem POST isteğinin gövdesi hem de
   create_notification()'ın değerleri denetlemek için kullandığı model.
 - NotificationOut: API'nin döndürdüğü bildirim. DB'deki ObjectId'ler string olarak verilir.
+- NotificationCounts: Her module_id için okunmamış bildirim sayısı (proje listesinde).
 
 DB'deki dokümanın yapısı: backend/docs/db-design.md → "notifications"
 """
@@ -13,7 +14,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from app.projects.schemas import NonEmptyStr
+from app.common_types import NonEmptyStr
 
 # Bildirimin ait olabileceği 9 değer: 7 modül + Görevlendir (tasks) ve Bitmiş Görevler
 # (finished_tasks). Bu ikisi modül değildir; yalnızca bildirimlerde geçerlidir.
@@ -48,3 +49,20 @@ class NotificationOut(BaseModel):
     description: str
     read_by: list[str]
     created_at: datetime
+
+
+class NotificationCounts(BaseModel):
+    """
+    Her module_id için okunmamış bildirim sayısı. Alanlar NotificationModuleId'deki 9 değerle
+    aynı. Hepsi her zaman bulunur; bildirimi olmayanlar varsayılan değerle 0'dır.
+    """
+
+    designer: int = 0
+    documenter: int = 0
+    structurer: int = 0
+    tester: int = 0
+    deployer: int = 0
+    security_reviewer: int = 0
+    analyzer: int = 0
+    tasks: int = 0
+    finished_tasks: int = 0

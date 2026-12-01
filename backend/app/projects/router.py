@@ -13,11 +13,13 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from app.db import get_db
 from app.fake_auth.dependencies import get_current_username
+from app.notifications.service import count_unread_by_module
 from app.projects.schemas import (
     AllowedUsersUpdate,
     ModuleId,
     ModuleToggle,
     ProjectCreate,
+    ProjectListItem,
     ProjectOut,
     ProjectUpdate,
     TfsSettings,
@@ -51,15 +53,24 @@ async def find_project_for_user(db: AsyncDatabase, project_id: str, username: st
 async def list_projects(
     username: str = Depends(get_current_username),
     db: AsyncDatabase = Depends(get_db),
-) -> list[ProjectOut]:
-    """Çağıranın erişebildiği projeleri döner. En son güncellenen en üstte."""
+) -> list[ProjectListItem]:
+    """
+    Çağıranın erişebildiği projeleri, okunmamış bildirim sayılarıyla birlikte döner.
+    En son güncellenen en üstte.
+    """
     # allowed_users bir dizi; {"allowed_users": username} dizinin içinde username geçen
     # dokümanları bulur. Bu sorgu allowed_users indeksini kullanır (bkz. db.create_indexes).
     cursor = db.projects.find({"allowed_users": username}).sort("updated_at", -1)
     docs = await cursor.to_list()
 
-    # _id dışarıya string "id" olarak verilir; ProjectOut gizli alanları yok sayar.
-    return [ProjectOut(id=str(doc["_id"]), **doc) for doc in docs]
+    # Bütün projelerin okunmamış bildirim sayıları tek sorguda; proje başına sorgu atılmaz.
+    counts = await count_unread_by_module(db, [doc["_id"] for doc in docs], username)
+
+    # _id dışarıya string "id" olarak verilir; ProjectListItem gizli alanları yok sayar.
+    return [
+        ProjectListItem(id=str(doc["_id"]), unread_notifications=counts[doc["_id"]], **doc)
+        for doc in docs
+    ]
 
 
 @router.get("/{project_id}")
@@ -159,9 +170,14 @@ async def delete_project(
             "Projeyi yalnızca oluşturan silebilir.",
         )
 
-    # GEÇİCİ: Yalnızca proje dokümanı siliniyor. Projeye bağlı kayıtlar (notifications,
-    # processes, project_modules) ve klonlanan proje klasörü oluştukça burada onlar da silinecek.
     await db.projects.delete_one({"_id": doc["_id"]})
+
+    # Projeye bağlı bildirimler de silinir. Önce proje silindiği için bu adım yarıda kalsa bile
+    # geride kalan bildirimlere kimse ulaşamaz (erişim proje üzerinden).
+    await db.notifications.delete_many({"project_id": doc["_id"]})
+
+    # GEÇİCİ: Projeye bağlı diğer kayıtlar (processes, project_modules) ve klonlanan proje
+    # klasörü oluştukça burada onlar da silinecek.
 
 
 @router.patch("/{project_id}/modules/{module_id}")

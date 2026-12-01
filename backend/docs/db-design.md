@@ -156,8 +156,9 @@ Endpoint: `GET /api/projects` (`backend/app/projects/router.py`).
   Bu sorgu `allowed_users` indeksini kullanır.
 - Sıralama: `updated_at`'e göre azalan; en son güncellenen proje en üstte.
 - Sayfalama yok; bütün liste tek seferde döner.
-- Cevaptaki her proje, oluşturma endpoint'iyle aynı biçimdedir (`ProjectOut`): `pat` ve
-  `password` yer almaz, entegrasyonlar için yalnızca `status` döner.
+- Cevaptaki her proje `ProjectListItem` biçimindedir: `ProjectOut` + `unread_notifications`
+  (çağıranın okunmamış bildirim sayıları; bkz. `notifications` → "Okunmamış sayılar nasıl
+  hesaplanır"). `pat` ve `password` yer almaz, entegrasyonlar için yalnızca `status` döner.
 
 ### Tek proje nasıl okunur
 
@@ -209,9 +210,11 @@ Endpoint: `DELETE /api/projects/{id}` (`backend/app/projects/router.py`).
 - Yalnızca projeyi oluşturan (`created_by`) yapabilir. Diğer üyeler **403**, üye olmayanlar
   **404** alır.
 - Silme kalıcıdır (`delete_one`); geri alınamaz. Başarılıysa **204**, cevap gövdesi yok.
-- **GEÇİCİ:** Yalnızca proje dokümanı silinir. Projeye bağlı kayıtlar (`notifications`,
-  `processes`, `project_modules`) ve klonlanan proje klasörü oluştukça onların da silinmesi
-  gerekecek.
+- Projenin bildirimleri de silinir (`notifications.delete_many({ project_id })`). Önce proje
+  silinir; bildirim silme yarıda kalsa bile geride kalanlara kimse ulaşamaz, çünkü erişim
+  proje üzerinden.
+- **GEÇİCİ:** Projeye bağlı diğer kayıtlar (`processes`, `project_modules`) ve klonlanan
+  proje klasörü oluştukça onların da silinmesi gerekecek.
 
 ### Modül nasıl açılır / kapatılır
 
@@ -360,7 +363,7 @@ için "okunmamış", `read_by` içinde adı geçmeyen bildirimdir:
 { project_id: ..., read_by: { $ne: "hakan" } }   // $ne + dizi: "bu değeri içermiyor"
 ```
 
-Okundu işaretleme endpoint'i henüz yok; ayrı bir görevde eklenecek.
+`read_by`'a ad yalnızca okundu işaretleme endpoint'leriyle eklenir (aşağıda).
 
 ### Bildirim nasıl oluşturulur
 
@@ -384,11 +387,41 @@ Okundu işaretleme endpoint'i henüz yok; ayrı bir görevde eklenecek.
   var olup olmadığı belli olmaz.
 - Bildirim oluşturmak projenin `updated_at`'ini değiştirmez.
 
+### Bildirimler nasıl listelenir
+
+Endpoint: `GET /api/projects/{project_id}/notifications` (`backend/app/notifications/router.py`).
+
+- Projenin bildirimlerini döner; sıralama `created_at`'e göre azalan (en yeni en üstte).
+- `?module_id=tester` verilirse yalnızca o modülün bildirimleri döner. Geçersiz değer **422**.
+- Okunmuşlar da döner. Çağıranın okuyup okumadığı, cevaptaki `read_by`'da adının geçip
+  geçmediğinden anlaşılır.
+- Erişim kontrolü `find_project_for_user()` ile (üye değilse **404**).
+- **GEÇİCİ:** Sayfalama yok; bütün liste tek seferde döner.
+
+### Okundu nasıl işaretlenir
+
+İki endpoint var (`backend/app/notifications/router.py`). İkisi de çağıranın adını `read_by`'a
+`$addToSet` ile ekler: ad zaten varsa tekrar eklenmez, aynı istek iki kez gelse de liste
+çoğalmaz. Diğer üyelerin okundu durumu değişmez. Başarılıysa **204**, cevap gövdesi yok.
+
+| Endpoint | Ne yapar |
+|---|---|
+| `POST /api/projects/{project_id}/notifications/{notification_id}/read` | Tek bildirimi okundu yapar. Bildirim id'si bozuksa ya da bildirim bu projede değilse **404**. |
+| `POST /api/projects/{project_id}/notifications/read` | Projenin bütün bildirimlerini okundu yapar. `?module_id=tester` verilirse yalnızca o modülünkileri. |
+
+Tek bildirim sorgusunda `project_id` de bulunur: başka bir projenin bildirimi, üyesi olunan
+bir projenin adresinden işaretlenemez.
+
 ### Okunmamış sayılar nasıl hesaplanır
 
 `GET /api/projects` her proje için `unread_notifications` döner: her `module_id` için
 çağıranın okumadığı bildirim sayısı. 9 değerin hepsi her zaman bulunur; bildirimi olmayanlar
-`0`'dır. `POST /api/projects` cevabında yeni proje için hepsi `0`'dır.
+`0`'dır.
+
+Sayılar **yalnızca listede** döner (`ProjectListItem`, `backend/app/projects/schemas.py`).
+Projeyi döndüren diğer endpoint'ler (tek proje, oluşturma, güncelleme, üyeler, modül, TFS)
+`ProjectOut` döner; onlarda bu alan yoktur. Hesaplama `count_unread_by_module()`
+fonksiyonundadır (`backend/app/notifications/service.py`).
 
 ```json
 "unread_notifications": { "designer": 0, "documenter": 2, ..., "tasks": 0, "finished_tasks": 1 }
@@ -420,8 +453,10 @@ db.notifications.aggregate([
 
 ### İndeksler
 
-- `project_id` — sayım sorgusundaki `project_id: { $in: [...] }` için. `create_indexes()`
-  içinde oluşturulur.
+- `project_id` — sayım sorgusundaki `project_id: { $in: [...] }`, listeleme ve okundu
+  işaretleme sorguları için. `create_indexes()` içinde oluşturulur. Listelemedeki
+  `created_at` sıralaması bellekte yapılır; bildirim sayısı çok artarsa
+  `(project_id, created_at)` bileşik indeksi düşünülebilir.
 
 ---
 
@@ -470,6 +505,7 @@ db.notifications.aggregate([
 | Bildirim oluşturma: fonksiyon + endpoint | Modüller backend içinden fonksiyonu çağırır; endpoint aynı kodu test / elle oluşturma için açar. |
 | Bildirimde erişim yoksa da 404 | Başka bir kullanıcının projesinin var olduğu sızmasın (`GET /api/projects/{id}` ile aynı kural). |
 | Okunmamış sayılar tek aggregation ile | Proje sayısı arttıkça sorgu sayısı artmasın. |
+| Okunmamış sayılar yalnızca listede (`ProjectListItem`) | Frontend sayıları yalnızca proje listesinde kullanıyor; `ProjectOut`'a konsa projeyi döndüren her endpoint (TFS ayarı dahil) bildirim saymak zorunda kalırdı. |
 
 ---
 

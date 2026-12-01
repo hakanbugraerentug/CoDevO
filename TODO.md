@@ -18,7 +18,8 @@ Bilerek ertelediğimiz, geçici bir çözümle geçtiğimiz ya da "sonra değiş
 - [ ] **Token doğrulanmıyor.** `Authorization: Bearer <kullanıcı_adı>` başlığındaki metin
   doğrudan kullanıcı adı sayılıyor (`backend/app/fake_auth/dependencies.py:25`). Keycloak'ta
   JWT doğrulanıp kullanıcı adı içinden alınacak. `get_current_username` yeni auth modülüne
-  taşınınca onu kullanan import'lar güncellenecek (şu an: `backend/app/projects/router.py:15`).
+  taşınınca onu kullanan import'lar güncellenecek (şu an: `backend/app/projects/router.py:15`,
+  `backend/app/notifications/router.py:18`).
 - [ ] **Üye adları doğrulanmıyor.** `PUT /api/projects/{id}/allowed_users` her kullanıcı adını
   kabul ediyor (`backend/app/projects/router.py`, `update_allowed_users`); yanlış yazılmış bir ad
   sessizce listeye girer. Keycloak gelince adların gerçek bir kullanıcıya ait olduğu kontrol edilecek.
@@ -49,24 +50,29 @@ Bilerek ertelediğimiz, geçici bir çözümle geçtiğimiz ya da "sonra değiş
   mikrosaniyeli (`.036969Z`), DB'den okuyan `GET /api/projects`'teki milisaniyeli (`.036000Z`).
   Aynı proje iki cevapta çok küçük bir farkla görünüyor; gerekirse oluşturma anı
   milisaniyeye yuvarlanacak.
-- [ ] **Proje silinince bağlı kayıtlar kalıyor.** `DELETE /api/projects/{id}` yalnızca proje
-  dokümanını siliyor (`backend/app/projects/router.py`, `delete_project`). Projeye bağlı
-  `notifications`, `processes`, `project_modules` kayıtları ve klonlanan proje klasörü oluştukça
+- [ ] **Proje silinince bazı bağlı kayıtlar kalıyor.** `DELETE /api/projects/{id}` proje
+  dokümanını ve bildirimlerini siliyor (`backend/app/projects/router.py`, `delete_project`).
+  Projeye bağlı `processes`, `project_modules` kayıtları ve klonlanan proje klasörü oluştukça
   onlar da silinmeli.
+- [ ] **Bildirim listesinde sayfalama yok.** `GET /api/projects/{id}/notifications` projenin
+  bütün bildirimlerini tek seferde döndürüyor (`backend/app/notifications/router.py`,
+  `list_project_notifications`). `created_at` sıralaması bellekte yapılıyor; yalnızca
+  `project_id` indeksi var. Bildirimler çoğalınca sayfalama ve `(project_id, created_at)`
+  bileşik indeksi eklenecek.
 
 ## Tasarımda açık kalan kararlar
 
 Ayrıntılar: `backend/docs/db-design.md` → "Açık sorular".
 
 - [ ] `project_modules.md` alanı neyin içeriği, adı ne olacak?
-- [ ] `notifications` ve `processes` collection'larının iç alanları.
+- [ ] `processes` collection'ının iç alanları.
 
 ## Frontend uyumu
 
 - [ ] **Modül id'leri Türkçe.** `frontend/src/pages/home/modules.ts` İngilizce id'lere geçecek;
   Görevlendir ve Bitmiş Görevler modül listesinden ayrılacak. Eşleme tablosu:
   `backend/docs/db-design.md` → "Modüller". Geçince backend'den gelen modülleri Türkçe id'lere
-  çeviren `toModules` (`frontend/src/pages/projects/projectsApi.ts:57`) sadeleşecek.
+  çeviren `toModules` (`frontend/src/pages/projects/projectsApi.ts:64`) sadeleşecek.
 - [ ] **Anketteki PAT gönderilmiyor.** Yeni proje anketinin TFS adımı PAT'i soruyor ama
   `POST /api/projects` entegrasyon bilgisi almıyor
   (`frontend/src/pages/new-project/NewProjectWizard.tsx:179`). Backend hazır:
@@ -74,10 +80,15 @@ Ayrıntılar: `backend/docs/db-design.md` → "Açık sorular".
   çağrılmalı. Dikkat: endpoint'in istediği `url` **proje** adresi (`https://dev.azure.com/kurum/proje`);
   anket şu an yalnızca repo adresini soruyor. Ya ankete proje adresi eklenecek ya da repo
   adresinden (`.../<proje>/_git/<repo>`) türetilecek.
-- [ ] **Bildirim sayıları hep 0.** Bildirim backend'i yok (`notifications` collection'ı taslak);
-  proje listesi her modül için 0 yazıyor (`frontend/src/pages/projects/projectsApi.ts:58`).
-  Bildirimler gelince proje kartındaki bildirim görselleri de yazılacak (turuncu çerçeve, zil,
-  modül rozetleri — `design/CoDevO — Proje Seçimi-html/ProjeSecim.dc.html`).
+- [ ] **Proje kartında bildirim görselleri yok.** Okunmamış sayılar backend'den geliyor
+  (`unread_notifications`, `frontend/src/pages/projects/projectsApi.ts`) ve üst bardaki zilde
+  toplam olarak görünüyor; ama proje kartındaki görseller (turuncu çerçeve, zil, modül
+  rozetleri — `design/CoDevO — Proje Seçimi-html/ProjeSecim.dc.html`) yazılmadı.
+- [ ] **Bildirim listesi ve okundu işaretleme arayüzü yok.** Backend hazır:
+  `GET /api/projects/{id}/notifications` ve `POST .../notifications/read`,
+  `POST .../notifications/{notification_id}/read` (`backend/docs/db-design.md` → "notifications").
+  Frontend'de bildirimleri gösteren ve okundu yapan bir ekran yok; bu yüzden sayılar
+  arayüzden düşürülemiyor.
 - [ ] **Proje seçiminde istatistik satırı ve filtre butonları yok.** Tasarımdaki dört kutu
   (Proje, Yeni bildirim, Aktif bağlantı, Bağlantı hatası) ve "Tümü / Bildirimli" butonları
   yapılmadı. O zamana kadar üst bardaki zil filtreyi aç/kapa yapıyor

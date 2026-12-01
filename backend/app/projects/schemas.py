@@ -11,12 +11,12 @@ DB'deki dokümanın tam yapısı: backend/docs/db-design.md
 """
 
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Literal
 
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel
 
-# Baştaki/sondaki boşluklar silinir; geriye boş metin kalırsa istek reddedilir (422).
-NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+from app.common_types import NonEmptyStr
+from app.notifications.schemas import NotificationCounts
 
 # Anketteki üç şık: Evet / Hayır / AI karar versin.
 ModuleChoice = Literal["yes", "no", "ai"]
@@ -128,3 +128,12 @@ class ProjectOut(BaseModel):
     created_at: datetime
     created_by: str
     updated_at: datetime
+
+
+class ProjectListItem(ProjectOut):
+    """
+    GET /api/projects'teki bir proje: ProjectOut + çağıranın okunmamış bildirim sayıları.
+    Sayılar yalnızca listede döner; projeyi döndüren diğer endpoint'ler ProjectOut kullanır.
+    """
+
+    unread_notifications: NotificationCounts
