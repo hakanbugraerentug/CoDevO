@@ -150,6 +150,17 @@ Endpoint: `GET /api/projects` (`backend/app/projects/router.py`).
 - Cevaptaki her proje, oluşturma endpoint'iyle aynı biçimdedir (`ProjectOut`): `pat` ve
   `password` yer almaz, entegrasyonlar için yalnızca `status` döner.
 
+### Tek proje nasıl okunur
+
+Endpoint: `GET /api/projects/{id}` (`backend/app/projects/router.py`).
+
+- `find_one({ _id: <id>, allowed_users: <çağıran> })` ile okunur; erişim kontrolü sorgunun içindedir.
+- Id biçimi bozuksa, proje yoksa ya da çağıran üye değilse aynı cevap döner: **404**.
+  Böylece üye olmayan biri bir projenin var olup olmadığını öğrenemez.
+- Cevap `ProjectOut` biçimindedir (`pat` ve `password` yok).
+- Bu kontrol `find_project_for_user()` fonksiyonundadır. Projeye dokunan sonraki bütün
+  endpoint'ler (güncelleme, silme, modül, TFS) önce bunu çağırır.
+
 ### Örnek doküman
 
 ```js

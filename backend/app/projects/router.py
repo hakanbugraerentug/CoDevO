@@ -6,7 +6,8 @@ DB'deki dokümanın yapısı: backend/docs/db-design.md
 
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, status
+from bson import ObjectId
+from fastapi import APIRouter, Depends, HTTPException, status
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.db import get_db
@@ -14,6 +15,26 @@ from app.fake_auth.dependencies import get_current_username
 from app.projects.schemas import ProjectCreate, ProjectOut
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
+
+
+async def find_project_for_user(db: AsyncDatabase, project_id: str, username: str) -> dict:
+    """
+    Projeyi döner; çağıran projenin üyesi değilse 404 fırlatır.
+
+    Projeye dokunan bütün endpoint'ler önce bunu çağırır. Üç durumda da aynı 404 döner:
+    id biçimi bozuk, böyle bir proje yok, çağıran üye değil. Böylece üye olmayan biri
+    bir projenin var olup olmadığını öğrenemez.
+    """
+    # MongoDB id'si 24 haneli bir hex metin olmalı; değilse sorguya hiç gitmeden 404.
+    if not ObjectId.is_valid(project_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Proje bulunamadı.")
+
+    # Erişim kontrolü sorgunun içinde: _id eşleşse bile çağıran allowed_users'ta yoksa
+    # doküman gelmez.
+    doc = await db.projects.find_one({"_id": ObjectId(project_id), "allowed_users": username})
+    if doc is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Proje bulunamadı.")
+    return doc
 
 
 @router.get("")
@@ -29,6 +50,17 @@ async def list_projects(
 
     # _id dışarıya string "id" olarak verilir; ProjectOut gizli alanları yok sayar.
     return [ProjectOut(id=str(doc["_id"]), **doc) for doc in docs]
+
+
+@router.get("/{project_id}")
+async def get_project(
+    project_id: str,
+    username: str = Depends(get_current_username),
+    db: AsyncDatabase = Depends(get_db),
+) -> ProjectOut:
+    """Tek bir projeyi döner. Proje yoksa ya da çağıran üye değilse 404."""
+    doc = await find_project_for_user(db, project_id, username)
+    return ProjectOut(id=str(doc["_id"]), **doc)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
