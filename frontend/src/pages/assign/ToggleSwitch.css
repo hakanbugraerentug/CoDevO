@@ -1,0 +1,62 @@
+/* Aç/kapa anahtarı. Değerler Görevlendir tasarımından (Gorevlendir.dc.html). */
+
+/* Kapalıyken gri ray. position: relative → topuz rayın içine göre konumlanır. */
+.cv-toggle-switch {
+  position: relative;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+/* Beyaz yuvarlak topuz; kapalıyken solda. */
+.cv-toggle-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  border-radius: var(--radius-full);
+  background: var(--canvas);
+  /* tokens.css'te karşılığı yok; tasarımdaki topuz gölgesi. */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: left 0.2s;
+}
+
+/* ---- Boylar ---- */
+
+.cv-toggle-switch-md {
+  width: 44px;
+  height: 24px;
+}
+
+.cv-toggle-switch-md .cv-toggle-switch-knob {
+  width: 18px;
+  height: 18px;
+}
+
+.cv-toggle-switch-lg {
+  width: 48px;
+  height: 28px;
+}
+
+.cv-toggle-switch-lg .cv-toggle-switch-knob {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---- Açık durum: ray renklenir, topuz sağa kayar ---- */
+
+.cv-toggle-switch-brand[aria-checked='true'] {
+  background: var(--brand-primary);
+}
+
+.cv-toggle-switch-accent[aria-checked='true'] {
+  background: var(--brand-accent);
+}
+
+/* İki boyda da topuz soldan 23px'e gelir (tasarımdaki değer). */
+.cv-toggle-switch[aria-checked='true'] .cv-toggle-switch-knob {
+  left: 23px;
+}

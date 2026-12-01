@@ -1,0 +1,108 @@
+/* "Otonom gece modu" kartı. Değerler Görevlendir tasarımından (Gorevlendir.dc.html). */
+
+/*
+ * flex: 0 1 494px → kart en fazla 494px; yer daralınca küçülebilir ama büyümez.
+ * Tasarımda 460px yazıyor ama orada genişliğe iç boşluk ve kenarlık dahil değil (content-box):
+ * 460 + 2×16 iç boşluk + 2×1 kenarlık = 494. Bizde global.css'teki border-box yüzünden toplamı yazıyoruz.
+ * Başlık satırı sığmayınca (flex-wrap) kart başlığın altına iner.
+ */
+.cv-night-mode {
+  flex: 0 1 494px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--canvas);
+  box-shadow: var(--shadow-xs);
+  transition: background 0.2s;
+}
+
+/* Açıkken kart lacivert olur. */
+.cv-night-mode-on {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+}
+
+/* İkon kutusu; ikon rengi "color"dan gelir (currentColor). */
+.cv-night-mode-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--brand-primary-subtle);
+  color: var(--brand-primary);
+}
+
+.cv-night-mode-on .cv-night-mode-icon {
+  /* tokens.css'te karşılığı yok; lacivert zeminde yarı saydam beyaz kutu. */
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--text-on-brand);
+}
+
+/* min-width: 0 → uzun durum metni kartı genişletmek yerine alt satıra kırılır. */
+.cv-night-mode-text {
+  flex-grow: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cv-night-mode-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--text-primary);
+}
+
+.cv-night-mode-on .cv-night-mode-title {
+  color: var(--text-on-brand);
+}
+
+.cv-night-mode-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+.cv-night-mode-on .cv-night-mode-status {
+  color: var(--brand-primary-20);
+}
+
+/* "Çalışıyor" noktası: yeşil, dışa doğru halka yayarak nabız atar. */
+.cv-night-mode-live {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  /* tokens.css'te karşılığı yok; lacivertte iyi görünen açık yeşil (DESIGN.md'deki koyu tema --success). */
+  background: #34d399;
+  animation: cv-night-mode-pulse 1.6s ease-out infinite;
+}
+
+/* Halka 8px'e kadar büyürken saydamlaşır. Renk --success (#0e8052) değerinin saydam hâli. */
+@keyframes cv-night-mode-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(14, 128, 82, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(14, 128, 82, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(14, 128, 82, 0);
+  }
+}
+
+/* İşletim sisteminde "hareketi azalt" açıksa nokta sabit durur. */
+@media (prefers-reduced-motion: reduce) {
+  .cv-night-mode-live {
+    animation: none;
+  }
+}

@@ -19,3 +19,59 @@
   flex-direction: column;
   gap: 20px;
 }
+
+/* ---- Başlık satırı ---- */
+
+/* Yan yana sığmazsa (flex-wrap) gece modu kartı alt satıra iner. */
+.cv-assign-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Lacivert kare içinde beyaz nişangah. */
+.cv-assign-emblem {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  background: var(--brand-primary);
+}
+
+.cv-assign-emblem-main {
+  stroke: var(--text-on-brand);
+}
+
+.cv-assign-emblem-soft {
+  stroke: var(--brand-primary-40);
+}
+
+.cv-assign-emblem-accent {
+  fill: var(--brand-accent);
+}
+
+/* flex: 1 1 320px → başlık en az 320px yer ister, kalan genişliği doldurur. */
+.cv-assign-heading {
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* DESIGN.md'deki .heading-xl */
+.cv-assign-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 38px;
+}
+
+.cv-assign-subtitle {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text-secondary);
+}
