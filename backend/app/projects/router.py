@@ -77,7 +77,7 @@ async def update_project(
     changes = body.model_dump(exclude_none=True)
     if not changes:
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
             "Değiştirilecek en az bir alan gönderilmeli.",
         )
 
