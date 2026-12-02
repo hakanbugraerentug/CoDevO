@@ -23,6 +23,7 @@ Kod: `backend/app/workspace/`. Yollar yalnızca `paths.py`'de tanımlı.
     plugins/                           ← bütün projelerin ortak plugin'leri
       caveman/
       ponytail/
+      superpowers/
 ```
 
 `WORKSPACES_DIR` `backend/.env`'den gelir (mutlak yol). `<proje_id>` projenin `_id`'sidir.
@@ -40,6 +41,8 @@ gidebilirdi. Skill'ler de müşterinin reposuna ait değil.
 | TFS değişir (`PUT .../tfs`) | `claude/` yeniden yazılır (`mcp.json`'daki azure-devops). | `sync_workspace` |
 | Codebeamer değişir (`PUT .../codebeamer`) | `claude/` yeniden yazılır (`mcp.json`'daki codebeamer). | `sync_workspace` |
 | Modül açılır / kapanır (`PATCH .../modules/{id}`) | `claude/` yeniden yazılır (skill eklenir / silinir). | `sync_workspace` |
+| Gece bir görev başlar (zamanlayıcı) | `repo/`'daki commit'lenmemiş değişiklikler atılır, uzak depo PAT'le indirilir, `codevo/...` dalı açılır, kod grafiği güncellenir; her adımdan sonra codevo adına commit. Push yok. | `runner/process.py` (ayrıntı: `db-design.md` → "Gece nasıl çalışır") |
+| Bitmiş Görevler'de push | Görevin dalı projenin PAT'iyle uzak depoya gönderilir. | `POST .../processes/{pid}/push` |
 
 `sync_workspace()` (`backend/app/workspace/sync.py`) her seferinde `mcp.json`'u ve `plugin/`'i
 **baştan** yazar. Hangi parçanın değiştiğini takip etmek gerekmez; klasör hep DB'deki son hali gösterir.
@@ -132,18 +135,42 @@ Kodu tree-sitter ile ayrıştırıp bir grafik çıkarır. Claude dosyaları tek
     `ponytail-modes/`, `ponytail-statusline.sh`…) ve `~/.config/ponytail/` kullanır. Bu dosyalar
     bütün projeler için ortak (bkz. TODO.md).
 
+### superpowers
+
+v7.0.2. TDD, sistematik hata ayıklama ve "kanıt göstermeden bitti deme" gibi çalışma disiplini
+skill'leri. Her zaman açık. `fetch_plugins.sh` ile caveman ve ponytail'le birlikte indirilir.
+
+- **Kalan skill'ler:** `using-superpowers`, `systematic-debugging`, `test-driven-development`,
+  `verification-before-completion`.
+- **Kaldırılanlar:** Diğer 11 skill. `claude -p`'de karşıda kullanıcı yok, Claude'un Bash'i ve alt
+  ajanı kapalı. Öne çıkanlar: `brainstorming` ve `writing-plans` tasarım/plan dosyasını repoya
+  (`docs/superpowers/...`) yazıp kullanıcı onayı bekliyor; bu dosya backend'in commit'iyle müşterinin
+  reposuna girerdi. Worktree, merge/push ve alt ajan isteyenler de kaldırıldı. Tam liste ve
+  gerekçeler: `backend/scripts/fetch_plugins.sh`.
+- **SessionStart hook'u kalır:** Her oturumun başında `using-superpowers`'ı Claude'a verir ("bir
+  skill uyuyorsa mutlaka kullan"). Ağa çıkmaz, dosya yazmaz. Metin hâlâ `brainstorming`'den söz
+  ediyor ama skill yok. Kullanıcı talimatlarının skill'lerden önce geldiğini de söylüyor; görev
+  çalıştırıcısının prompt'u "soru sorma, onay bekleme, repoya plan yazma" diyerek bunu kullanır.
+- **Dikkat:** `test-driven-development` ve `verification-before-completion` test çalıştırmak istiyor;
+  gece Claude'un test komutu kapalı. Claude komutu deneyip reddedilir ve "doğrulanamadı" der.
+
 ---
 
 ## Claude'u bu klasörde çalıştırmak
 
-Görev çalıştırıcısı (henüz yazılmadı) şu komutu kullanacak. Elle denemek için de aynısı:
+Bütün AI aşamaları (görevi bölme ve gece adımları) Claude'u aynı kurulumla başlatır. Ortak parça
+tek yerde: `backend/app/workspace/claude_cli.py` (`project_args`, `claude_env`, `run_claude`). Elle
+denemek için karşılığı:
 
 ```bash
 cd <WORKSPACES_DIR>/<proje_id>/repo
 GRAPHIFY_BACKEND=none CAVEMAN_DEFAULT_MODE=off \
-claude -p "<görev>" \
-  --setting-sources project,local \
+claude -p "<prompt>" \
+  --setting-sources "" \
   --strict-mcp-config --mcp-config ../claude/mcp.json \
+  --permission-prompts none \
+  --no-session-persistence \
+  --append-system-prompt "<AUTOMATION_NOTE>" \
   --plugin-dir ../claude/plugin \
   --plugin-dir <WORKSPACES_DIR>/_shared/plugins \
   --plugin-dir <CoDevO>/backend/claude_plugins/graphify
@@ -151,16 +178,37 @@ claude -p "<görev>" \
 
 | Parça | Neden |
 |---|---|
-| `cd .../repo` | Claude yalnızca bu projenin klonunda çalışır. |
-| `--setting-sources project,local` | Kullanıcının global ayarları (`~/.claude/settings.json`), plugin'leri ve hook'ları yüklenmez. |
+| `cd .../repo` | Claude yalnızca bu projenin klonunda çalışır. Okuma ve yazma araçları bu klasörün dışına çıkamaz (denendi: dışarıdaki dosyayı okuma/yazma reddedildi). |
+| `--setting-sources ""` | Hiçbir ayar dosyası yüklenmez: ne kullanıcının `~/.claude/settings.json`'u ne de müşteri reposundaki `.claude/settings.json`. Repodaki bir `allow` kuralı (ör. her Bash'e izin) aşağıdaki kısıtlamaları delemez. `--plugin-dir` ile verilen plugin'ler ve hook'ları yine yüklenir (denendi). |
 | `--strict-mcp-config --mcp-config ../claude/mcp.json` | Yalnızca bu projenin MCP sunucuları; kullanıcının ya da başka bir projenin MCP'leri yok. |
+| `--permission-prompts none` | İzin isteyecek her şey sormadan reddedilir; karşıda cevap verecek kimse yok. |
+| `--no-session-persistence` | Oturum diske kaydedilmez; her çalıştırma bağımsız. |
+| `--append-system-prompt` | `AUTOMATION_NOTE`: "soru sorma, onay bekleme, plan dosyası yazma, commit/dal/push yapma". superpowers'ın "önce brainstorming" baskısını bastırır (bkz. superpowers). |
 | `--plugin-dir ../claude/plugin` | Bu projenin modül skill'leri. |
-| `--plugin-dir .../_shared/plugins` | caveman ve ponytail (klasördeki her alt klasör bir plugin olarak yüklenir). |
+| `--plugin-dir .../_shared/plugins` | caveman, ponytail ve superpowers (klasördeki her alt klasör bir plugin olarak yüklenir). |
 | `--plugin-dir .../claude_plugins/graphify` | graphify kuralı ve hook'ları. |
 | `GRAPHIFY_BACKEND=none` | graphify ortamda bir API anahtarı bulsa bile LLM kullanmaz. |
-| `CAVEMAN_DEFAULT_MODE=off` | Raporlar kısaltılmasın. Token tasarrufu istenen çalıştırmalarda `caveman` yapılabilir. |
+| `CAVEMAN_DEFAULT_MODE=off` | Özetler ve commit mesajları kullanıcıya gösteriliyor; kısaltılmasın. |
 
-İzin verilen araçlar (`--allowedTools`) ve commit kuralları görev çalıştırıcısının işi; burada yok.
+`mcp.json` ya da bir plugin klasörü yoksa (ör. bu özellikten önce oluşturulmuş proje) o argüman atlanır.
+
+### Aşamaların araç izinleri
+
+Her aşama ortak argümanlara kendi araçlarını ekler (`--tools`: hangi araçlar var, `--allowedTools`:
+hangileri sormadan kullanılabilir, gerisi reddedilir).
+
+| Aşama | Kod | Araçlar |
+|---|---|---|
+| Görevi bölme | `app/processes/splitter.py` | `Read`, `Grep`, `Glob`, `Skill` + MCP'lerin okuyan araçları. Yazma ve komut yok. |
+| Gece adımı | `app/runner/step.py` | Bölmedekiler + `Edit`, `Write` (yalnızca repo içinde, `--permission-mode acceptEdits`) + yalnızca şu komutlar: `git status`, `git diff`, `git log`, `git show`, `graphify query`. |
+
+**MCP'lerin yalnızca okuyan araçları:** Azure DevOps ve Codebeamer MCP'lerinde iş kalemi oluşturan /
+güncelleyen, yorum, commit, PR ve pipeline başlatan araçlar da var. Gece kimse bakmadan TFS'i ya da
+Codebeamer'ı değiştirmesinler diye yalnızca `get_*`, `list_*`, `search_*` türü araçlara izin verilir.
+Liste: `claude_cli.READ_ONLY_MCP_TOOLS`. MCP paket sürümü değişince liste yeniden kontrol edilmeli.
+
+**Hata mesajı:** API hatalarında `claude -p` 1 koduyla çıkar ve asıl mesajı stderr'e değil JSON
+cevabın `result` alanına yazar. `run_claude` mesajı oradan alır.
 
 ### Doğrulama (2026-12-01)
 
@@ -170,3 +218,10 @@ soruldu:
 - Skill'ler: `codevo:analyzer`, `codevo:designer`, `codevo:security-reviewer`, `codevo:structurer`
   (`tester` yok), caveman ve ponytail skill'leri. Kullanıcının global plugin'leri yok.
 - graphify kuralı oturum başında verilmiş.
+
+superpowers eklendikten sonra aynı komutla (yalnızca `--tools Skill` açıkken) tekrar soruldu:
+`superpowers:` önekli yalnızca 4 skill görünüyor (`using-superpowers`, `systematic-debugging`,
+`test-driven-development`, `verification-before-completion`). Oturum başında "You have superpowers"
+metni geliyor. Önek almayan `code-review`, `simplify` gibi skill'ler Claude Code'un kendi yerleşik
+skill'leri; kullanıcının global plugin'leri değil. Not: `--tools ""` verilirse Skill aracı da
+kapanır ve Claude skill listesini göremez.

@@ -1,4 +1,4 @@
-import { AGENT_EMAIL, type CompletedTask } from './completedTasks'
+import type { CompletedTask } from './completedTasks'
 import { countFileLines, countStepLines } from './diffStats'
 import FileDiff from './FileDiff'
 import './CommitView.css'
@@ -111,7 +111,7 @@ export default function CommitView({
                 codevo
                 <span className="cv-commit-agent-badge">Ajan</span>
               </span>
-              <span className="cv-commit-agent-email">{AGENT_EMAIL}</span>
+              <span className="cv-commit-agent-email">{step.authorEmail || '—'}</span>
             </span>
           </div>
 

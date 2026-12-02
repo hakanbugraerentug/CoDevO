@@ -1,4 +1,4 @@
-import { REMOTE_URL, type CompletedTask, type TaskStep } from './completedTasks'
+import type { CompletedTask, TaskStep } from './completedTasks'
 import { countStepLines } from './diffStats'
 import type { PushState, PushStatus } from './push'
 import './PushStage.css'
@@ -99,7 +99,7 @@ export default function PushStage({ task, push, visitedSteps, onReviewStep, onOp
         <span className="cv-push-stage-mono">origin/{task.branch}</span>
         <span className="cv-push-stage-spacer" />
         <span className="cv-push-stage-remote-label">Uzak depo</span>
-        <span className="cv-push-stage-remote">{REMOTE_URL}</span>
+        <span className="cv-push-stage-remote">{task.remoteUrl}</span>
       </div>
 
       {task.status === 'fail' && (
@@ -110,7 +110,7 @@ export default function PushStage({ task, push, visitedSteps, onReviewStep, onOp
             <circle cx="12" cy="16.5" r="1.3" fill="#ffffff" />
           </svg>
           <span>
-            <b>Bu görevde testler başarısız oldu.</b> Push etmeden önce başarısız adımı ve test çıktısını
+            <b>Bu görevde bir adım başarısız oldu.</b> Push etmeden önce başarısız adımı ve hata çıktısını
             gözden geçirin.
           </span>
         </div>

@@ -125,13 +125,9 @@ Sayfa backend'e bağlı; görev ekleme, hemen bölme, gece modu ve gece yoğunlu
 geçici ya da eksik.
 
 - [ ] **Otonom gece modu yalnızca saklanıyor** (`backend/app/projects/router.py`, `set_night_mode`).
-  Ayar projede tutuluyor ama hiçbir şeyi değiştirmiyor. Kapalıyken görevlerin ne olacağı (hemen mi
-  çalışır, bekler mi) ve açıkken "görev verilmese de en uygun görevi seçme" görev çalıştırıcısı
-  yazılırken kararlaştırılacak.
-- [ ] **Kuyruktaki görevler hiç çalışmıyor: görev çalıştırıcısı yok.** "Kuyruğa ekle" görevi
-  `processes`'e yazıyor ama onu saatinde alıp yürütecek kod yok; görevler `queued`'da kalır.
-  "Hemen alt görevlere ayır" kapalı eklenen ya da hemen bölmesi başarısız olan görevler (`sub_tasks`
-  boş) çalıştırıcı tarafından çalışmadan önce bölünecek.
+  Gece çalıştırıcısı onu kullanmıyor: kuyruktaki görev, mod kapalı da olsa saati gelince çalışır.
+  Açıkken "görev verilmese de en uygun görevi seçme" yazılmadı. Öneri: TFS'te codevo'ya atanmış
+  iş kalemleri (`backend/app/projects/tfs.py`'deki WIQL'e `[System.AssignedTo]` filtresi).
 - [ ] **Aynı anda çalışan bölme sayısı sınırsız** (`backend/app/processes/splitter.py`,
   `run_claude_split`). "Hemen alt görevlere ayır" açık her görev ayrı bir `claude -p` başlatır.
   Kullanıcı sayısı artınca bir sınır (ör. `asyncio.Semaphore`) konmalı.
@@ -157,29 +153,55 @@ geçici ya da eksik.
   görev başlangıç saatinden itibaren tahmini süresi kadar yer kaplıyor; görevler birbirini
   beklemiyor, üst üste biniyor. Henüz bölünmemiş görevin süresi `.env`'deki sabit
   `DEFAULT_TASK_MINUTES`; yeni görevin grafikte ekleyeceği doluluk da bundan
-  (`frontend/src/pages/assign/nightLoad.ts`, `getTaskLoadPoints`). Gerçek zamanlamayı görev
-  çalıştırıcısı yapınca hesap ona göre değişecek.
+  (`frontend/src/pages/assign/nightLoad.ts`, `getTaskLoadPoints`). Gece çalıştırıcısı ise bir
+  projede görevleri sırayla, toplamda en fazla `AGENT_PARALLEL_RUNS` görevi aynı anda çalıştırıyor
+  (`backend/app/runner/scheduler.py`); grafik bunu hesaba katmıyor.
 
-## Bitmiş Görevler (şimdilik sadece arayüz)
+## Gece çalıştırıcısı
 
-Sayfa tasarımdaki gibi çalışıyor ama backend'e bağlı değil; aşağıdakiler sahte ya da kaydedilmiyor.
+Kod: `backend/app/runner/`. Akış: `backend/docs/db-design.md` → "Gece nasıl çalışır".
 
-- [ ] **Görevler, commit'ler ve diff'ler örnek veri** (`frontend/src/pages/completed/completedTasks.ts:70`,
-  tasarımdaki 3 görev). Görev çalıştırıcısı commit atmaya başlayınca
-  `GET /api/projects/{id}/processes?status=done&status=failed` (liste) ve
-  `GET .../processes/{pid}` (ayrıntı) bağlanacak. Commit hash'i, tarih ve diff satırları için
-  backend'de ayrıca bir alan ya da endpoint gerekecek. `CompletedTask` tipi korunursa
-  bileşenler değişmez.
-- [ ] **Push sahte** (`frontend/src/pages/completed/push.ts`, `startFakePush`). Git çıktısı ve
-  sonuç tasarımdaki sabit satırlar: başarısız görevin push'u reddedilir, başarılınınki kabul edilir.
-  Push endpoint'i, projenin kendi PAT'i ile ve yalnızca `codevo/...` dalına gönderecek şekilde
-  yazılınca bağlanacak.
-- [ ] **Ajan e-postası ve uzak depo adresi sabit** (`frontend/src/pages/completed/completedTasks.ts:58-62`,
-  `AGENT_EMAIL`, `REMOTE_URL`). E-posta görev çalıştırıcının commit ayarlarından, repo adresi
-  projenin `git_url` alanından gelmeli.
-- [ ] **İnceleme durumu kaydedilmiyor** (`frontend/src/pages/completed/CompletedTasksPage.tsx:58`).
+- [ ] **Ağdaki içerik filtresi `<script src=…>` içeren istekleri engelliyor (ortam).** Bu geliştirme
+  makinesinde `claude -p`'ye giden istekte `<script src="...">` gibi bir HTML satırı varsa API
+  `403 Attention` dönüyor ("Failed to authenticate" diye görünür); düz metin geçiyor (2026-12-01,
+  `/login` sonrası da aynı). Bu yüzden HTML dosyası okuyan adımlar başarısız oluyor (MyChess'te
+  "TFS #1: Rook Moves" görevinin 6. adımı). Kodla ilgili değil; hedef sunucunun ağında ayrıca
+  denenmeli, gerekirse ağ ekibine bildirilmeli.
+- [ ] **Gece adımlarında test ve derleme çalışmıyor** (`backend/app/runner/step.py`,
+  `ALLOWED_COMMANDS`). Karar gereği Claude yalnızca okuyan git komutlarını ve `graphify query`'yi
+  çalıştırabiliyor. superpowers'ın `test-driven-development` ve `verification-before-completion`
+  skill'leri test çalıştırmak istiyor; Claude reddedilip "doğrulanamadı" diyor. Proje başına bir
+  test komutu alanı eklenirse yalnızca o komuta izin verilebilir.
+- [ ] **Yarıda kalan görevler tek sunucu süreci varsayımıyla toparlanıyor**
+  (`backend/app/runner/scheduler.py`, `recover_interrupted_runs`). Açılışta `running`'de kalan bütün
+  görevler `failed` yapılıyor. Birden çok worker ile çalışılırsa biri açılırken diğerinin süren
+  görevini de yarıda kalmış sayar; "projede aynı anda tek görev" kuralı da süreç içinde tutuluyor.
+- [ ] **Saati geçmiş görev gündüz de çalışır.** Sunucu gece kapalıysa saati geçmiş görevler açılır
+  açılmaz başlar. Yalnızca gece saatlerinde başlatmak istenirse zamanlayıcıya bir saat kontrolü eklenmeli.
+- [ ] **MCP'lerin "yalnızca okuyan araçlar" listesi elle tutuluyor**
+  (`backend/app/workspace/claude_cli.py`, `READ_ONLY_MCP_TOOLS`). `mcp_config.py`'deki paket sürümleri
+  değişince araç adları yeniden kontrol edilmeli; yeni bir okuma aracı listede yoksa Claude onu
+  kullanamaz (reddedilir).
+- [ ] **Çalışan görev iptal edilemiyor.** `POST .../cancel` yalnızca bekleyen görevi iptal ediyor;
+  süren bir görevi durdurmanın yolu yok (sunucuyu yeniden başlatmak dışında).
+
+## Bitmiş Görevler
+
+Sayfa backend'e bağlı: görevler, commit'ler, diff'ler ve push gerçek. Aşağıdakiler eksik.
+
+- [ ] **Bütün bitmiş görevler ve diff'leri sayfa açılırken yükleniyor**
+  (`frontend/src/pages/completed/completedTasksApi.ts`, `fetchCompletedTasks`). Sekmelerdeki +/-
+  sayıları ve onay penceresindeki commit sayısı diff'lerden hesaplandığı için hepsi gerekiyor.
+  Sayfalama yok; çok büyük diff'ler de kesilmeden geliyor (`GET .../commits`). Görevler çoğalınca
+  sayılar `sub_tasks[].additions/deletions`'tan alınıp diff'ler yalnızca seçili görev için yüklenmeli.
+- [ ] **Push hatasının nedeni genel görünüyor.** 409 cevabının nedeni (ör. "Gönderilecek commit yok")
+  yerine "HTTP 409" yazıyor; `apiRequest` cevabın gövdesini okumuyor (bkz. "Frontend uyumu").
+  Commit'i olmayan görevde Pushla butonu da açık; backend 409 ile reddediyor.
+- [ ] **İnceleme durumu kaydedilmiyor** (`frontend/src/pages/completed/CompletedTasksPage.tsx`).
   Hangi commit'lerin açıldığı ve hangi dosyaların kapatıldığı sadece sayfanın state'inde; sayfadan
   çıkınca sıfırlanır. Push onayındaki "henüz açmadınız" uyarısı da buna dayanıyor.
+- [ ] **Push sırasında git çıktısı akmıyor.** İstek sürerken yalnızca komut satırı görünüyor; git'in
+  çıktısı push bitince bir kerede geliyor (`frontend/src/pages/completed/push.ts`).
 
 ## Test
 

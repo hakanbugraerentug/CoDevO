@@ -110,6 +110,7 @@ export default function App() {
           ) : (
             <CompletedTasksPage
               username={username}
+              projectId={selectedProject.id}
               projectName={selectedProject.name}
               onBackToProject={() => navigate(`/projects/${selectedProject.id}`)}
               onLogout={handleLogout}

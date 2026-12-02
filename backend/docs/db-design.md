@@ -266,8 +266,9 @@ Görevlendir'deki "Otonom gece modu" kartı.
   (`ProjectOut`); `night_mode` her projede döner.
 - Alan proje oluşturulurken yazılmaz. Dokümanda yoksa API onu **açık** (`enabled: true`) döner;
   tasarımda da açık başlar.
-- **GEÇİCİ:** Ayar yalnızca saklanıyor. Kapalıyken görevlerin ne olacağı görev çalıştırıcısı
-  yazılırken kararlaştırılacak.
+- **GEÇİCİ:** Ayar yalnızca saklanıyor. Gece çalıştırıcısı onu kullanmıyor: kuyruğa eklenen görev,
+  mod kapalı da olsa saati gelince çalışır. "Görev verilmese de en uygun görevi seçme" (ör. TFS'te
+  codevo'ya atanmış iş kalemleri) yazılmadı.
 
 ```json
 { "enabled": false }
@@ -567,6 +568,15 @@ taşır.
 | `created_by` | str | Görevi ekleyen kullanıcı adı. |
 | `created_at` | datetime | Eklenme zamanı. |
 | `updated_at` | datetime | Son değişiklik zamanı. |
+| `branch` | str \| null | Gece çalıştırıcısının açtığı dal, ör. `codevo/20261202-0100-tfs-4821`. Görev çalışmaya başlamadan yoktur. |
+| `base_branch` | str \| null | Dalın açıldığı uzak dal (uzak deponun varsayılan dalı), ör. `master`. |
+| `base_commit` | str \| null | Dal açıldığı andaki commit'in hash'i. |
+| `started_at` | datetime \| null | Görevin çalışmaya başladığı an (`queued → running`). |
+| `finished_at` | datetime \| null | Görevin bittiği an (`done` / `failed`). |
+| `error` | str \| null | Görev başarısız olduysa nedeni (adım hatası, git hatası, bölme hatası, sunucunun yeniden başlaması). |
+| `push` | object \| null | Dalın son push'u: `{ status: "ok" \| "err", lines: [{ text, tone }], at }`. `tone`: `command`, `plain`, `success`, `error`. Hiç push edilmediyse yoktur. |
+
+`branch`'ten `push`'a kadarki alanlar eski dokümanlarda yoktur; API onları `null` döner.
 
 ### Alt görevler: `sub_tasks`
 
@@ -576,10 +586,17 @@ taşır.
 | `title` | str | Kısa başlık, ör. "Oturum kontrolünü düzelt". |
 | `minutes` | int | Tahmini süre (dakika). Gece yoğunluğu bundan hesaplanır. |
 | `status` | str | `pending`, `running`, `done` ya da `failed`. Bölününce hepsi `pending`. |
+| `commit` | str \| null | Adımın commit'inin tam hash'i. Adım kod değiştirmediyse ya da başarısız olduysa `null`. |
+| `commit_message` | str \| null | Claude'un yazdığı commit mesajı (commit atılmasa da saklanır). |
+| `summary` | str \| null | Claude'un adımda yaptıklarının 1-3 cümlelik özeti; sonraki adımların prompt'una girer. |
+| `additions` / `deletions` | int | Commit'te eklenen / silinen satır sayısı (`git show --numstat`; ikili dosyalar sayılmaz). Varsayılan 0. |
+| `started_at` / `finished_at` | datetime \| null | Adımın başladığı / bittiği an. |
+| `error` | str \| null | Adım başarısız olduysa nedeni (ör. `claude -p 1800 saniyede bitmedi.`). |
 
-Alt görevler ayrı bir collection'da değil, görevin içinde durur: sayıları sınırlıdır (en fazla 12)
-ve her zaman görevle birlikte okunup yazılır. "Büyüyen listeler ayrı collection'da" kuralı sınırsız
-büyüyen listeler içindir. Çalıştırıcı yazılınca adımlara commit, log gibi alanlar eklenecek.
+Bölününce yalnızca ilk dört alan yazılır; diğerlerini gece çalıştırıcısı yazar (yoksa API varsayılanı
+döner). Alt görevler ayrı bir collection'da değil, görevin içinde durur: sayıları sınırlıdır (en fazla
+12) ve her zaman görevle birlikte okunup yazılır. "Büyüyen listeler ayrı collection'da" kuralı
+sınırsız büyüyen listeler içindir. Diff'ler DB'de tutulmaz; istendiğinde klondan okunur (aşağıda).
 
 ### Durumlar: `status`
 
@@ -587,7 +604,7 @@ büyüyen listeler içindir. Çalıştırıcı yazılınca adımlara commit, log
 |---|---|
 | `splitting` | `claude -p` görevi şu an adımlara bölüyor. Yalnızca `split_now: true` ile eklenen görevlerde olur. |
 | `queued` | Kuyrukta, başlangıç saatini bekliyor. `sub_tasks` boşsa çalışmadan önce bölünecek. |
-| `running` | Çalıştırıcı yürütüyor. *(Çalıştırıcı henüz yok.)* |
+| `running` | Gece çalıştırıcısı yürütüyor (aşağıda "Gece nasıl çalışır"). |
 | `done` | Bütün adımlar bitti. |
 | `failed` | Yürütme hata ile bitti. |
 | `cancelled` | Kullanıcı iptal etti. Kayıt silinmez. |
@@ -595,7 +612,7 @@ büyüyen listeler içindir. Çalıştırıcı yazılınca adımlara commit, log
 ```
 split_now: true   →  splitting ──(adımlar yazıldı ya da bölme başarısız)──→  queued
 split_now: false  →  queued
-queued → running → done | failed      (çalıştırıcı)
+queued → running → done | failed      (gece çalıştırıcısı)
 splitting | queued → cancelled        (iptal)
 ```
 
@@ -646,10 +663,12 @@ Kod: `backend/app/processes/splitter.py`.
   beklemez.
 - `claude -p` görev metnini alır; adımları `--json-schema` ile tanımlı bir JSON olarak döner:
   en fazla 12 adım, her biri başlık ve tahmini dakika. Cevap ayrıca Pydantic ile denetlenir.
-- **Nerede çalışır:** Projenin klonu (`<WORKSPACES_DIR>/<id>/repo`) varsa orada, yalnızca okuma
-  araçlarıyla (`Read`, `Grep`, `Glob`); yoksa boş bir geçici klasörde hiç araç olmadan. Her iki
-  durumda da kullanıcının Claude ayarları (MCP, hook, plugin) yüklenmez (`--strict-mcp-config`,
-  `--setting-sources ""`).
+- **Nerede çalışır:** Projenin klonu (`<WORKSPACES_DIR>/<id>/repo`) varsa orada, projenin yerel
+  kurulumuyla (MCP'leri, modül skill'leri, caveman/ponytail/superpowers, graphify; bkz.
+  `backend/docs/workspace.md` → "Claude'u bu klasörde çalıştırmak") ve yalnızca okuma araçlarıyla
+  (`Read`, `Grep`, `Glob`, `Skill`, MCP'lerin okuyan araçları). Klon yoksa boş bir geçici klasörde
+  hiç araç ve plugin olmadan. Her iki durumda da kullanıcının ve reponun Claude ayar dosyaları
+  yüklenmez (`--setting-sources ""`).
 - **Başarılıysa:** `sub_tasks` yazılır (hepsi `pending`), `status: "queued"`.
 - **Başarısızsa** (claude çalışmadı, hata döndü, `CLAUDE_SPLIT_TIMEOUT_SECONDS` içinde bitmedi,
   cevap şemaya uymadı): `status: "queued"`, `sub_tasks` boş, neden `split_error`'da. Görev
@@ -660,6 +679,8 @@ Kod: `backend/app/processes/splitter.py`.
   `split_error`'a "yarıda kaldı" yazılır (`recover_interrupted_splits`, `main.py`). GEÇİCİ: Tek
   sunucu süreci varsayılıyor.
 - Ayarlar `.env`'de: `CLAUDE_BIN` (mutlak yol), `CLAUDE_SPLIT_TIMEOUT_SECONDS`.
+- `claude -p` hata verince asıl mesaj (ör. API hatası) JSON cevabın `result` alanındadır;
+  `split_error`'a oradan yazılır (`claude_cli.run_claude`).
 
 ### Görevler nasıl okunur
 
@@ -670,6 +691,74 @@ Kod: `backend/app/processes/splitter.py`.
   bununla sorar.
 - İkisinde de erişim kontrolü `find_project_for_user()` ile yapılır. Görev başka bir projeninse,
   yoksa ya da id bozuksa **404**: sorguda `project_id` de bulunur (`find_process()`).
+
+### Gece nasıl çalışır
+
+Kod: `backend/app/runner/` (`scheduler.py`, `process.py`, `step.py`). Claude'un kurulumu ve izinleri:
+`backend/docs/workspace.md` → "Claude'u bu klasörde çalıştırmak".
+
+**Zamanlayıcı** (`scheduler.py`): Uygulama açılınca arka planda başlar (`main.py` → lifespan) ve
+`RUNNER_POLL_SECONDS` saniyede bir bakar.
+- Seçilen görevler: `status: "queued"` ve `start_at <= şimdi`, en erken başlayan önce. Sorgu
+  `(status, start_at)` indeksini kullanır.
+- Aynı anda en fazla `AGENT_PARALLEL_RUNS` görev (bütün projelerde). Bir projede aynı anda tek görev:
+  görevler projenin aynı klonunda dal açıp commit atıyor.
+- Görev `find_one_and_update` ile `queued → running` yapılır (`claim_process`); koşulda durum olduğu
+  için aynı görev iki kez başlamaz, bu arada iptal edilen görev başlamaz.
+- Saati geçmiş görev, sunucu ne zaman açılırsa (gündüz de olsa) ilk turda başlar.
+- **Sunucu görev sürerken kapanırsa:** süren `claude -p` öldürülür; açılışta `running`'de kalan
+  görevler `failed` olur, `error`: "Sunucu görev sürerken yeniden başladı…" (`recover_interrupted_runs`).
+  Klondaki yarım değişiklikler bir sonraki görev başlarken atılır. GEÇİCİ: Tek sunucu süreci varsayılıyor.
+
+**Bir görev** (`process.py`, `run_process`):
+1. `sub_tasks` boşsa görev bölünür (`run_claude_split`).
+2. Klondaki commit'lenmemiş değişiklikler atılır (`reset --hard`, `clean -fd`; `graphify-out/` gibi
+   exclude'daki dosyalara dokunulmaz). Uzak depo projenin PAT'iyle indirilir (`git fetch`).
+3. Uzak deponun varsayılan dalından (`origin/<base_branch>`) yeni dal açılır:
+   `codevo/<YYYYMMDD-HHMM>-<açıklama>`. Saat `TIMEZONE`'a göre. Açıklama, görev bir öneriden geldiyse
+   kaynağından (`tfs-4821`), yoksa görev metninin ilk kelimelerinden (Türkçe harfler ASCII'ye çevrilir,
+   en fazla 40 karakter). Aynı adlı yerel ya da uzak dal varsa sonuna `-2`, `-3`… eklenir.
+4. Kod grafiği güncellenir (`graphify update .`; hata verirse görev yine sürer).
+5. Adımlar sırayla, her biri ayrı bir `claude -p` ile yürütülür (`step.py`). Prompt'ta görevin tamamı,
+   bütün adımlar, önceki adımların özetleri ve şimdiki adım vardır. Claude dosyaları değiştirir ve
+   `{ commit_message, summary }` döner; commit atmaz.
+6. Değişiklik varsa backend `git add --all` + `git commit` yapar. Yazar `AGENT_GIT_NAME` /
+   `AGENT_GIT_EMAIL` (ör. `codevo <codevo@aselsan.com.tr>`); yalnızca o komuta verilir, git ayarına
+   yazılmaz. İmzalama ve repodaki git hook'ları kapalı (`commit.gpgsign=false`, `--no-verify`).
+   Değişiklik yoksa commit atılmaz, `commit: null`.
+7. Adım hata verirse (claude çalışmadı, hata döndü, `CLAUDE_STEP_TIMEOUT_SECONDS` içinde bitmedi,
+   cevap şemaya uymadı) o adımın değişiklikleri atılır, adım `failed` olur, kalan adımlar `pending`
+   kalır, görev `failed` olur.
+8. Sonunda görev `done` ya da `failed` olur ve `finished_tasks` modülüne bildirim düşer ("Görev
+   tamamlandı" / "Görev başarısız oldu").
+
+Push yapılmaz; dal yerelde kalır. Kullanıcı Bitmiş Görevler'de inceleyip kendisi gönderir (aşağıda).
+
+### Commit'ler ve diff'ler nasıl okunur
+
+Endpoint: `GET /api/projects/{id}/processes/{pid}/commits`. Bitmiş Görevler.
+
+- Erişim kontrolü diğer görev endpoint'leriyle aynı (`find_project_for_user`, `find_process`).
+- Commit'i olan her adım için `{ number, commit, author_email, files, error }`. Commit'i olmayan
+  adımlar listede yok.
+- `files`: `git show <commit>`'in dosya dosya ayrılmış hali (`backend/app/runner/diff.py`):
+  `{ path, is_new, lines }`. `lines`'taki her satırın ilk karakteri türünü söyler (`' '` bağlam, `+`,
+  `-`, `@` hunk başlığı); frontend'deki `DiffFile` ile aynı biçim. İkili dosyaların satırı olmaz.
+- Commit klonda okunamazsa (klon silinmiş ya da yeniden klonlanmış) `files: []`, nedeni `error`'da.
+
+### Push nasıl yapılır
+
+Endpoint: `POST /api/projects/{id}/processes/{pid}/push`. Gövde yok. Bitmiş Görevler'deki "Evet, pushla".
+
+- Projedeki herkes yapabilir.
+- **409:** görev `done` ya da `failed` değil, dalı yok ya da `codevo/` ile başlamıyor, hiçbir adımın
+  commit'i yok, projenin PAT'i yok.
+- `git push --no-verify origin refs/heads/<dal>:refs/heads/<dal>`: uzakta aynı adlı dala gönderilir,
+  force yok, repodaki pre-push hook'u çalışmaz. PAT yalnızca komutun ortam değişkeninde
+  (`backend/app/workspace/git.py`, `_git_env`).
+- Uzak deponun reddetmesi 409 değildir: `push.status: "err"`. git'in çıktısı satır satır, rengiyle
+  (`tone`) `push.lines`'a yazılır; ilk satır çalıştırılan komut. Cevap, görevin güncellenmiş hali.
+- Aynı görev tekrar push edilebilir; `push` son denemenin sonucunu tutar.
 
 ### Görev nasıl iptal edilir
 
@@ -699,8 +788,9 @@ grafiği, "Başlangıç" butonundaki mini grafik, "N görev kuyrukta" ve varsay�
 - Bir saatin kapasitesi `60 × AGENT_PARALLEL_RUNS` dakikadır. Doluluk = iş / kapasite, yüzde;
   %100'ü aşan %100 gösterilir.
 - **En sakin saat:** dilimi bitmemiş saatlerden doluluğu en düşük olan; eşitlikte erken olan.
-- **GEÇİCİ:** Basit bir tahmin: görevler birbirini beklemez, üst üste biner. Gerçek zamanlamayı
-  görev çalıştırıcısı yapacak.
+- **GEÇİCİ:** Basit bir tahmin: görevler birbirini beklemez, üst üste biner. Gece çalıştırıcısı ise
+  bir projede görevleri sırayla, bütün projelerde en fazla `AGENT_PARALLEL_RUNS` görevi aynı anda
+  çalıştırır; grafik bunu henüz hesaba katmıyor.
 
 ```json
 {

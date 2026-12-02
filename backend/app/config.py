@@ -54,5 +54,18 @@ class Settings(BaseSettings):
     # Adımları henüz belli olmayan (bölünmemiş) bir görevin tahmini süresi, dakika.
     default_task_minutes: int
 
+    # Gece çalıştırıcısının commit'lerinin yazarı (app/runner/process.py), ör. codevo /
+    # codevo@aselsan.com.tr. git'e yalnızca o commit komutu için verilir (-c user.name/user.email);
+    # global ya da reponun git ayarına yazılmaz.
+    agent_git_name: str
+    agent_git_email: str
+
+    # Gece bir adımın claude -p çalıştırması bu kadar saniyede bitmezse durdurulur; adım ve görev
+    # başarısız olur (app/runner/step.py).
+    claude_step_timeout_seconds: int
+
+    # Zamanlayıcı başlangıç saati gelmiş görevlere kaç saniyede bir bakar (app/runner/scheduler.py).
+    runner_poll_seconds: int
+
 
 settings = Settings()

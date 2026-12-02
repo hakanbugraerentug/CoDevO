@@ -3,12 +3,11 @@ Görevi alt görevlere bölme: `claude -p` görev metnini okur, sırayla yürüt
 ve tahmini süreyle döner.
 
 "Hemen alt görevlere ayır" açıkken görev eklenir eklenmez arka planda çalışır
-(split_in_background). Kapalıyken görev gece, çalışmadan önce bölünecek (çalıştırıcı henüz yok).
+(split_in_background). Kapalıyken görev gece, çalışmadan önce bölünür (app/runner/process.py).
 
 Kurallar: backend/docs/db-design.md → "processes" → "Hemen bölme"
 """
 
-import asyncio
 import json
 import tempfile
 from datetime import datetime, timezone
@@ -20,6 +19,12 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from app.common_types import NonEmptyStr
 from app.config import settings
+from app.workspace.claude_cli import (
+    ClaudeRunError,
+    project_args,
+    read_only_mcp_permissions,
+    run_claude,
+)
 from app.workspace.paths import repo_dir
 
 # Bir görev en fazla bu kadar adıma bölünür.
@@ -62,8 +67,9 @@ Görev:
 # Proje klasörü (klon) varsa Claude orada çalışır ve dosyalara bakabilir.
 REPO_NOTE = "- Projenin deposu bu klasörde. Görevi anlamak için dosyalara bakabilirsin; hiçbir dosyayı değiştirme.\n"
 
-# Klonda yalnızca okuma araçları: dosya okuma ve arama. Yazma, komut çalıştırma, web yok.
-READ_ONLY_TOOLS = "Read,Grep,Glob"
+# Klonda yalnızca okuma araçları: dosya okuma, arama ve skill'ler. Yazma, komut çalıştırma, web
+# yok. MCP'lerden de yalnızca okuyan araçlar (claude_cli.read_only_mcp_permissions).
+READ_ONLY_TOOLS = "Read,Grep,Glob,Skill"
 
 
 class SplitError(Exception):
@@ -83,17 +89,35 @@ async def run_claude_split(description: str, project_id: str) -> list[dict]:
     """
     Görevi claude -p ile böler; DB'ye yazılacak sub_tasks listesini döner. Başarısızsa SplitError.
 
-    Claude, projenin klonu varsa orada yalnızca okuma araçlarıyla, yoksa boş bir geçici klasörde
-    hiç araç olmadan çalışır. Her iki durumda da kullanıcının kendi Claude ayarları (MCP sunucuları,
-    hook'lar, plugin'ler) yüklenmez; başka bir projenin bilgisi bu çalışmaya giremez.
+    Claude, projenin klonu varsa orada projenin yerel kurulumuyla (MCP'leri, plugin'leri:
+    claude_cli.project_args) ve yalnızca okuma araçlarıyla çalışır. Klon yoksa (eski projeler) boş
+    bir geçici klasörde hiç araç ve plugin olmadan çalışır. Her iki durumda da kullanıcının kendi
+    Claude ayarları yüklenmez; başka bir projenin bilgisi bu çalışmaya giremez.
     """
     repo = repo_dir(project_id)
 
     with tempfile.TemporaryDirectory(prefix="codevo-split-") as empty_dir:
         if repo.is_dir():
-            cwd, tools, repo_note = repo, READ_ONLY_TOOLS, REPO_NOTE
+            cwd, repo_note = repo, REPO_NOTE
+            setup_args = [
+                "--tools",
+                READ_ONLY_TOOLS,
+                *project_args(project_id),
+                # Değişken sayıda değer alır; bu yüzden en sonda.
+                "--allowedTools",
+                *read_only_mcp_permissions(),
+            ]
         else:
-            cwd, tools, repo_note = Path(empty_dir), "", ""
+            cwd, repo_note = Path(empty_dir), ""
+            setup_args = [
+                # Hiç araç yok ("" = hiçbiri), MCP yok (--mcp-config verilmedi), ayar dosyası yok.
+                "--tools",
+                "",
+                "--strict-mcp-config",
+                "--setting-sources",
+                "",
+                "--no-session-persistence",
+            ]
 
         prompt = PROMPT.format(max_sub_tasks=MAX_SUB_TASKS, repo_note=repo_note, description=description)
         args = [
@@ -105,49 +129,18 @@ async def run_claude_split(description: str, project_id: str) -> list[dict]:
             "json",
             "--json-schema",
             json.dumps(OUTPUT_SCHEMA),
-            # Kullanılabilecek araçlar ("" = hiçbiri).
-            "--tools",
-            tools,
-            # MCP sunucusu yok; --mcp-config verilmediği için global MCP'ler de gelmez.
-            "--strict-mcp-config",
-            # ~/.claude ve proje ayarları (hook, plugin, izinler) yüklenmez.
-            "--setting-sources",
-            "",
-            # Oturum diske kaydedilmez; her bölme bağımsız.
-            "--no-session-persistence",
+            *setup_args,
         ]
 
+        # Geçici klasör claude bitene kadar durmalı; çağrı bu yüzden with bloğunun içinde.
         try:
-            process = await asyncio.create_subprocess_exec(
-                *args,
-                cwd=cwd,
-                stdin=asyncio.subprocess.DEVNULL,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE,
-            )
-        except OSError as e:
-            # Ör. CLAUDE_BIN yanlış: dosya yok ya da çalıştırılamıyor.
-            raise SplitError(f"claude çalıştırılamadı: {e}")
-
-        try:
-            stdout, stderr = await asyncio.wait_for(
-                process.communicate(), timeout=settings.claude_split_timeout_seconds
-            )
-        except TimeoutError:
-            process.kill()
-            await process.wait()
-            raise SplitError(f"Bölme {settings.claude_split_timeout_seconds} saniyede bitmedi.")
-
-    if process.returncode != 0:
-        detail = stderr.decode(errors="replace").strip()[:300]
-        raise SplitError(f"claude -p hata ile bitti (çıkış kodu {process.returncode}): {detail}")
+            output = await run_claude(args, cwd, settings.claude_split_timeout_seconds)
+        except ClaudeRunError as e:
+            raise SplitError(str(e))
 
     try:
-        output = json.loads(stdout)
-        if output.get("is_error"):
-            raise SplitError(f"claude -p hata döndü: {str(output.get('result'))[:300]}")
         result = SplitResult.model_validate(output["structured_output"])
-    except (json.JSONDecodeError, KeyError, TypeError, AttributeError, ValidationError) as e:
+    except (KeyError, TypeError, ValidationError) as e:
         raise SplitError(f"claude -p'nin cevabı okunamadı: {e}")
 
     return [

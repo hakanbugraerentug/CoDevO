@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import AppHeader from '../../components/AppHeader'
 import BranchBand from './BranchBand'
 import CommitView from './CommitView'
-import { COMPLETED_TASKS, firstStepWithChanges } from './completedTasks'
+import { firstStepWithChanges, type CompletedTask } from './completedTasks'
+import { fetchCompletedTasks, type CompletedTasksData } from './completedTasksApi'
 import PushConfirmDialog from './PushConfirmDialog'
 import PushStage from './PushStage'
-import { IDLE_PUSH, startFakePush, type PushState } from './push'
+import { IDLE_PUSH, startPush, type PushState } from './push'
 import StepStrip from './StepStrip'
 import TaskTabs from './TaskTabs'
 import './CompletedTasksPage.css'
@@ -13,6 +14,8 @@ import './CompletedTasksPage.css'
 type CompletedTasksPageProps = {
   /** Giriş yapan kullanıcının adı; üst bardaki avatarda gösterilir. */
   username: string
+  /** Seçili projenin id'si; görevler ve push bu projenin adresinden. */
+  projectId: string
   /** Seçili projenin adı; üst bardaki konum satırında gösterilir. */
   projectName: string
   /** Üst bardaki proje adına tıklanınca çağrılır; proje anasayfasına dönülür. */
@@ -31,23 +34,89 @@ function fileKey(taskId: string, stepIndex: number, fileIndex: number): string {
   return `${taskId}:${stepIndex}:${fileIndex}`
 }
 
+/** Görevler yüklenirken, yüklenemediğinde ya da hiç bitmiş görev yokken sayfanın durumu. */
+type LoadState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | ({ status: 'ready' } & CompletedTasksData)
+
 /**
- * Bitmiş Görevler sayfası: gece çalışan görevlerin commit'lerini adım adım incelemek ve
+ * Bitmiş Görevler sayfası: projenin bitmiş görevlerini backend'den yükler (completedTasksApi.ts).
+ * Görev varsa CompletedTasksView'ü, yoksa (ya da yüklenirken / hata olunca) üst bar ve kısa bir
+ * mesaj gösterir.
+ */
+export default function CompletedTasksPage(props: CompletedTasksPageProps) {
+  const { username, projectId, projectName, onBackToProject, onLogout } = props
+  const [state, setState] = useState<LoadState>({ status: 'loading' })
+
+  useEffect(() => {
+    // Sayfa kapandıktan ya da proje değiştikten sonra gelen cevap yok sayılır.
+    let cancelled = false
+    fetchCompletedTasks(username, projectId)
+      .then((data) => {
+        if (!cancelled) setState({ status: 'ready', ...data })
+      })
+      .catch((error: Error) => {
+        if (!cancelled) setState({ status: 'error', message: error.message })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [username, projectId])
+
+  if (state.status === 'ready' && state.tasks.length > 0) {
+    return <CompletedTasksView {...props} tasks={state.tasks} initialPushes={state.pushes} />
+  }
+
+  const message =
+    state.status === 'loading'
+      ? 'Bitmiş görevler yükleniyor…'
+      : state.status === 'error'
+        ? `Bitmiş görevler yüklenemedi: ${state.message}`
+        : 'Henüz bitmiş bir görev yok. Görevlendir\'den eklenen görevler gece çalıştıktan sonra burada görünür.'
+
+  return (
+    <div className="cv-completed-page">
+      <AppHeader
+        projectName={projectName}
+        pageTitle="Bitmiş Görevler"
+        onProjectClick={onBackToProject}
+        username={username}
+        onLogout={onLogout}
+      />
+      <main className="cv-completed-main">
+        <p className={state.status === 'error' ? 'cv-completed-message cv-completed-message-error' : 'cv-completed-message'}>
+          {message}
+        </p>
+      </main>
+    </div>
+  )
+}
+
+type CompletedTasksViewProps = CompletedTasksPageProps & {
+  /** Gösterilecek görevler; en az bir tane. */
+  tasks: CompletedTask[]
+  /** Daha önce push edilmiş görevlerin son push'u, görev id'sine göre. */
+  initialPushes: Record<string, PushState>
+}
+
+/**
+ * Bitmiş görevlerin ekranı: gece çalışan görevlerin commit'lerini adım adım incelemek ve
  * görevin dalını uzak depoya göndermek (push) için.
  *   1. sıra: görev sekmeleri (TaskTabs)
  *   2. sıra: seçili görevin adımları ve en sonda Pushla aşaması (StepStrip)
  *   içerik:  dal bandı + seçili adımın commit'i (CommitView) ya da Pushla aşaması (PushStage)
  * Değerler Bitmiş Görevler tasarımından (BitmisGorevler.dc.html).
  */
-export default function CompletedTasksPage({
+function CompletedTasksView({
   username,
+  projectId,
   projectName,
   onBackToProject,
   onLogout,
-}: CompletedTasksPageProps) {
-  // GEÇİCİ: Görevler örnek veriden geliyor (completedTasks.ts).
-  const tasks = COMPLETED_TASKS
-
+  tasks,
+  initialPushes,
+}: CompletedTasksViewProps) {
   // Seçili görevin sırası.
   const [taskIndex, setTaskIndex] = useState(0)
   // Seçili adımın sırası. Görevin adım sayısına eşitse son aşama (Pushla) seçilidir.
@@ -61,14 +130,15 @@ export default function CompletedTasksPage({
   // Kodu kapatılmış dosyaların anahtarları (fileKey). Dosyalar varsayılan olarak açıktır.
   const [closedFiles, setClosedFiles] = useState<string[]>([])
   // Görevlerin push durumu, görev id'sine göre. Listede olmayan görev henüz push edilmemiştir.
-  const [pushes, setPushes] = useState<Record<string, PushState>>({})
+  // Önceki push'ların sonucu backend'den gelir.
+  const [pushes, setPushes] = useState<Record<string, PushState>>(initialPushes)
   // Push onay penceresi açık mı?
   const [confirmOpen, setConfirmOpen] = useState(false)
 
-  // Süren sahte push'ları durduran fonksiyonlar. Ekranda değişmediği için state değil ref.
+  // Süren push'ların sonucunu yok sayan fonksiyonlar. Ekranda değişmediği için state değil ref.
   const stopPushes = useRef<(() => void)[]>([])
 
-  // Sayfa kapanırken süren push'ların zamanlayıcıları iptal edilir; kapanmış sayfanın state'i değiştirilmez.
+  // Sayfa kapanırken süren push'ların sonucu yok sayılır; kapanmış sayfanın state'i değiştirilmez.
   useEffect(() => {
     return () => stopPushes.current.forEach((stop) => stop())
   }, [])
@@ -110,12 +180,12 @@ export default function CompletedTasksPage({
     })
   }
 
-  // "Evet, pushla": pencere kapanır, GEÇİCİ sahte push başlar. Görev id'si burada sabitlenir;
+  // "Evet, pushla": pencere kapanır, push başlar. Görev id'si burada sabitlenir;
   // push sürerken başka bir göreve geçilse de sonuç doğru göreve yazılır.
   function handleConfirmPush() {
     setConfirmOpen(false)
     const taskId = task.id
-    const stop = startFakePush(task, (state) => setPushes((all) => ({ ...all, [taskId]: state })))
+    const stop = startPush(username, projectId, task, (state) => setPushes((all) => ({ ...all, [taskId]: state })))
     stopPushes.current.push(stop)
   }
 
@@ -163,7 +233,7 @@ export default function CompletedTasksPage({
 
       <main className="cv-completed-main">
         <section className="cv-completed-card" aria-labelledby="cv-completed-heading">
-          <BranchBand branch={task.branch} pushStatus={push.status} />
+          <BranchBand branch={task.branch} baseBranch={task.baseBranch} pushStatus={push.status} />
 
           {isPushStage ? (
             <PushStage

@@ -18,15 +18,17 @@ function getPushBadge(status: PushStatus, branch: string): { text: string; icon:
 type BranchBandProps = {
   /** Görevin çalıştığı dal. */
   branch: string
+  /** Dalın açıldığı uzak dal, ör. "master". */
+  baseBranch: string
   pushStatus: PushStatus
 }
 
 /**
- * İçerik kartının en üstündeki lacivert bant: görevin dalı, main'den ayrıldığı,
+ * İçerik kartının en üstündeki lacivert bant: görevin dalı, hangi daldan ayrıldığı,
  * push durumu ve dala geçmek için kopyalanabilecek git komutu.
  * Değerler Bitmiş Görevler tasarımından (BitmisGorevler.dc.html).
  */
-export default function BranchBand({ branch, pushStatus }: BranchBandProps) {
+export default function BranchBand({ branch, baseBranch, pushStatus }: BranchBandProps) {
   const badge = getPushBadge(pushStatus, branch)
   return (
     <div className="cv-branch-band">
@@ -57,9 +59,10 @@ export default function BranchBand({ branch, pushStatus }: BranchBandProps) {
             strokeLinejoin="round"
           />
         </svg>
-        {/* Tek span: yoksa flex boşluğu "main" ile "’den" arasına da girerdi. */}
+        {/* Tek span: yoksa flex boşluğu dal adı ile "dalından" arasına da girerdi. "dalından":
+            "master’den" gibi ünlü uyumuna uymayan bir ek çıkmasın. */}
         <span>
-          <span className="cv-branch-band-mono">main</span>’den ayrıldı
+          <span className="cv-branch-band-mono">{baseBranch}</span> dalından ayrıldı
         </span>
       </span>
 
